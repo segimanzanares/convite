@@ -3,7 +3,8 @@ export type PlanType =
     | 'web_invitation'
     | 'video_invitation'
     | 'tribute_video'
-    | 'printables';
+    | 'printables'
+    | 'live_gallery';
 
 export type PlanFeature =
     | 'guest_management'

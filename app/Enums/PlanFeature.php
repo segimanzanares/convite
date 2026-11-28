@@ -29,10 +29,36 @@ enum PlanFeature: string
     case Wishes = 'wishes';
 
     /**
-     * Whether a plan with this feature gives the client an account for the panel.
+     * Whether a plan with this feature gives the client an account for the panel: the guest list and RSVPs, and the
+     * live gallery and wishes book, which the client moderates and downloads there.
      */
     public function grantsPanelAccess(): bool
     {
-        return in_array($this, [self::GuestManagement, self::OnlineRsvp], true);
+        return in_array($this, [self::GuestManagement, self::OnlineRsvp, self::LiveGallery, self::Wishes], true);
+    }
+
+    /**
+     * Whether the feature may be sold as an extra on top of a web invitation's plan that lacks it (Order::$extras).
+     */
+    public function isExtra(): bool
+    {
+        return in_array($this, [self::LiveGallery, self::Wishes, self::CheckIn], true);
+    }
+
+    /**
+     * The feature the plan itself must include for this one to be sold as an extra: check-in scans the passes of the
+     * guest list.
+     */
+    public function requiredFeature(): ?self
+    {
+        return $this === self::CheckIn ? self::GuestManagement : null;
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function extras(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $feature) => $feature->isExtra()));
     }
 }

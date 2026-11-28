@@ -34,7 +34,7 @@ Route::controller(CheckInController::class)->prefix('i/{invitation}')->name('inv
 
 // The live gallery: the gallery QR code at the venue opens the page to share photos, and the wall is projected there.
 // Declared before the personalized links so "fotos" is not read as a token
-Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{galleryToken}')->name('invitations.gallery.')->where(['galleryToken' => '[A-Za-z0-9]+'])->middleware(['invitation.visible', 'invitation.feature:live_gallery', 'invitation.gallery'])->group(function () {
+Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{galleryToken}')->name('invitations.gallery.')->where(['galleryToken' => '[A-Za-z0-9]+'])->middleware(['invitation.visible:gallery', 'invitation.feature:live_gallery', 'invitation.gallery'])->group(function () {
     Route::get('/', 'show')->name('show');
     Route::post('/', 'store')->middleware('throttle:gallery')->name('store');
     Route::get('muro', 'wall')->name('wall');

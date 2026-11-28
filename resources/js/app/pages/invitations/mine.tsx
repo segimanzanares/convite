@@ -51,7 +51,9 @@ export default function InvitationsMine({
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                    <RevealToggle invitation={invitation} />
+                                    {invitation.offers_web !== false && (
+                                        <RevealToggle invitation={invitation} />
+                                    )}
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <Badge variant="outline">
                                             {
@@ -64,20 +66,24 @@ export default function InvitationsMine({
                                             <InvitationSectionLinks
                                                 invitation={invitation}
                                             />
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <a
-                                                    href={invitation.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
+                                            {/* A gallery sold on its own has no page at its url */}
+                                            {invitation.offers_web !==
+                                                false && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    asChild
                                                 >
-                                                    <ExternalLinkIcon />
-                                                    Ver invitación
-                                                </a>
-                                            </Button>
+                                                    <a
+                                                        href={invitation.url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        <ExternalLinkIcon />
+                                                        Ver invitación
+                                                    </a>
+                                                </Button>
+                                            )}
                                         </div>
                                     </div>
                                 </CardContent>

@@ -48,6 +48,13 @@ class OrderController extends Controller
             return to_route('admin.invitations.content.edit', $invitation);
         }
 
+        // A gallery sold on its own is ready to share from its page
+        if ($order->type() === PlanType::LiveGallery && $invitation !== null) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Order created. Share the QR code of the gallery.')]);
+
+            return to_route('admin.invitations.gallery.index', $invitation);
+        }
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Order created.')]);
 
         return to_route('admin.orders.show', $order);

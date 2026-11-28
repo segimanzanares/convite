@@ -27,6 +27,7 @@ class OrderResource extends JsonResource
             'plan_id' => $this->plan_id,
             'price' => $this->price,
             'plan' => $this->plan_snapshot,
+            'extras' => $this->extras ?? [],
             'type' => $this->type(),
             'files' => OrderFileResource::collection($this->whenLoaded('files')),
             'grants_panel_access' => $this->grantsPanelAccess(),

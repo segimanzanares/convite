@@ -114,12 +114,12 @@ class InvitationService
     }
 
     /**
-     * The kinds of event a video invitation can be made for: those with a catalog template, whose content form the
-     * video's invitation uses.
+     * The kinds of event a video invitation or a gallery on its own can be made for: those with a catalog template,
+     * whose content form the video's invitation uses.
      *
      * @return list<InvitationKind>
      */
-    public function videoKinds(): array
+    public function eventKinds(): array
     {
         $kinds = array_map(fn (array $template) => $template['kind'], Invitation::assignableTemplates());
 
@@ -146,6 +146,29 @@ class InvitationService
             'title' => "{$client->name} · Invitación en video",
             'description' => 'Invitación en video',
         ]);
+    }
+
+    /**
+     * Create the invitation of an order that sold the live gallery on its own. It only holds what the gallery pages
+     * show (the title guests see and the event date, which sets when photos may be shared), so it is published right
+     * away with any catalog template of the kind (never seen) and its gallery link ready to share.
+     */
+    public function createForGalleryOrder(Order $order, InvitationKind $kind, string $title, string $eventDate): Invitation
+    {
+        $invitation = Invitation::create([
+            'order_id' => $order->id,
+            'client_id' => $order->client_id,
+            'slug' => $this->uniqueSlug("fotos-{$order->client->name}"),
+            'template' => $this->videoTemplate($kind),
+            'event_date' => $eventDate,
+            'status' => InvitationStatus::Published,
+            'title' => $title,
+            'description' => 'Galería en vivo',
+        ]);
+
+        app(LiveGalleryService::class)->regenerateToken($invitation);
+
+        return $invitation;
     }
 
     /**

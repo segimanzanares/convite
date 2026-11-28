@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\InvitationKind;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
+use App\Enums\PlanFeature;
 use App\Enums\PlanType;
 use App\Models\Client;
 use App\Models\Order;
@@ -18,19 +19,20 @@ class OrderService
 
     /**
      * Sell a plan to a client. The order keeps a copy of the plan's type, limits and features, so later changes to the
-     * plan do not affect it. A video invitation's order gets its invitation right away, for the event the form names.
+     * plan do not affect it, and the extras sold on top of it. A video invitation's order and a gallery sold on its own
+     * get their invitation right away, for the event the form names.
      *
-     * @param  array{plan_id: int|string, price: string|float, status?: string|null, notes?: string|null, source?: string|null, referral_code?: string|null, partner_id?: int|string|null, event_kind?: string|null, event_date?: string|null, event_time?: string|null}  $data
+     * @param  array{plan_id: int|string, price: string|float, extras?: array<string, string|float>|null, status?: string|null, notes?: string|null, source?: string|null, referral_code?: string|null, partner_id?: int|string|null, event_kind?: string|null, event_title?: string|null, event_date?: string|null, event_time?: string|null}  $data
      */
     public function create(Client $client, array $data): Order
     {
         $plan = Plan::findOrFail($data['plan_id']);
-        $event = array_intersect_key($data, array_flip(['event_kind', 'event_date', 'event_time']));
+        $event = array_intersect_key($data, array_flip(['event_kind', 'event_title', 'event_date', 'event_time']));
         $data = array_diff_key($data, $event);
 
         return DB::transaction(function () use ($client, $plan, $data, $event): Order {
             $order = $client->orders()->create([
-                ...$this->withPartner($this->withReferrer($data)),
+                ...$this->withExtras($this->withPartner($this->withReferrer($data))),
                 'plan_snapshot' => $plan->snapshot(),
                 'status' => $data['status'] ?? OrderStatus::Quoted,
             ]);
@@ -44,20 +46,89 @@ class OrderService
                 );
             }
 
+            if ($plan->type === PlanType::LiveGallery) {
+                $this->invitations->createForGalleryOrder(
+                    $order,
+                    InvitationKind::from($event['event_kind']),
+                    $event['event_title'],
+                    $event['event_date'],
+                );
+            }
+
             return $order;
         });
     }
 
     /**
-     * Update the price, status, notes or source of an order. Its plan and snapshot never change.
+     * Update the price, extras, status, notes or source of an order. Its plan and snapshot never change.
      *
-     * @param  array{price: string|float, status: string, notes?: string|null, source?: string|null, referral_code?: string|null, partner_id?: int|string|null}  $data
+     * @param  array{price: string|float, extras?: array<string, string|float>|null, status: string, notes?: string|null, source?: string|null, referral_code?: string|null, partner_id?: int|string|null}  $data
      */
     public function update(Order $order, array $data): Order
     {
-        $order->update($this->withPartner($this->withReferrer($data), $order));
+        $order->update($this->withExtras($this->withPartner($this->withReferrer($data), $order)));
 
         return $order;
+    }
+
+    /**
+     * Turn the extras the form sends as {feature: price} into the list the order keeps, in the order of PlanFeature, or
+     * null without any.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withExtras(array $data): array
+    {
+        if (! array_key_exists('extras', $data)) {
+            return $data;
+        }
+
+        $extras = collect(PlanFeature::extras())
+            ->filter(fn (PlanFeature $feature) => isset($data['extras'][$feature->value]))
+            ->map(fn (PlanFeature $feature) => [
+                'feature' => $feature->value,
+                'price' => number_format((float) $data['extras'][$feature->value], 2, '.', ''),
+            ])
+            ->values()
+            ->all();
+
+        return [...$data, 'extras' => $extras === [] ? null : $extras];
+    }
+
+    /**
+     * The extras the order form offers, each with the price it suggests and the feature the plan must include for it.
+     * An extra without a price is not offered.
+     *
+     * @return list<array{feature: string, price: string, requires: string|null}>
+     */
+    public function extraOptions(): array
+    {
+        $options = [];
+
+        foreach (PlanFeature::extras() as $feature) {
+            $price = $this->extraPrice($feature);
+
+            if ($price !== null) {
+                $options[] = ['feature' => $feature->value, 'price' => $price, 'requires' => $feature->requiredFeature()?->value];
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * The price suggested for an extra. The live gallery costs the same as on its own, so it takes the price of the
+     * first gallery plan offered, and is not offered as an extra without one; the others come from
+     * convite.extra_prices.
+     */
+    private function extraPrice(PlanFeature $feature): ?string
+    {
+        $price = $feature === PlanFeature::LiveGallery
+            ? Plan::query()->offered()->where('type', PlanType::LiveGallery)->value('price')
+            : config("convite.extra_prices.{$feature->value}");
+
+        return $price === null ? null : number_format((float) $price, 2, '.', '');
     }
 
     /**

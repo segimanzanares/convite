@@ -35,10 +35,10 @@ export function Services({ servicePlans }: { servicePlans: OfferedPlan[] }) {
                                 Más para su <Highlight>evento</Highlight>
                             </>
                         }
-                        description="Además de su invitación digital, creamos videos para emocionar a sus invitados y diseños personalizados para imprimir."
+                        description="Además de su invitación digital, creamos videos para emocionar a sus invitados, diseños personalizados para imprimir y una galería para las fotos de la fiesta."
                     />
                 </Reveal>
-                <div className="mt-14 grid gap-5 md:grid-cols-3">
+                <div className={`mt-14 grid gap-5 ${offered.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
                     {offered.map((service, index) => {
                         return (
                             <Reveal key={service.id} delay={index * 90} className="h-full min-w-0">

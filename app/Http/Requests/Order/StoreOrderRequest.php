@@ -38,20 +38,32 @@ class StoreOrderRequest extends FormRequest
             'status' => ['nullable', Rule::enum(OrderStatus::class)],
             'notes' => ['nullable', 'string', 'max:2000'],
             ...$this->orderSourceRules($this->route('client')),
-            // A video invitation's order creates its invitation, for this event
+            ...$this->orderExtrasRules($this->plan()?->type, $this->plan()?->snapshot()['features'] ?? []),
+            // A video invitation's order and a gallery sold on its own create their invitation, for this event
             'event_kind' => [
-                Rule::requiredIf(fn () => $this->sellsVideoInvitation()),
+                Rule::requiredIf(fn () => $this->createsInvitation()),
                 'nullable',
-                Rule::in(array_map(fn (InvitationKind $kind) => $kind->value, app(InvitationService::class)->videoKinds())),
+                Rule::in(array_map(fn (InvitationKind $kind) => $kind->value, app(InvitationService::class)->eventKinds())),
             ],
-            'event_date' => ['nullable', 'date_format:Y-m-d'],
+            // The gallery pages show the title, and the date sets when photos may be shared
+            'event_title' => [Rule::requiredIf(fn () => $this->sellsGallery()), 'nullable', 'string', 'max:255'],
+            'event_date' => [Rule::requiredIf(fn () => $this->sellsGallery()), 'nullable', 'date_format:Y-m-d'],
             'event_time' => ['nullable', 'date_format:H:i'],
         ];
     }
 
-    private function sellsVideoInvitation(): bool
+    private function createsInvitation(): bool
     {
-        return is_numeric($this->input('plan_id'))
-            && Plan::find($this->input('plan_id'))?->type === PlanType::VideoInvitation;
+        return in_array($this->plan()?->type, [PlanType::VideoInvitation, PlanType::LiveGallery], true);
+    }
+
+    private function sellsGallery(): bool
+    {
+        return $this->plan()?->type === PlanType::LiveGallery;
+    }
+
+    private function plan(): ?Plan
+    {
+        return once(fn () => is_numeric($this->input('plan_id')) ? Plan::find($this->input('plan_id')) : null);
     }
 }

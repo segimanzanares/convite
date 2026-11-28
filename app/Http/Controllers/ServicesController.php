@@ -13,7 +13,7 @@ use Inertia\Response;
 class ServicesController extends Controller
 {
     /**
-     * Display the services offered besides the digital invitations (videos and custom printables), with the active plans
+     * Display the services offered besides the digital invitations (videos, custom printables and the live gallery), with the active plans
      * of each one as its options.
      * Visitors who came with a partner's link or a client's referral link keep their discount, as on the landing page.
      */
@@ -27,8 +27,8 @@ class ServicesController extends Controller
             'servicePlans' => PlanResource::collection($plans->offeredServices()),
             // Read by resources/views/partials/meta.blade.php
             'meta' => [
-                'title' => 'Video semblanza, invitación en video e imprimibles - Convite',
-                'description' => 'Además de invitaciones digitales: video semblanza, invitación en video, tarjeta y pases imprimibles con diseño personalizado para bodas, XV años, bautizos, baby showers y cumpleaños. Entrega en 2 a 5 días hábiles.',
+                'title' => 'Video semblanza, invitación en video, imprimibles y galería en vivo - Convite',
+                'description' => 'Además de invitaciones digitales: video semblanza, invitación en video, tarjeta y pases imprimibles con diseño personalizado y galería de fotos en vivo para bodas, XV años, bautizos, baby showers y cumpleaños.',
             ],
         ]);
     }

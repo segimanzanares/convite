@@ -27,6 +27,7 @@ trait RendersOrderPage
             'paymentMethods' => array_column(PaymentMethod::cases(), 'value'),
             'referralsEnabled' => app(ReferralService::class)->isEnabled(),
             'partners' => $modal === 'edit' ? app(PartnerService::class)->options($order) : [],
+            'extraOptions' => $modal === 'edit' ? app(OrderService::class)->extraOptions() : [],
             'modal' => $modal,
         ]);
     }

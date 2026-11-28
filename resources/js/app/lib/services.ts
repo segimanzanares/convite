@@ -71,6 +71,16 @@ const SERVICE_COPY: ServiceCopy[] = [
         ],
         whatsappMessage: 'Hola 👋 Me interesa el diseño personalizado imprimible para mi evento:',
     },
+    {
+        type: 'live_gallery',
+        id: 'galeria-en-vivo',
+        title: 'Galería en vivo',
+        summary: 'Sus invitados suben fotos con un QR y se proyectan al momento.',
+        description:
+            'Un código QR en las mesas abre una página donde sus invitados comparten las fotos que toman en la fiesta, sin instalar nada. Las fotos aparecen en un muro que pueden proyectar en el salón, y después del evento las descargan todas en un solo archivo.',
+        needs: ['El nombre del evento como lo verán sus invitados', 'La fecha del evento'],
+        whatsappMessage: 'Hola 👋 Me interesa la galería en vivo para mi evento.',
+    },
 ];
 
 /**

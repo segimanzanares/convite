@@ -42,7 +42,7 @@ class InvitationResource extends JsonResource
                 'captured' => filled($this->content['reveal'] ?? null),
                 'shown_at' => $this->reveal_shown_at,
             ] : null,
-            'features' => $this->whenLoaded('order', fn () => $this->order?->plan_snapshot['features'] ?? []),
+            'features' => $this->whenLoaded('order', fn () => $this->order?->features() ?? []),
             // What its order sold (null for the demos); a video invitation has no page at its url
             'plan_type' => $this->whenLoaded('order', fn () => $this->order?->type()),
             'offers_web' => $this->whenLoaded('order', fn () => $this->offersWebInvitation()),

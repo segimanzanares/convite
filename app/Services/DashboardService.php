@@ -170,9 +170,10 @@ class DashboardService
 
     /**
      * How far along an invitation of a client is: the days left to the event, how many guests got and opened their
-     * link (guest list plans) and the RSVP headcounts (online RSVP plans). Sections the plan lacks are null.
+     * link (guest list plans), the RSVP headcounts (online RSVP plans) and the photos guests shared to the live gallery.
+     * Sections the plan lacks are null.
      *
-     * @return array{days_until_event: int|null, guests: array{total: int, sent: int, opened: int, limit: int|null}|null, rsvps: array{guests: int, attending: int, declined: int, pending: int, people: int}|null}
+     * @return array{days_until_event: int|null, guests: array{total: int, sent: int, opened: int, limit: int|null}|null, rsvps: array{guests: int, attending: int, declined: int, pending: int, people: int}|null, photos: int|null}
      */
     public function invitationProgress(Invitation $invitation): array
     {
@@ -182,6 +183,7 @@ class DashboardService
                 : null,
             'guests' => $invitation->hasFeature(PlanFeature::GuestManagement) ? $this->guestProgress($invitation) : null,
             'rsvps' => $invitation->hasFeature(PlanFeature::OnlineRsvp) ? $this->rsvps->summary($invitation) : null,
+            'photos' => $invitation->hasFeature(PlanFeature::LiveGallery) ? $invitation->galleryPhotos()->count() : null,
         ];
     }
 

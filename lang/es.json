@@ -113,6 +113,9 @@
     "Partner deleted.": "Aliado eliminado.",
     "The partner has orders, so it cannot be deleted. Deactivate it instead.": "El aliado tiene contrataciones, así que no se puede eliminar. Desactívalo en su lugar.",
     "The partner is no longer active.": "El aliado ya no está activo.",
+    "Only web invitations take extras.": "Solo las invitaciones web llevan extras.",
+    "The plan already includes this extra.": "El plan ya incluye este extra.",
+    "This extra requires a plan with the guest list.": "Este extra requiere un plan con lista de invitados.",
     "The partner was already paid their commission on this order, so it keeps them.": "Al aliado ya se le pagó su comisión de esta contratación, así que no se puede cambiar.",
     "Commission marked as paid.": "Comisión marcada como pagada.",
     "Commission marked as unpaid.": "Comisión marcada como no pagada.",
@@ -124,5 +127,6 @@
     "The order did not sell an invitation.": "Esta contratación no es de una invitación.",
     "File uploaded.": "Archivo subido.",
     "File deleted.": "Archivo eliminado.",
-    "Order created. Capture the content of the video.": "Contratación creada. Captura el contenido del video."
+    "Order created. Capture the content of the video.": "Contratación creada. Captura el contenido del video.",
+    "Order created. Share the QR code of the gallery.": "Contratación creada. Comparte el código QR de la galería."
 }

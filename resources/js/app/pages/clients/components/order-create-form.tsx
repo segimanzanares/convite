@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/Admin/OrderController';
 import InputError from '@/components/input-error';
+import OrderExtraFields from '@/components/order-extra-fields';
 import OrderSourceFields from '@/components/order-source-fields';
 import { Button } from '@/components/ui/button';
 import { DialogBody, DialogFooter } from '@/components/ui/dialog';
@@ -26,6 +27,7 @@ import { min, numeric, required } from '@/lib/validators';
 import type {
     Client,
     InvitationKind,
+    OrderExtraOption,
     OrderStatus,
     PartnerOption,
     Plan,
@@ -42,21 +44,23 @@ export default function OrderCreateForm({
     plans,
     referralsEnabled,
     partners,
-    videoKinds,
+    eventKinds,
+    extraOptions,
 }: {
     client: Client;
     plans: Plan[];
     referralsEnabled: boolean;
     partners: PartnerOption[];
-    videoKinds: InvitationKind[];
+    eventKinds: InvitationKind[];
+    extraOptions: OrderExtraOption[];
 }) {
     const { formRef, onBefore, onChange } = useInertiaFormValidation(schema);
     const [price, setPrice] = useState('');
     const [planId, setPlanId] = useState('');
-    // A video invitation's order creates its invitation, so the form asks for the event
-    const sellsVideo =
-        plans.find((plan) => String(plan.id) === planId)?.type ===
-        'video_invitation';
+    const selectedPlan = plans.find((plan) => String(plan.id) === planId);
+    // A video invitation's order and a gallery sold on its own create their invitation, so the form asks for the event
+    const sellsVideo = selectedPlan?.type === 'video_invitation';
+    const sellsGallery = selectedPlan?.type === 'live_gallery';
 
     const onPlanChange = (id: string) => {
         setPlanId(id);
@@ -98,12 +102,28 @@ export default function OrderCreateForm({
                             <InputError message={errors.plan_id} />
                         </div>
 
-                        {sellsVideo && (
+                        {(sellsVideo || sellsGallery) && (
                             <div className="space-y-4 rounded-lg border p-4">
                                 <p className="text-muted-foreground text-sm">
-                                    Se crea la invitación del video. Después
-                                    capturas su contenido y lo generas.
+                                    {sellsVideo
+                                        ? 'Se crea la invitación del video. Después capturas su contenido y lo generas.'
+                                        : 'Se crea la galería, lista para compartir su código QR. Recibe fotos desde el día del evento.'}
                                 </p>
+                                {sellsGallery && (
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="event_title">
+                                            Título que verán los invitados
+                                        </Label>
+                                        <Input
+                                            id="event_title"
+                                            name="event_title"
+                                            placeholder="Boda de Ana y Luis"
+                                        />
+                                        <InputError
+                                            message={errors.event_title}
+                                        />
+                                    </div>
+                                )}
                                 <div className="grid gap-2">
                                     <Label htmlFor="event_kind">
                                         Tipo de evento
@@ -116,7 +136,7 @@ export default function OrderCreateForm({
                                             <SelectValue placeholder="Elige el tipo de evento" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {videoKinds.map((kind) => (
+                                            {eventKinds.map((kind) => (
                                                 <SelectItem
                                                     key={kind}
                                                     value={kind}
@@ -142,17 +162,21 @@ export default function OrderCreateForm({
                                             message={errors.event_date}
                                         />
                                     </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="event_time">Hora</Label>
-                                        <Input
-                                            id="event_time"
-                                            name="event_time"
-                                            type="time"
-                                        />
-                                        <InputError
-                                            message={errors.event_time}
-                                        />
-                                    </div>
+                                    {sellsVideo && (
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="event_time">
+                                                Hora
+                                            </Label>
+                                            <Input
+                                                id="event_time"
+                                                name="event_time"
+                                                type="time"
+                                            />
+                                            <InputError
+                                                message={errors.event_time}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -177,17 +201,22 @@ export default function OrderCreateForm({
                             <div className="grid gap-2">
                                 <Label htmlFor="status">Estado</Label>
                                 <Select name="status" defaultValue="quoted">
-                                    <SelectTrigger id="status" className="w-full">
+                                    <SelectTrigger
+                                        id="status"
+                                        className="w-full"
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {(
-                                            Object.entries(orderStatusLabels) as [
-                                                OrderStatus,
-                                                string,
-                                            ][]
+                                            Object.entries(
+                                                orderStatusLabels,
+                                            ) as [OrderStatus, string][]
                                         ).map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>
+                                            <SelectItem
+                                                key={value}
+                                                value={value}
+                                            >
                                                 {label}
                                             </SelectItem>
                                         ))}
@@ -196,6 +225,27 @@ export default function OrderCreateForm({
                                 <InputError message={errors.status} />
                             </div>
                         </div>
+
+                        {selectedPlan?.type === 'web_invitation' && (
+                            <OrderExtraFields
+                                // Another plan starts over from its own price, without extras
+                                key={selectedPlan.id}
+                                options={extraOptions}
+                                planFeatures={selectedPlan.features}
+                                onPriceChange={(difference) =>
+                                    setPrice((current) =>
+                                        String(
+                                            Math.max(
+                                                0,
+                                                (Number(current) || 0) +
+                                                    difference,
+                                            ),
+                                        ),
+                                    )
+                                }
+                                errors={errors}
+                            />
+                        )}
 
                         <OrderSourceFields
                             allowReferral={referralsEnabled}
@@ -211,7 +261,9 @@ export default function OrderCreateForm({
                     </DialogBody>
 
                     <DialogFooter>
-                        <Button disabled={processing}>Crear contratación</Button>
+                        <Button disabled={processing}>
+                            Crear contratación
+                        </Button>
                     </DialogFooter>
                 </>
             )}

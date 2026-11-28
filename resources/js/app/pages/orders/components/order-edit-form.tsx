@@ -1,6 +1,8 @@
 import { Form } from '@inertiajs/react';
+import { useState } from 'react';
 import { update } from '@/actions/App/Http/Controllers/Admin/OrderController';
 import InputError from '@/components/input-error';
+import OrderExtraFields from '@/components/order-extra-fields';
 import OrderSourceFields from '@/components/order-source-fields';
 import { Button } from '@/components/ui/button';
 import { DialogBody, DialogFooter } from '@/components/ui/dialog';
@@ -19,6 +21,7 @@ import { orderStatusLabels } from '@/lib/labels';
 import { min, numeric, required } from '@/lib/validators';
 import type {
     Order,
+    OrderExtraOption,
     OrderStatus,
     PartnerOption,
     ValidationSchema,
@@ -32,12 +35,15 @@ export default function OrderEditForm({
     order,
     referralsEnabled,
     partners,
+    extraOptions,
 }: {
     order: Order;
     referralsEnabled: boolean;
     partners: PartnerOption[];
+    extraOptions: OrderExtraOption[];
 }) {
     const { formRef, onBefore, onChange } = useInertiaFormValidation(schema);
+    const [price, setPrice] = useState(order.price);
 
     return (
         <Form
@@ -60,25 +66,36 @@ export default function OrderEditForm({
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    defaultValue={order.price}
+                                    value={price}
+                                    onChange={(event) =>
+                                        setPrice(event.target.value)
+                                    }
                                 />
                                 <InputError message={errors.price} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="status">Estado</Label>
-                                <Select name="status" defaultValue={order.status}>
-                                    <SelectTrigger id="status" className="w-full">
+                                <Select
+                                    name="status"
+                                    defaultValue={order.status}
+                                >
+                                    <SelectTrigger
+                                        id="status"
+                                        className="w-full"
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {(
-                                            Object.entries(orderStatusLabels) as [
-                                                OrderStatus,
-                                                string,
-                                            ][]
+                                            Object.entries(
+                                                orderStatusLabels,
+                                            ) as [OrderStatus, string][]
                                         ).map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>
+                                            <SelectItem
+                                                key={value}
+                                                value={value}
+                                            >
                                                 {label}
                                             </SelectItem>
                                         ))}
@@ -87,6 +104,26 @@ export default function OrderEditForm({
                                 <InputError message={errors.status} />
                             </div>
                         </div>
+
+                        {order.type === 'web_invitation' && (
+                            <OrderExtraFields
+                                options={extraOptions}
+                                planFeatures={order.plan.features}
+                                extras={order.extras}
+                                onPriceChange={(difference) =>
+                                    setPrice((current) =>
+                                        String(
+                                            Math.max(
+                                                0,
+                                                (Number(current) || 0) +
+                                                    difference,
+                                            ),
+                                        ),
+                                    )
+                                }
+                                errors={errors}
+                            />
+                        )}
 
                         <OrderSourceFields
                             source={order.source}

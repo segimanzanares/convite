@@ -16,13 +16,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * A plan sold to a client. Its limits and features come from $plan_snapshot, never from the current plan.
+ * A plan sold to a client. Its limits and features come from $plan_snapshot, never from the current plan, plus the
+ * features sold on top of it ($extras, each with its price, which the order's price already includes).
  *
  * @property int $id
  * @property int $client_id
  * @property int $plan_id
  * @property string $price
  * @property array{name: string, type?: string, max_guests: int|null, max_seats_per_guest?: int|null, features: list<string>} $plan_snapshot
+ * @property list<array{feature: string, price: string}>|null $extras
  * @property OrderStatus $status
  * @property OrderSource|null $source
  * @property int|null $referrer_client_id
@@ -34,7 +36,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['client_id', 'plan_id', 'price', 'plan_snapshot', 'status', 'source', 'referrer_client_id', 'partner_id', 'commission_percent', 'commission_paid_at', 'notes'])]
+#[Fillable(['client_id', 'plan_id', 'price', 'plan_snapshot', 'extras', 'status', 'source', 'referrer_client_id', 'partner_id', 'commission_percent', 'commission_paid_at', 'notes'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -50,6 +52,7 @@ class Order extends Model
         return [
             'price' => 'decimal:2',
             'plan_snapshot' => 'array',
+            'extras' => 'array',
             'status' => OrderStatus::class,
             'source' => OrderSource::class,
             'commission_percent' => 'decimal:2',
@@ -117,7 +120,25 @@ class Order extends Model
 
     public function hasFeature(PlanFeature $feature): bool
     {
-        return in_array($feature->value, $this->plan_snapshot['features'] ?? [], true);
+        return in_array($feature->value, $this->features(), true);
+    }
+
+    /**
+     * The features the order includes: its plan's, then the extras sold on top of it. A live gallery sold on its own is
+     * that feature alone.
+     *
+     * @return list<string>
+     */
+    public function features(): array
+    {
+        if ($this->type() === PlanType::LiveGallery) {
+            return [PlanFeature::LiveGallery->value];
+        }
+
+        return array_values(array_unique([
+            ...$this->plan_snapshot['features'] ?? [],
+            ...array_column($this->extras ?? [], 'feature'),
+        ]));
     }
 
     /**

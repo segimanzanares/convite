@@ -32,7 +32,13 @@ import {
     planFeatureLabels,
     planTypeLabels,
 } from '@/lib/labels';
-import type { Order, PartnerOption, Payment, PaymentMethod } from '@/types';
+import type {
+    Order,
+    OrderExtraOption,
+    PartnerOption,
+    Payment,
+    PaymentMethod,
+} from '@/types';
 import OrderEditForm from './components/order-edit-form';
 import PaymentForm from './components/payment-form';
 
@@ -41,6 +47,7 @@ type Props = {
     paymentMethods: PaymentMethod[];
     referralsEnabled: boolean;
     partners: PartnerOption[];
+    extraOptions: OrderExtraOption[];
     modal: 'edit' | 'payment' | null;
 };
 
@@ -49,6 +56,7 @@ export default function OrderShow({
     paymentMethods,
     referralsEnabled,
     partners,
+    extraOptions,
     modal,
 }: Props) {
     const payments = order.payments ?? [];
@@ -153,6 +161,12 @@ export default function OrderShow({
                                 {planFeatureLabels[feature]}
                             </Badge>
                         ))}
+                        {order.extras.map((extra) => (
+                            <Badge key={extra.feature}>
+                                Extra: {planFeatureLabels[extra.feature]} ·{' '}
+                                {formatMoney(extra.price)}
+                            </Badge>
+                        ))}
                     </div>
                     {order.notes && (
                         <p className="text-muted-foreground max-w-prose text-sm whitespace-pre-line">
@@ -214,7 +228,11 @@ export default function OrderShow({
                                         : 'outline'
                                 }
                             >
-                                {commissionStatusLabels[order.commission_status]}
+                                {
+                                    commissionStatusLabels[
+                                        order.commission_status
+                                    ]
+                                }
                                 {order.commission_paid_at &&
                                     ` el ${formatDate(order.commission_paid_at)}`}
                             </Badge>
@@ -311,7 +329,9 @@ export default function OrderShow({
                                         </a>
                                     ) : (
                                         <Link
-                                            href={invitationLink(invitation).href}
+                                            href={
+                                                invitationLink(invitation).href
+                                            }
                                             className="hover:underline"
                                         >
                                             {invitation.title} (video)
@@ -337,6 +357,7 @@ export default function OrderShow({
                             order={order}
                             referralsEnabled={referralsEnabled}
                             partners={partners}
+                            extraOptions={extraOptions}
                         />
                     ) : (
                         <PaymentForm

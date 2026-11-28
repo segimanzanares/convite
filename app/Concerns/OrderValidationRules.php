@@ -3,6 +3,8 @@
 namespace App\Concerns;
 
 use App\Enums\OrderSource;
+use App\Enums\PlanFeature;
+use App\Enums\PlanType;
 use App\Models\Client;
 use App\Models\Order;
 use App\Models\Partner;
@@ -64,6 +66,49 @@ trait OrderValidationRules
                 },
             ],
         ];
+    }
+
+    /**
+     * Get the validation rules of the extras sold on top of the plan, sent as {feature: price}. Only web invitations
+     * take extras, and only the ones their plan lacks whose required feature it includes (check-in needs the guest
+     * list).
+     *
+     * @param  list<string>  $planFeatures
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    protected function orderExtrasRules(?PlanType $type, array $planFeatures): array
+    {
+        $extras = PlanFeature::extras();
+        $rules = [
+            'extras' => [
+                'nullable',
+                'array:'.implode(',', array_map(fn (PlanFeature $feature) => $feature->value, $extras)),
+                function (string $attribute, mixed $value, Closure $fail) use ($type): void {
+                    if (is_array($value) && $value !== [] && $type !== PlanType::WebInvitation) {
+                        $fail(__('Only web invitations take extras.'));
+                    }
+                },
+            ],
+        ];
+
+        foreach ($extras as $feature) {
+            $rules["extras.{$feature->value}"] = [
+                'numeric',
+                'min:0',
+                'max:99999999.99',
+                function (string $attribute, mixed $value, Closure $fail) use ($feature, $planFeatures): void {
+                    $required = $feature->requiredFeature();
+
+                    if (in_array($feature->value, $planFeatures, true)) {
+                        $fail(__('The plan already includes this extra.'));
+                    } elseif ($required !== null && ! in_array($required->value, $planFeatures, true)) {
+                        $fail(__('This extra requires a plan with the guest list.'));
+                    }
+                },
+            ];
+        }
+
+        return $rules;
     }
 
     /**

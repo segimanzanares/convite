@@ -11,6 +11,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Client;
 use App\Models\Plan;
 use App\Services\InvitationService;
+use App\Services\OrderService;
 use App\Services\PartnerService;
 use App\Services\ReferralService;
 use Inertia\Inertia;
@@ -46,7 +47,8 @@ trait RendersClientPage
             'referralsEnabled' => app(ReferralService::class)->isEnabled(),
             'partners' => $modal === 'order' ? app(PartnerService::class)->options() : [],
             // The kinds of event a video invitation's order may be for (it creates the invitation)
-            'videoKinds' => $modal === 'order' ? app(InvitationService::class)->videoKinds() : [],
+            'eventKinds' => $modal === 'order' ? app(InvitationService::class)->eventKinds() : [],
+            'extraOptions' => $modal === 'order' ? app(OrderService::class)->extraOptions() : [],
             'modal' => $modal,
         ]);
     }

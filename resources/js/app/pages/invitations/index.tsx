@@ -43,7 +43,10 @@ import {
 import UrlModal from '@/components/url-modal';
 import { useListQuery } from '@/hooks/use-list-query';
 import { formatDate } from '@/lib/format';
-import { invitationSections } from '@/lib/invitation-sections';
+import {
+    invitationSections,
+    withoutPageLabel,
+} from '@/lib/invitation-sections';
 import { invitationKindLabels, invitationStatusLabels } from '@/lib/labels';
 import type {
     Invitation,
@@ -314,16 +317,21 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
     const sections = invitationSections(invitation);
     // Admin only: the video plan's clients have no panel access
     const hasVideo = invitation.plan_type === 'video_invitation';
-    // An invitation sold with only a video has no page at its url
+    // An invitation sold with only a video or only the live gallery has no page at its url
     const offersWeb = invitation.offers_web !== false;
+    // A gallery sold on its own has no content: its pages only show the title
+    const hasContent =
+        invitation.kind !== null && invitation.plan_type !== 'live_gallery';
 
     return (
         <tr>
             <td className="px-2 py-3 font-medium md:px-4">
                 {invitation.title}
                 <div className="text-muted-foreground text-xs font-normal break-all">
-                    {offersWeb ? `/i/${invitation.slug}` : 'Solo video'} ·{' '}
-                    {invitation.template_label}
+                    {offersWeb
+                        ? `/i/${invitation.slug}`
+                        : withoutPageLabel(invitation)}{' '}
+                    · {invitation.template_label}
                 </div>
                 <div className="text-muted-foreground text-xs font-normal md:hidden">
                     {invitation.client?.name ?? 'Demo'}
@@ -353,7 +361,7 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
             </td>
             <td className="px-2 py-3 text-right md:px-4">
                 <div className="hidden items-center justify-end gap-2 md:flex">
-                    {invitation.kind && (
+                    {hasContent && (
                         <Button variant="outline" size="sm" asChild>
                             <Link href={editContent(invitation.slug)}>
                                 <FileTextIcon />
@@ -395,7 +403,7 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
                 </div>
 
                 <RowActionsMenu label={`Acciones de ${invitation.title}`}>
-                    {invitation.kind && (
+                    {hasContent && (
                         <DropdownMenuItem asChild>
                             <Link href={editContent(invitation.slug)}>
                                 <FileTextIcon />

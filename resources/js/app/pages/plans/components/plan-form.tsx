@@ -255,8 +255,9 @@ export default function PlanForm({
                                 </div>
                             ))}
                             <p className="text-muted-foreground text-xs">
-                                Con «Lista de invitados» o «Confirmaciones en
-                                línea», el cliente puede tener acceso al panel.
+                                Con «Lista de invitados», «Confirmaciones en
+                                línea», «Galería en vivo» o «Libro de buenos
+                                deseos», el cliente puede tener acceso al panel.
                             </p>
                             <InputError message={errors.features} />
                         </fieldset>

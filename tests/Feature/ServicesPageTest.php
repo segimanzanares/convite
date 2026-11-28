@@ -10,7 +10,7 @@ it('renders the services page from the main app with its own meta tags', functio
         ->assertInertia(fn (Assert $page) => $page
             ->component('landing/services')
             ->where('referral', null))
-        ->assertSee('<title>Video semblanza, invitación en video e imprimibles - Convite</title>', escape: false)
+        ->assertSee('<title>Video semblanza, invitación en video, imprimibles y galería en vivo - Convite</title>', escape: false)
         ->assertSee('<meta name="robots" content="index, follow" />', escape: false)
         ->assertSee('<link rel="canonical" href="'.route('services').'" />', escape: false);
 });

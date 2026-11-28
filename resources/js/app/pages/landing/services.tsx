@@ -23,6 +23,7 @@ const TINTS: Record<string, string> = {
     'video-semblanza': 'bg-linear-to-br from-rose-light/45 to-gold-pale',
     'invitacion-en-video': 'bg-linear-to-br from-teal-light/40 to-cream',
     imprimibles: 'bg-linear-to-br from-gold-pale to-terracotta-light/40',
+    'galeria-en-vivo': 'bg-linear-to-br from-rose-light/40 to-teal-light/30',
 };
 
 /** The options' grid for each number of options, so none is left alone on a row. */
@@ -56,8 +57,8 @@ function Hero({ services }: { services: Service[] }) {
                     Todo para su evento, además de la <Highlight>invitación</Highlight>
                 </h1>
                 <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
-                    Videos que cuentan su historia o invitan con música, y tarjetas y pases con un diseño hecho para su evento,
-                    listos para imprimir.
+                    Videos que cuentan su historia o invitan con música, tarjetas y pases con un diseño hecho para su evento,
+                    listos para imprimir, y una galería donde sus invitados comparten sus fotos en vivo.
                 </p>
                 <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm shadow-xs ring-1 ring-border">
                     <Clock className="size-4 text-gold-deep" /> Entrega en {DELIVERY_TIME}

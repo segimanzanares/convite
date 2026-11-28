@@ -21,10 +21,17 @@ enum PlanType: string
     case Printables = 'printables';
 
     /**
-     * Whether an order of this type holds an invitation: its web page, or the content its video draws.
+     * The live gallery on its own, for an event without a web invitation: its invitation only holds the title and date
+     * the gallery pages show, and has no page at /i/{slug}. The same plan's price is suggested for the gallery as an
+     * extra of a web invitation.
+     */
+    case LiveGallery = 'live_gallery';
+
+    /**
+     * Whether an order of this type holds an invitation: its web page, the content its video draws, or its gallery.
      */
     public function hasInvitation(): bool
     {
-        return $this === self::WebInvitation || $this === self::VideoInvitation;
+        return in_array($this, [self::WebInvitation, self::VideoInvitation, self::LiveGallery], true);
     }
 }

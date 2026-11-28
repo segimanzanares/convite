@@ -34,7 +34,16 @@ class UpdateOrderRequest extends FormRequest
             'status' => ['required', Rule::enum(OrderStatus::class)],
             'notes' => ['nullable', 'string', 'max:2000'],
             ...$this->orderSourceRules($this->route('order')->client, $this->route('order')),
+            ...$this->orderExtrasRules($this->route('order')->type(), $this->route('order')->plan_snapshot['features'] ?? []),
         ];
+    }
+
+    /**
+     * Unchecked extras are not sent, so an order without extras must still get the field to clear them.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['extras' => $this->input('extras', [])]);
     }
 
     /**

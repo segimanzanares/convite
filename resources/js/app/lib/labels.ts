@@ -15,6 +15,7 @@ export const planTypeLabels: Record<PlanType, string> = {
     video_invitation: 'Invitación en video',
     tribute_video: 'Video semblanza',
     printables: 'Tarjeta y pases imprimibles',
+    live_gallery: 'Galería en vivo',
 };
 
 export const planFeatureLabels: Record<PlanFeature, string> = {

@@ -1,4 +1,4 @@
-import { Heart, Music2, Play, Volume2 } from 'lucide-react';
+import { Camera, Heart, Music2, Play, Volume2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { ComponentType } from 'react';
 import convitePetal from '@/assets/images/convite-icon.png';
@@ -156,10 +156,56 @@ export function PrintablesIllustration() {
     );
 }
 
+/** The photos on the live gallery's wall, as tinted tiles. */
+const WALL_PHOTOS = [
+    'bg-[linear-gradient(150deg,var(--color-rose-light),var(--color-gold-pale))]',
+    'bg-[linear-gradient(150deg,var(--color-teal-light),var(--color-ivory))]',
+    'bg-[linear-gradient(150deg,var(--color-gold-light),var(--color-terracotta-light))]',
+    'bg-[linear-gradient(150deg,var(--color-primary),var(--color-rose))]',
+    'bg-[linear-gradient(150deg,var(--color-gold-pale),var(--color-teal-light))]',
+    'bg-[linear-gradient(150deg,var(--color-rose),var(--color-gold-light))]',
+];
+
+/**
+ * The live gallery: the QR code on a table card, and the wall projected at the venue where the shared photos arrive.
+ */
+export function LiveGalleryIllustration() {
+    return (
+        <div className="relative flex h-full items-center justify-center gap-5 px-4">
+            <div className="relative flex w-24 shrink-0 -rotate-3 flex-col items-center rounded-lg border-4 border-double border-gold/50 bg-ivory p-2 text-center shadow-xl ring-1 ring-black/5">
+                <p className="text-[6px] tracking-[0.25em] text-gold-deep uppercase">Compartan sus fotos</p>
+                <div className="my-1.5 rounded-sm bg-white p-1">
+                    <QRCodeSVG value={window.location.origin} size={48} fgColor="#2a1a2b" bgColor="transparent" />
+                </div>
+                <p className="font-script text-sm leading-none text-primary">Ana &amp; Luis</p>
+            </div>
+
+            <div className="relative aspect-video w-full max-w-[220px] overflow-hidden rounded-xl bg-ink p-1.5 shadow-2xl ring-4 ring-ink/10">
+                <div className="grid h-full grid-cols-3 gap-1 rounded-md bg-[linear-gradient(180deg,#3b2a3c,var(--color-ink))] p-1.5">
+                    {WALL_PHOTOS.map((tint, index) => (
+                        <div
+                            key={index}
+                            className={cn('flex items-center justify-center rounded-[3px] motion-safe:animate-bubble', tint)}
+                            style={{ animationDelay: `${index * 0.5}s`, animationDuration: '6s' }}
+                        >
+                            <Heart className="size-3 fill-white/60 text-white/60" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <span className="absolute right-[8%] bottom-[10%] flex size-9 items-center justify-center rounded-full bg-white shadow-md motion-safe:animate-float">
+                <Camera className="size-4 text-primary" />
+            </span>
+            <Sparkle className="absolute top-[12%] left-[12%] w-4 text-gold" />
+        </div>
+    );
+}
+
 const ILLUSTRATIONS: Record<string, ComponentType> = {
     'video-semblanza': TributeVideoIllustration,
     'invitacion-en-video': VideoInvitationIllustration,
     imprimibles: PrintablesIllustration,
+    'galeria-en-vivo': LiveGalleryIllustration,
 };
 
 /** A service's illustration, by its id (see lib/services). */

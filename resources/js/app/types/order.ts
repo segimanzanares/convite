@@ -1,7 +1,7 @@
 import type { Client } from './client';
 import type { Invitation } from './invitation';
 import type { CommissionStatus, Partner } from './partner';
-import type { PlanSnapshot, PlanType } from './plan';
+import type { PlanFeature, PlanSnapshot, PlanType } from './plan';
 
 export type OrderStatus = 'quoted' | 'active' | 'delivered' | 'archived';
 
@@ -36,12 +36,25 @@ export type OrderFile = {
     created_at: string;
 };
 
+/** A feature sold on top of a web invitation's plan, with its price (already part of the order's price). */
+export type OrderExtra = {
+    feature: PlanFeature;
+    price: string;
+};
+
+/** An extra the order form offers, with its suggested price and the feature the plan must include for it. */
+export type OrderExtraOption = OrderExtra & {
+    requires: PlanFeature | null;
+};
+
 export type Order = {
     id: number;
     client_id: number;
     plan_id: number;
     price: string;
     plan: PlanSnapshot;
+    /** The features sold on top of the plan. */
+    extras: OrderExtra[];
     /** What the order sold (its plan's type, web_invitation for orders from before plans had one). */
     type: PlanType;
     grants_panel_access: boolean;

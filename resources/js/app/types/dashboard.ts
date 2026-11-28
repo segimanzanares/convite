@@ -46,6 +46,8 @@ export type InvitationProgress = {
         limit: number | null;
     } | null;
     rsvps: RsvpSummary | null;
+    /** The photos guests shared to the live gallery. */
+    photos: number | null;
 };
 
 /** Answers that came in on one day, "Y-m-d". */

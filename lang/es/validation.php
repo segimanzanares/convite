@@ -231,6 +231,7 @@ return [
         'event_date' => 'fecha del evento',
         'event_time' => 'hora del evento',
         'event_kind' => 'tipo de evento',
+        'event_title' => 'título del evento',
         'og_image' => 'imagen para compartir',
         'content.names.*' => 'nombre',
         'content.name' => 'nombre completo',

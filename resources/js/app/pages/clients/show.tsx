@@ -32,14 +32,22 @@ import { Button } from '@/components/ui/button';
 import UrlModal from '@/components/url-modal';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { formatDate, formatMoney } from '@/lib/format';
-import { invitationLink } from '@/lib/invitation-sections';
-import { invitationStatusLabels, orderStatusLabels } from '@/lib/labels';
+import {
+    invitationLink,
+    withoutPageLabel,
+} from '@/lib/invitation-sections';
+import {
+    invitationStatusLabels,
+    orderStatusLabels,
+    planFeatureLabels,
+} from '@/lib/labels';
 import type {
     Client,
     ClientUser,
     Invitation,
     InvitationKind,
     Order,
+    OrderExtraOption,
     PartnerOption,
     Plan,
 } from '@/types';
@@ -56,7 +64,8 @@ type Props = {
     referralsEnabled: boolean;
     partners: PartnerOption[];
     /** The kinds of event a video invitation's order may be for; only sent with the order form open. */
-    videoKinds: InvitationKind[];
+    eventKinds: InvitationKind[];
+    extraOptions: OrderExtraOption[];
     modal: 'order' | 'access' | null;
 };
 
@@ -69,7 +78,8 @@ export default function ClientShow({
     plans,
     referralsEnabled,
     partners,
-    videoKinds,
+    eventKinds,
+    extraOptions,
     modal,
 }: Props) {
     const [copiedText, copy] = useClipboard();
@@ -157,6 +167,10 @@ export default function ClientShow({
                                         className="hover:underline"
                                     >
                                         {order.plan.name}
+                                        {order.extras.map(
+                                            (extra) =>
+                                                ` + ${planFeatureLabels[extra.feature]}`,
+                                        )}
                                     </Link>
                                     <div className="text-muted-foreground text-xs font-normal">
                                         {formatDate(order.created_at)}
@@ -334,10 +348,12 @@ export default function ClientShow({
                                     {invitation.title}
                                     {invitation.offers_web === false ? (
                                         <Link
-                                            href={invitationLink(invitation).href}
+                                            href={
+                                                invitationLink(invitation).href
+                                            }
                                             className="text-muted-foreground block text-xs font-normal hover:underline"
                                         >
-                                            Solo video
+                                            {withoutPageLabel(invitation)}
                                         </Link>
                                     ) : (
                                         <a
@@ -410,7 +426,8 @@ export default function ClientShow({
                             plans={plans}
                             referralsEnabled={referralsEnabled}
                             partners={partners}
-                            videoKinds={videoKinds}
+                            eventKinds={eventKinds}
+                            extraOptions={extraOptions}
                         />
                     ) : (
                         <ClientAccessForm client={client} />

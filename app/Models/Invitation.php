@@ -179,6 +179,15 @@ class Invitation extends Model
     }
 
     /**
+     * Whether the invitation's order sold the live gallery on its own: the invitation only holds the gallery's title
+     * and date, and its only public pages are the gallery's.
+     */
+    public function isGalleryOnly(): bool
+    {
+        return $this->order?->type() === PlanType::LiveGallery;
+    }
+
+    /**
      * Whether the invitation's order sold its video.
      */
     public function isVideoInvitation(): bool

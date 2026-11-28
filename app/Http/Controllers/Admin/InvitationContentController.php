@@ -25,7 +25,8 @@ class InvitationContentController extends Controller
         Gate::authorize('update', $invitation);
 
         $kind = $invitation->kind();
-        abort_if($kind === null, 404);
+        // A gallery sold on its own has no content: the gallery pages only show its title
+        abort_if($kind === null || $invitation->isGalleryOnly(), 404);
 
         $template = Invitation::templates()[$invitation->template];
         $invitation->loadMissing('order');

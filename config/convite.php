@@ -117,6 +117,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Extras
+    |--------------------------------------------------------------------------
+    |
+    | Features sold on top of a web invitation's plan (see
+    | PlanFeature::isExtra), e.g. the wishes book for a Básico invitation.
+    | These are the prices the order form suggests for each one, in MXN;
+    | the admin may change them on each order. The live gallery is not here:
+    | it is also sold on its own, and its plan's price is the one suggested.
+    |
+    */
+
+    'extra_prices' => [
+        'wishes' => (float) env('CONVITE_EXTRA_PRICE_WISHES', 300),
+        'check_in' => (float) env('CONVITE_EXTRA_PRICE_CHECK_IN', 600),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Video Invitations
     |--------------------------------------------------------------------------
     |

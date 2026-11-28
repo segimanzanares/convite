@@ -121,8 +121,11 @@ function InvitationCard({ progress }: { progress: InvitationProgress }) {
         invitation,
         guests,
         rsvps,
+        photos,
         days_until_event: daysUntilEvent,
     } = progress;
+    // A gallery sold on its own has no page at its url
+    const offersWeb = invitation.offers_web !== false;
     const answeredGuests = rsvps ? rsvps.guests - rsvps.pending : 0;
 
     return (
@@ -141,16 +144,18 @@ function InvitationCard({ progress }: { progress: InvitationProgress }) {
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <InvitationSectionLinks invitation={invitation} />
-                        <Button variant="outline" size="sm" asChild>
-                            <a
-                                href={invitation.url}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                <ExternalLinkIcon />
-                                Ver invitación
-                            </a>
-                        </Button>
+                        {offersWeb && (
+                            <Button variant="outline" size="sm" asChild>
+                                <a
+                                    href={invitation.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <ExternalLinkIcon />
+                                    Ver invitación
+                                </a>
+                            </Button>
+                        )}
                     </div>
                 </div>
             </CardHeader>
@@ -176,6 +181,12 @@ function InvitationCard({ progress }: { progress: InvitationProgress }) {
                             label="Personas confirmadas"
                             value={rsvps.people}
                         />
+                    </dl>
+                )}
+
+                {photos !== null && (
+                    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <StatCard label="Fotos en la galería" value={photos} />
                     </dl>
                 )}
 
