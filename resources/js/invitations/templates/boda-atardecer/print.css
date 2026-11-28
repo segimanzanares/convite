@@ -1,0 +1,31 @@
+/* The printable card and guest passes of boda-atardecer: the shared layouts (components/print-card) in the
+   invitation's fonts, Playfair Display in italics for the names and Urbanist for the text. The colors come from the
+   theme's tokens (--primary, --surface...), which PrintCard.css reads; as there, every color is opaque. */
+.theme-boda-atardecer.print-card-page {
+  --font-script: 'Playfair Display', Georgia, serif;
+  --font-display: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The names are set in a display serif, not a script: smaller than the shared 44pt, in italics */
+.theme-boda-atardecer .print-card__names { font-size: 34pt; font-style: italic; line-height: 1.02; color: var(--foreground); }
+.theme-boda-atardecer .print-card__amp { margin: 1mm 0; font-size: 20pt; font-style: italic; color: var(--primary); }
+.theme-boda-atardecer .print-card__subtitle { font-size: 15pt; font-style: italic; color: var(--primary); }
+.theme-boda-atardecer .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-boda-atardecer .print-card__eyebrow { letter-spacing: 0.3em; color: var(--primary); }
+.theme-boda-atardecer .print-card__monogram { font-size: 15pt; font-style: italic; border: none; background: var(--sun); color: var(--foreground); }
+.theme-boda-atardecer .guest-pass__names { font-size: 14pt; font-style: italic; color: var(--foreground); }
+.theme-boda-atardecer .guest-pass__amp { color: var(--primary); }
+
+/* One terracotta frame with a golden rule instead of the floral corners */
+.theme-boda-atardecer .print-card__corner,
+.theme-boda-atardecer .print-card__mark,
+.theme-boda-atardecer .print-card__frame::before { display: none; }
+.theme-boda-atardecer .print-card__frame {
+  border: 0.35mm solid var(--primary);
+  border-radius: 3mm;
+}
+.theme-boda-atardecer .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 2mm; }
+.theme-boda-atardecer .print-card__rule { background: var(--sun); height: 0.5mm; }

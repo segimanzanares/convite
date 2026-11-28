@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda botánica",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Gilda Display",
+    "Hanken Grotesk:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#56735A",
+    "background": "#F8F5EC",
+    "suggestions": [
+      {
+        "label": "Terracota",
+        "primary": "#A85A3A"
+      },
+      {
+        "label": "Eucalipto",
+        "primary": "#3F716C"
+      },
+      {
+        "label": "Ciruela",
+        "primary": "#6E3B5C"
+      }
+    ]
+  }
+}

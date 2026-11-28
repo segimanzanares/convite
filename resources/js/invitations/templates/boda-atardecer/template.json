@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda al atardecer",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Playfair Display:ital,wght@0,400;0,500;1,400;1,500",
+    "Urbanist:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#BE5B3B",
+    "background": "#FAF3EA",
+    "suggestions": [
+      {
+        "label": "Rosa palo",
+        "primary": "#B05A6E"
+      },
+      {
+        "label": "Mostaza",
+        "primary": "#A87A1E"
+      },
+      {
+        "label": "Vino",
+        "primary": "#7A2E3B"
+      }
+    ]
+  }
+}

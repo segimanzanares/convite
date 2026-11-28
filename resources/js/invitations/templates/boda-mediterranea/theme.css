@@ -1,0 +1,236 @@
+/* Boda mediterránea: shadcn/ui's tokens on a whitewashed coast. A white page with deep navy text, a cobalt primary,
+   pale sky (--secondary) and lemon (--accent) as the soft tones, Italiana for the names and titles and Plus Jakarta
+   Sans for the text. The illustrations add the azulejos (painted in the primary, so a custom color repaints them),
+   the sea, the lemons, the sun and the sailboat. The intro's shutters and the night footer use navy tokens (.ui-dark). */
+.theme-boda-mediterranea {
+  --radius: 0.75rem;
+  --background: oklch(0.986 0.005 230);
+  --foreground: oklch(0.27 0.07 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.27 0.07 262);
+  --primary: oklch(0.46 0.15 262);
+  --primary-foreground: oklch(0.985 0.005 240);
+  --secondary: oklch(0.945 0.025 245);
+  --secondary-foreground: oklch(0.38 0.11 262);
+  --muted: oklch(0.965 0.012 240);
+  --muted-foreground: oklch(0.5 0.05 255);
+  --accent: oklch(0.955 0.08 100);
+  --accent-foreground: oklch(0.45 0.09 95);
+  --border: oklch(0.91 0.02 245);
+  --input: oklch(0.87 0.03 250);
+  --ring: oklch(0.6 0.13 258);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --tile: var(--primary);
+  --tile-light: color-mix(in oklch, var(--primary) 45%, white);
+  --tile-ground: oklch(0.995 0.004 90);
+  --sea: oklch(0.56 0.12 240);
+  --sea-light: oklch(0.74 0.09 228);
+  --foam: oklch(0.97 0.02 220);
+  --sky: oklch(0.93 0.04 230);
+  --lemon: oklch(0.88 0.16 100);
+  --lemon-light: oklch(0.95 0.1 102);
+  --lemon-leaf: oklch(0.52 0.1 145);
+  --sun: oklch(0.86 0.14 85);
+  --sail: oklch(0.995 0.004 90);
+  --hull: oklch(0.58 0.12 40);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in cobalt and navy. */
+  --primary-light: oklch(0.74 0.09 255);
+  --primary-pale: oklch(0.945 0.025 245);
+  --primary-deep: oklch(0.36 0.12 262);
+  --surface: oklch(0.965 0.012 240);
+  --foreground-soft: oklch(0.38 0.06 262);
+  --dark-from: oklch(0.24 0.07 262);
+  --dark-to: oklch(0.3 0.09 258);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navy night tokens with a lemon primary. */
+.theme-boda-mediterranea .ui-dark {
+  --background: oklch(0.25 0.07 262);
+  --foreground: oklch(0.97 0.01 240);
+  --card: oklch(0.3 0.08 262);
+  --card-foreground: oklch(0.97 0.01 240);
+  --primary: oklch(0.9 0.13 100);
+  --primary-foreground: oklch(0.25 0.07 262);
+  --secondary: oklch(0.33 0.08 262);
+  --secondary-foreground: oklch(0.97 0.01 240);
+  --muted: oklch(0.33 0.08 262);
+  --muted-foreground: oklch(0.8 0.04 245);
+  --accent: oklch(0.35 0.08 262);
+  --accent-foreground: oklch(0.97 0.01 240);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 17%);
+  --ring: oklch(0.9 0.13 100);
+  --sea: oklch(0.38 0.1 255);
+  --sea-light: oklch(0.32 0.09 258);
+  --foam: oklch(0.55 0.09 245);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The sky of the hero, from pale blue to the white page. */
+.theme-boda-mediterranea .med-sky {
+  background: linear-gradient(180deg, var(--sky), var(--background) 70%);
+}
+
+/* The wooden louvers of the intro's shutters. */
+.theme-boda-mediterranea .med-louvers {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 18px, oklch(0 0 0 / 18%) 18px 20px, oklch(1 0 0 / 8%) 20px 22px),
+    var(--tile);
+}
+
+/* The motion of MediterraneaArt.tsx: the lemon branch sways while its lemons bob, the waves roll on, the sailboat
+   rocks, the sun turns, the stars twinkle and the countdown's tiles flip in once visible (.is-visible). */
+.theme-boda-mediterranea .med-sway {
+  transform-box: view-box;
+  transform-origin: var(--origin, 100% 0);
+  animation: medSway var(--every, 6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-mediterranea .med-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: medBob 3.6s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-mediterranea .med-wave {
+  animation: medWave var(--every, 14s) var(--wait, 0s) linear infinite;
+}
+
+.theme-boda-mediterranea .med-rock {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: medRock 4.5s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-mediterranea .med-spin {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: medSpin 40s linear infinite;
+}
+
+.theme-boda-mediterranea .med-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: medTwinkle 2.8s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-mediterranea .med-flip {
+  transform: perspective(400px) rotateY(-90deg);
+  opacity: 0;
+}
+
+.theme-boda-mediterranea .is-visible .med-flip {
+  animation: medFlip 0.9s var(--wait, 0s) cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* The intro: the plaque fades and the shutters swing open when the dialog gets .is-open. */
+.theme-boda-mediterranea .med-shutter {
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.theme-boda-mediterranea .is-open .med-shutter-left {
+  transform: perspective(1200px) rotateY(105deg);
+}
+
+.theme-boda-mediterranea .is-open .med-shutter-right {
+  transform: perspective(1200px) rotateY(-105deg);
+}
+
+.theme-boda-mediterranea .is-open .med-plaque {
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+@keyframes medSway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes medBob {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes medWave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes medRock {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+@keyframes medSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes medTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes medFlip {
+  to {
+    opacity: 1;
+    transform: perspective(400px) rotateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-mediterranea .med-sway,
+  .theme-boda-mediterranea .med-bob,
+  .theme-boda-mediterranea .med-wave,
+  .theme-boda-mediterranea .med-rock,
+  .theme-boda-mediterranea .med-spin,
+  .theme-boda-mediterranea .med-twinkle,
+  .theme-boda-mediterranea .is-visible .med-flip {
+    animation: none !important;
+  }
+
+  .theme-boda-mediterranea .med-flip {
+    opacity: 1;
+    transform: none;
+  }
+}

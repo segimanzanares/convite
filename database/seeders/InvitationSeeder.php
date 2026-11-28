@@ -63,16 +63,40 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/bautizo-olivo/og-image.jpg',
             ],
             [
+                'template' => 'boda-atardecer',
+                'title' => 'Sofía & Martín — Nos casamos al atardecer',
+                'description' => 'Sofía y Martín se casan al caer el sol y quieren celebrarlo contigo.',
+                'og_image' => '/invitations/boda-atardecer/og-image.jpg',
+            ],
+            [
+                'template' => 'boda-botanica',
+                'title' => 'Renata & Emiliano — Nuestra Boda',
+                'description' => 'Entre flores y promesas: acompaña a Renata y Emiliano el día de su boda.',
+                'og_image' => '/invitations/boda-botanica/og-image.jpg',
+            ],
+            [
                 'template' => 'boda-clasica',
                 'title' => 'Mariana & Alejandro — Nuestra Boda',
                 'description' => 'Acompáñanos a celebrar la boda de Mariana & Alejandro.',
                 'og_image' => '/invitations/boda-clasica/og-image.jpg',
             ],
             [
+                'template' => 'boda-deco',
+                'title' => 'Isabel & Gonzalo — Una noche de gala',
+                'description' => 'Isabel y Gonzalo se casan: prepara tu mejor atuendo para su noche de gala.',
+                'og_image' => '/invitations/boda-deco/og-image.jpg',
+            ],
+            [
                 'template' => 'boda-floral',
                 'title' => 'Daniela & Sebastián — Nuestra Boda',
                 'description' => 'Acompáñanos a celebrar la boda de Daniela & Sebastián.',
                 'og_image' => '/invitations/boda-floral/og-image.jpg',
+            ],
+            [
+                'template' => 'boda-mediterranea',
+                'title' => 'Paula & Diego — Nos casamos frente al mar',
+                'description' => 'Sol, sal y la gente que más quieren: celebra con Paula y Diego su boda frente al mar.',
+                'og_image' => '/invitations/boda-mediterranea/og-image.jpg',
             ],
             [
                 'template' => 'boda-moderna',

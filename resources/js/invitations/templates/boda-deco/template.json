@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda art déco",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Poiret One",
+    "Josefin Sans:wght@300;400;600;700"
+  ],
+  "colors": {
+    "primary": "#D2B26F",
+    "background": "#0F2A24",
+    "suggestions": [
+      {
+        "label": "Champaña",
+        "primary": "#E3C9A1"
+      },
+      {
+        "label": "Plata",
+        "primary": "#C9CED6"
+      },
+      {
+        "label": "Oro rosa",
+        "primary": "#D9A08B"
+      }
+    ]
+  }
+}

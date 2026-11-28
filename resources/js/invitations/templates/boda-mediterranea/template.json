@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda mediterránea",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Italiana",
+    "Plus Jakarta Sans:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#2A55A6",
+    "background": "#FBFCFD",
+    "suggestions": [
+      {
+        "label": "Turquesa",
+        "primary": "#0F7C8A"
+      },
+      {
+        "label": "Oliva",
+        "primary": "#5F6B2E"
+      },
+      {
+        "label": "Coral",
+        "primary": "#C2523D"
+      }
+    ]
+  }
+}

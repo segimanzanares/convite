@@ -1,0 +1,41 @@
+/* The printable card and guest passes of boda-deco: the shared layouts (components/print-card) on the invitation's
+   emerald, framed in gold, with Poiret One for the names and Josefin Sans for the text. The theme's tokens (--card,
+   --surface, --primary...) already map the shared styles to the dark palette; this file swaps the floral ornaments
+   for a stepped double frame. As in PrintCard.css, every color is opaque so PDF viewers don't composite soft masks. */
+.theme-boda-deco.print-card-page {
+  --font-script: 'Poiret One', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Josefin Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Josefin Sans', ui-sans-serif, system-ui, sans-serif;
+  background: oklch(0.15 0.025 170);
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-boda-deco .print-card-toolbar__primary { background: var(--primary); color: var(--primary-foreground); }
+.theme-boda-deco .print-card-toolbar__primary:hover { background: var(--primary-light); }
+.theme-boda-deco .guest-editor__input { background: var(--card); color: var(--foreground); border-color: var(--primary-deep); }
+
+/* The names are set in a display face, not a script: smaller than the shared 44pt */
+.theme-boda-deco .print-card__names { font-size: 32pt; line-height: 1.05; color: var(--foreground); }
+.theme-boda-deco .print-card__amp { margin: 1mm 0; font-size: 20pt; color: var(--primary); }
+.theme-boda-deco .print-card__subtitle { font-size: 14pt; color: var(--primary); }
+.theme-boda-deco .print-card__lead { font-style: normal; font-size: 9.5pt; line-height: 1.6; }
+.theme-boda-deco .print-card__eyebrow { letter-spacing: 0.4em; color: var(--primary); }
+.theme-boda-deco .print-card__monogram { font-size: 15pt; border-color: var(--primary); color: var(--primary); }
+.theme-boda-deco .guest-pass__names { font-size: 14pt; color: var(--foreground); }
+.theme-boda-deco .guest-pass__amp { color: var(--primary); }
+.theme-boda-deco .guest-pass__badge { background: var(--secondary); }
+
+/* A double gold frame with square corners instead of the floral ornaments */
+.theme-boda-deco .print-card__corner,
+.theme-boda-deco .print-card__mark { display: none; }
+.theme-boda-deco .print-card__frame {
+  border: 0.4mm solid var(--primary);
+  border-radius: 0;
+}
+.theme-boda-deco .print-card__frame::before {
+  border: 0.2mm solid var(--primary-deep);
+  border-radius: 0;
+}
+.theme-boda-deco .guest-pass .print-card__frame { border-width: 0.3mm; }
+.theme-boda-deco .print-card__rule { background: var(--primary); }

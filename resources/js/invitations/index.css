@@ -48,6 +48,14 @@
   --font-reenie: 'Reenie Beanie', cursive;
   --font-chewy: 'Chewy', ui-rounded, system-ui, sans-serif;
   --font-mplus-rounded: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+  --font-gilda: 'Gilda Display', Georgia, serif;
+  --font-hanken: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-italiana: 'Italiana', Georgia, serif;
+  --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-urbanist: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
+  --font-poiret: 'Poiret One', ui-sans-serif, system-ui, sans-serif;
+  --font-josefin: 'Josefin Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes fadeUp {

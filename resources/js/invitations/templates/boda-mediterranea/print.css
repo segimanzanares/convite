@@ -1,0 +1,34 @@
+/* The printable card and guest passes of boda-mediterranea: the shared layouts (components/print-card) in the
+   invitation's fonts, Italiana for the names and Plus Jakarta Sans for the text. The colors come from the theme's
+   tokens (--primary, --surface...), which PrintCard.css reads; as there, every color is opaque. */
+.theme-boda-mediterranea.print-card-page {
+  --font-script: 'Italiana', Georgia, serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The names are set in a display serif, not a script: smaller than the shared 44pt */
+.theme-boda-mediterranea .print-card__names { font-size: 36pt; line-height: 1.02; color: var(--foreground); }
+.theme-boda-mediterranea .print-card__amp { margin: 1mm 0; font-size: 22pt; color: var(--primary); }
+.theme-boda-mediterranea .print-card__subtitle { font-size: 15pt; color: var(--primary); }
+.theme-boda-mediterranea .print-card__lead { font-style: normal; font-size: 9.5pt; line-height: 1.55; }
+.theme-boda-mediterranea .print-card__eyebrow { letter-spacing: 0.3em; color: var(--primary); }
+.theme-boda-mediterranea .print-card__monogram { font-size: 16pt; border: none; background: var(--primary); color: var(--primary-foreground); }
+.theme-boda-mediterranea .guest-pass__names { font-size: 15pt; color: var(--foreground); }
+.theme-boda-mediterranea .guest-pass__amp { color: var(--primary); }
+
+/* A cobalt double rule, like the edge of a tile, instead of the floral corners */
+.theme-boda-mediterranea .print-card__corner,
+.theme-boda-mediterranea .print-card__mark { display: none; }
+.theme-boda-mediterranea .print-card__frame {
+  border: 0.8mm solid var(--primary);
+  border-radius: 1.5mm;
+}
+.theme-boda-mediterranea .print-card__frame::before {
+  border: 0.25mm solid var(--primary);
+  border-radius: 0.8mm;
+}
+.theme-boda-mediterranea .guest-pass .print-card__frame { border-width: 0.5mm; }
+.theme-boda-mediterranea .print-card__rule { background: var(--primary); }

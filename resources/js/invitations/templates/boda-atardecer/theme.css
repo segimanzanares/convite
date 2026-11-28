@@ -1,0 +1,218 @@
+/* Boda al atardecer: shadcn/ui's tokens in the colors of a desert sunset. A sand page with deep cocoa text, a burnt
+   terracotta primary, dusty rose (--secondary) and pale mustard (--accent) as the soft tones, Playfair Display (in
+   italics) for the names and titles and Urbanist for the text. The illustrations add the sky, the sun, the hills,
+   the birds and the pampas grass. The countdown glows in the sunset's gradient and the footer turns to night (.ui-dark). */
+.theme-boda-atardecer {
+  --radius: 1rem;
+  --background: oklch(0.968 0.018 70);
+  --foreground: oklch(0.3 0.045 35);
+  --card: oklch(0.99 0.008 75);
+  --card-foreground: oklch(0.3 0.045 35);
+  --primary: oklch(0.58 0.135 40);
+  --primary-foreground: oklch(0.985 0.01 75);
+  --secondary: oklch(0.925 0.035 25);
+  --secondary-foreground: oklch(0.45 0.08 20);
+  --muted: oklch(0.948 0.022 65);
+  --muted-foreground: oklch(0.52 0.04 40);
+  --accent: oklch(0.935 0.06 80);
+  --accent-foreground: oklch(0.5 0.1 65);
+  --border: oklch(0.9 0.025 60);
+  --input: oklch(0.86 0.03 55);
+  --ring: oklch(0.68 0.12 45);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --sky-top: oklch(0.8 0.08 20);
+  --sky-mid: oklch(0.86 0.1 50);
+  --sky-low: oklch(0.93 0.08 82);
+  --sun: oklch(0.83 0.15 68);
+  --sun-glow: oklch(0.92 0.11 85);
+  --hill-far: oklch(0.74 0.08 35);
+  --hill-mid: oklch(0.62 0.11 38);
+  --hill-near: oklch(0.46 0.09 33);
+  --pampas: oklch(0.9 0.04 78);
+  --pampas-stem: oklch(0.64 0.05 60);
+  --bird: oklch(0.34 0.05 30);
+  --star: oklch(0.95 0.05 85);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in terracotta and plum. */
+  --primary-light: oklch(0.78 0.1 50);
+  --primary-pale: oklch(0.925 0.035 25);
+  --primary-deep: oklch(0.45 0.11 35);
+  --surface: oklch(0.948 0.022 65);
+  --foreground-soft: oklch(0.4 0.04 35);
+  --dark-from: oklch(0.25 0.05 330);
+  --dark-to: oklch(0.32 0.07 340);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-urbanist);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Night tokens, deep aubergine with a peach primary. */
+.theme-boda-atardecer .ui-dark {
+  --background: oklch(0.25 0.05 330);
+  --foreground: oklch(0.96 0.015 70);
+  --card: oklch(0.3 0.06 330);
+  --card-foreground: oklch(0.96 0.015 70);
+  --primary: oklch(0.83 0.1 55);
+  --primary-foreground: oklch(0.25 0.05 330);
+  --secondary: oklch(0.33 0.06 330);
+  --secondary-foreground: oklch(0.96 0.015 70);
+  --muted: oklch(0.33 0.06 330);
+  --muted-foreground: oklch(0.8 0.04 40);
+  --accent: oklch(0.35 0.06 330);
+  --accent-foreground: oklch(0.96 0.015 70);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.83 0.1 55);
+  --pampas: oklch(0.42 0.06 330);
+  --pampas-stem: oklch(0.4 0.05 330);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The sky behind the sunset scene (and the intro), from rose to pale gold. */
+.theme-boda-atardecer .ata-sky {
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
+}
+
+/* The sunset's gradient, for the countdown band. */
+.theme-boda-atardecer .ata-sunset {
+  background: linear-gradient(160deg, var(--sky-top), var(--primary) 55%, var(--hill-near));
+}
+
+/* The motion of AtardecerArt.tsx: the sun sinks a little and glows, birds fly across flapping, the pampas sway, the
+   horizon sun's rays turn and the stars twinkle. */
+.theme-boda-atardecer .ata-sink {
+  animation: ataSink 14s ease-in-out infinite alternate;
+}
+
+.theme-boda-atardecer .ata-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ataGlow 5s ease-in-out infinite;
+}
+
+.theme-boda-atardecer .ata-fly {
+  animation: ataFly var(--every, 28s) var(--wait, 0s) linear infinite;
+}
+
+.theme-boda-atardecer .ata-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ataFlap 0.9s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-atardecer .ata-sway {
+  transform-box: view-box;
+  transform-origin: var(--origin, 50% 100%);
+  animation: ataSway 5.5s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-atardecer .ata-spin {
+  transform-box: view-box;
+  animation: ataSpin 60s linear infinite;
+}
+
+.theme-boda-atardecer .ata-twinkle {
+  animation: ataTwinkle 3s var(--wait, 0s) ease-in-out infinite;
+}
+
+/* The intro: the sun sets behind the horizon when the dialog gets .is-open. */
+.theme-boda-atardecer .ata-intro-sun {
+  transition: transform 1.4s cubic-bezier(0.55, 0, 0.45, 1);
+}
+
+.theme-boda-atardecer .is-open .ata-intro-sun {
+  transform: translateY(75%);
+}
+
+@keyframes ataSink {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(16px);
+  }
+}
+
+@keyframes ataGlow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ataFly {
+  from {
+    transform: translate(-30px, 0);
+  }
+  50% {
+    transform: translate(400px, -14px);
+  }
+  to {
+    transform: translate(830px, 4px);
+  }
+}
+
+@keyframes ataFlap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.5);
+  }
+}
+
+@keyframes ataSway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes ataSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ataTwinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-atardecer .ata-sink,
+  .theme-boda-atardecer .ata-glow,
+  .theme-boda-atardecer .ata-fly,
+  .theme-boda-atardecer .ata-flap,
+  .theme-boda-atardecer .ata-sway,
+  .theme-boda-atardecer .ata-spin,
+  .theme-boda-atardecer .ata-twinkle {
+    animation: none !important;
+  }
+
+  .theme-boda-atardecer .ata-fly {
+    display: none;
+  }
+}

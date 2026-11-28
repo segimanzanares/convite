@@ -1,0 +1,201 @@
+/* Boda botánica: shadcn/ui's tokens in a greenhouse palette. A warm cream page with deep forest text, a sage primary,
+   pale sage (--secondary) and blush terracotta (--accent) as the soft tones, Gilda Display for the names and titles
+   and Hanken Grotesk for the text. The illustrations add the eucalyptus greens, the stems and the terracotta blooms.
+   The countdown sits on a sage band and the intro, the RSVP panel and the footer switch to forest tokens (.ui-dark). */
+.theme-boda-botanica {
+  --radius: 1.25rem;
+  --background: oklch(0.975 0.012 95);
+  --foreground: oklch(0.29 0.035 155);
+  --card: oklch(0.993 0.006 95);
+  --card-foreground: oklch(0.29 0.035 155);
+  --primary: oklch(0.5 0.065 148);
+  --primary-foreground: oklch(0.985 0.01 95);
+  --secondary: oklch(0.935 0.025 135);
+  --secondary-foreground: oklch(0.38 0.05 150);
+  --muted: oklch(0.955 0.016 100);
+  --muted-foreground: oklch(0.5 0.03 150);
+  --accent: oklch(0.93 0.035 55);
+  --accent-foreground: oklch(0.5 0.1 45);
+  --border: oklch(0.9 0.02 120);
+  --input: oklch(0.86 0.025 125);
+  --ring: oklch(0.62 0.07 148);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --leaf: oklch(0.6 0.055 160);
+  --leaf-light: oklch(0.76 0.045 150);
+  --leaf-dark: oklch(0.42 0.05 165);
+  --stem: oklch(0.48 0.04 140);
+  --bloom: oklch(0.68 0.11 45);
+  --berry: oklch(0.5 0.11 30);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in sage and forest. */
+  --primary-light: oklch(0.76 0.045 150);
+  --primary-pale: oklch(0.935 0.025 135);
+  --primary-deep: oklch(0.38 0.05 150);
+  --surface: oklch(0.955 0.016 100);
+  --foreground-soft: oklch(0.38 0.03 155);
+  --dark-from: oklch(0.25 0.035 160);
+  --dark-to: oklch(0.31 0.04 155);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-hanken);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Forest tokens with a pale sage primary. */
+.theme-boda-botanica .ui-dark {
+  --background: oklch(0.26 0.035 160);
+  --foreground: oklch(0.96 0.015 100);
+  --card: oklch(0.31 0.04 158);
+  --card-foreground: oklch(0.96 0.015 100);
+  --primary: oklch(0.84 0.06 140);
+  --primary-foreground: oklch(0.26 0.035 160);
+  --secondary: oklch(0.34 0.04 158);
+  --secondary-foreground: oklch(0.96 0.015 100);
+  --muted: oklch(0.34 0.04 158);
+  --muted-foreground: oklch(0.8 0.03 130);
+  --accent: oklch(0.36 0.045 156);
+  --accent-foreground: oklch(0.96 0.015 100);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.84 0.06 140);
+  --leaf: oklch(0.62 0.05 160);
+  --leaf-light: oklch(0.74 0.05 150);
+  --leaf-dark: oklch(0.5 0.05 165);
+  --stem: oklch(0.7 0.04 140);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Paper grain on the cream sections. */
+.theme-boda-botanica .bot-paper {
+  background-image:
+    radial-gradient(60% 40% at 15% 0%, color-mix(in oklch, var(--secondary) 70%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 100% 100%, color-mix(in oklch, var(--accent) 60%, transparent), transparent 70%);
+}
+
+/* The arched window of the photos and the venues. */
+.theme-boda-botanica .bot-arch {
+  border-radius: 999px 999px var(--radius) var(--radius);
+}
+
+/* The motion of BotanicaArt.tsx: stems draw themselves and leaves sprout once their drawing scrolls into view
+   (.is-visible), branches sway from their base and leaves drift down the hero. */
+.theme-boda-botanica .bot-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: botDraw 1.6s var(--wait, 0s) cubic-bezier(0.65, 0, 0.35, 1) both paused;
+}
+
+.theme-boda-botanica .bot-leaf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: botLeaf 0.7s var(--wait, 0s) cubic-bezier(0.34, 1.56, 0.64, 1) both paused;
+}
+
+.theme-boda-botanica .is-visible .bot-draw,
+.theme-boda-botanica .is-visible .bot-leaf {
+  animation-play-state: running;
+}
+
+.theme-boda-botanica .bot-sway {
+  transform-box: view-box;
+  transform-origin: var(--origin, 50% 100%);
+  animation: botSway var(--every, 7s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-botanica .bot-fall {
+  animation: botFall var(--every, 12s) var(--wait, 0s) linear infinite;
+}
+
+/* The intro: the leaves of the wreath scatter and the screen fades when it gets .is-open. */
+.theme-boda-botanica .is-open .bot-scatter {
+  transform: scale(1.35) rotate(-8deg);
+  opacity: 0;
+  transition:
+    transform 1s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.8s 0.2s ease;
+}
+
+/* The program's vine draws itself down as the section scrolls into view. */
+.theme-boda-botanica .bot-vine {
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.theme-boda-botanica .is-visible .bot-vine {
+  transform: scaleY(1);
+}
+
+@keyframes botDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes botLeaf {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes botSway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes botFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(var(--dx, 30px), 55vh) rotate(180deg);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 110vh) rotate(340deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-botanica .bot-draw,
+  .theme-boda-botanica .bot-leaf,
+  .theme-boda-botanica .bot-sway,
+  .theme-boda-botanica .bot-fall {
+    animation: none !important;
+  }
+
+  .theme-boda-botanica .bot-draw {
+    stroke-dashoffset: 0;
+  }
+
+  .theme-boda-botanica .bot-fall {
+    display: none;
+  }
+
+  .theme-boda-botanica .bot-vine {
+    transform: none;
+    transition: none;
+  }
+}
