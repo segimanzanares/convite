@@ -19,7 +19,6 @@ import { ProgramTimeline } from '../../components/program/ProgramTimeline';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
 import { initials, toCouple } from '../../lib/eventContent';
 import type { WeddingContent } from '../../types/invitation';
-import bgHero from './images/bg-hero.jpeg';
 import { FloralPageOrnamentBorder } from '../../components/layout/FloralPageOrnamentBorder';
 import { LaurelDivider, WeddingRings } from './components/GoldOrnaments';
 import './theme.css';
@@ -54,7 +53,7 @@ export function InvitationPage({ invitation }: { invitation: WeddingContent }) {
       <FloatingPetals />
       <Hero
         couple={couple}
-        backgroundImageUrl={invitation.cover ?? bgHero}
+        photoUrl={invitation.cover ?? invitation.gallery[0]?.src ?? null}
         ornament={<WeddingRings play={envelopeOpen} delay={1.8} className="relative mt-6 w-[min(260px,62vw)] h-auto" />}
       />
       <CoupleMessage couple={couple} message={invitation.message} />

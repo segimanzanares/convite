@@ -1,22 +1,42 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { CoupleInfo } from '../../types/wedding';
+
+/**
+ * The night behind the names: the theme's dark tones from top to bottom, a gold glow behind the photo, two warmer
+ * ones rising from the lower corners and a soft vignette. Built from the theme's tokens, so a custom primary tints it.
+ */
+const BACKGROUND: CSSProperties = {
+  backgroundImage: [
+    'radial-gradient(ellipse 55% 40% at 50% 24%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 70%)',
+    'radial-gradient(ellipse 60% 45% at 0% 100%, color-mix(in srgb, var(--primary-deep) 32%, transparent), transparent 70%)',
+    'radial-gradient(ellipse 60% 45% at 100% 100%, color-mix(in srgb, var(--primary-deep) 32%, transparent), transparent 70%)',
+    'radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, color-mix(in srgb, var(--dark-from) 80%, black))',
+    'linear-gradient(175deg, var(--dark-to), var(--dark-from) 65%, color-mix(in srgb, var(--dark-from) 70%, black))',
+  ].join(', '),
+};
 
 interface HeroProps {
   couple: CoupleInfo;
-  backgroundImageUrl?: string;
+  /** The couple's photo, in an oval gold frame above the names. */
+  photoUrl?: string | null;
   /** Shown between the names and the date, in place of the plain gold rule. */
   ornament?: ReactNode;
 }
 
-export function Hero({ couple, backgroundImageUrl, ornament }: HeroProps) {
+export function Hero({ couple, photoUrl, ornament }: HeroProps) {
   const [firstName, secondName] = couple.names;
 
   return (
-    <section className="min-h-screen max-w-full flex flex-col items-center justify-center relative bg-black py-20 px-10 overflow-hidden text-center">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 z-0"
-        style={backgroundImageUrl ? { backgroundImage: `url(${backgroundImageUrl})` } : undefined}
-      />
+    <section className="min-h-screen max-w-full flex flex-col items-center justify-center relative pt-20 pb-36 px-10 overflow-hidden text-center" style={BACKGROUND}>
+      {photoUrl && (
+        <div className="relative z-10 mb-8 w-[min(200px,48vw)] md:w-60 rounded-[50%] border border-(--primary)/60 p-2 opacity-0 animate-[fadeUp_1.2s_0.1s_forwards] shadow-[0_0_60px_color-mix(in_srgb,var(--primary)_25%,transparent)]">
+          <img
+            src={photoUrl}
+            alt={`${firstName} y ${secondName}`}
+            className="aspect-[4/5] w-full rounded-[50%] border-2 border-(--primary) object-cover"
+          />
+        </div>
+      )}
 
       <p className="font-display text-[clamp(9px,1.2vw,14px)] tracking-[0.5em] text-(--card) uppercase opacity-0 animate-[fadeUp_1.2s_0.3s_forwards] mb-6">
         Con gran alegría anunciamos
