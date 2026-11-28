@@ -49,7 +49,7 @@ export function InvitationPage({ invitation }: { invitation: WeddingContent }) {
       />
       <MusicPlayer ref={musicPlayerRef} src={couple.musicFile} position="bottom-center" />
       <FloatingPetals symbols={['❀', '✿', '❁']} />
-      <FloralHero couple={couple} coverUrl={invitation.cover} bloom={envelopeOpen} />
+      <FloralHero couple={couple} photoUrl={invitation.cover ?? invitation.gallery[0]?.src ?? null} bloom={envelopeOpen} />
       <CoupleMessage couple={couple} message={invitation.message} />
       {invitation.parents.length > 0 && (
         <FamilySection

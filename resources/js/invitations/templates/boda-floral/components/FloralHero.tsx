@@ -3,26 +3,21 @@ import { CornerBouquet, FloralSpray } from './Flowers';
 
 interface FloralHeroProps {
   couple: CoupleInfo;
-  /** The couple's cover photo, shown softly behind the names. */
-  coverUrl?: string | null;
+  /** The couple's photo, in a round frame above the names. */
+  photoUrl?: string | null;
   /** Turns true when the envelope opens, so the flowers grow while the guest is watching. */
   bloom: boolean;
 }
 
-/** A light hero framed by bouquets in two corners, with the couple's names in the middle. The flowers grow once `bloom` turns true. */
-export function FloralHero({ couple, coverUrl, bloom }: FloralHeroProps) {
+/**
+ * A light hero framed by bouquets in two corners, with the couple's photo in a round frame and their names in the
+ * middle. The flowers grow once `bloom` turns true.
+ */
+export function FloralHero({ couple, photoUrl, bloom }: FloralHeroProps) {
   const [firstName, secondName] = couple.names;
 
   return (
-    <section className="min-h-screen max-w-full flex flex-col items-center justify-center relative py-24 px-8 overflow-hidden text-center bg-[radial-gradient(ellipse_at_50%_40%,var(--card)_0%,var(--surface)_55%,var(--primary-pale)_100%)]">
-      {coverUrl && (
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-[0.18] z-0"
-          style={{ backgroundImage: `url(${coverUrl})` }}
-          aria-hidden="true"
-        />
-      )}
-
+    <section className="min-h-screen max-w-full flex flex-col items-center justify-center relative pt-24 pb-40 px-8 overflow-hidden text-center bg-[radial-gradient(ellipse_at_50%_40%,var(--card)_0%,var(--surface)_55%,var(--primary-pale)_100%)]">
       <CornerBouquet
         play={bloom}
         delay={0.9}
@@ -35,6 +30,11 @@ export function FloralHero({ couple, coverUrl, bloom }: FloralHeroProps) {
       />
 
       <div className="relative z-10">
+        {photoUrl && (
+          <div className="mx-auto mb-7 w-[min(190px,46vw)] md:w-56 rounded-full bg-(--card) p-2 shadow-[0_10px_40px_-12px_color-mix(in_srgb,var(--primary-deep)_45%,transparent)] ring-1 ring-(--primary-light) opacity-0 animate-[fadeUp_1.2s_0.1s_forwards]">
+            <img src={photoUrl} alt={`${firstName} y ${secondName}`} className="aspect-square w-full rounded-full object-cover" />
+          </div>
+        )}
         <p className="font-display text-[clamp(9px,1.2vw,13px)] tracking-[0.5em] text-[var(--leaf-deep)] uppercase opacity-0 animate-[fadeUp_1.2s_0.3s_forwards] mb-6">
           Con gran alegría anunciamos
         </p>
