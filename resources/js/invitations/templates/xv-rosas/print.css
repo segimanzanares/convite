@@ -1,0 +1,26 @@
+/* The printable card and guest passes of xv-rosas: the shared layouts (components/print-card) in the invitation's
+   fonts, Abril Fatface for the name and Instrument Sans for the text. The colors come from the theme's tokens (--primary, --surface...), which
+   PrintCard.css reads; as there, every color is opaque. */
+.theme-xv-rosas.print-card-page {
+  --font-script: 'Abril Fatface', Georgia, serif;
+  --font-display: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The name is set in a display serif, not a script: smaller than the shared 44pt */
+.theme-xv-rosas .print-card__names { font-size: 30pt; line-height: 1.05; color: var(--foreground); }
+.theme-xv-rosas .print-card__subtitle { font-size: 14pt; color: var(--primary); }
+.theme-xv-rosas .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-xv-rosas .print-card__eyebrow { color: var(--primary); }
+.theme-xv-rosas .print-card__monogram { border-color: var(--rose-light); color: var(--primary); }
+.theme-xv-rosas .guest-pass__names { font-size: 14pt; }
+
+/* A fine rose frame instead of the floral corners */
+.theme-xv-rosas .print-card__corner,
+.theme-xv-rosas .print-card__mark,
+.theme-xv-rosas .print-card__frame::before { display: none; }
+.theme-xv-rosas .print-card__frame { border: 0.35mm solid var(--rose-light); border-radius: 3mm; }
+.theme-xv-rosas .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 2mm; }
+.theme-xv-rosas .print-card__rule { background: var(--primary); }

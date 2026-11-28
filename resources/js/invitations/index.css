@@ -56,6 +56,15 @@
   --font-urbanist: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
   --font-poiret: 'Poiret One', ui-sans-serif, system-ui, sans-serif;
   --font-josefin: 'Josefin Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-pinyon: 'Pinyon Script', cursive;
+  --font-marcellus: 'Marcellus', Georgia, serif;
+  --font-nunito-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-tenor: 'Tenor Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-red-hat: 'Red Hat Display', ui-sans-serif, system-ui, sans-serif;
+  --font-abril: 'Abril Fatface', Georgia, serif;
+  --font-instrument-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-prata: 'Prata', Georgia, serif;
+  --font-parisienne: 'Parisienne', cursive;
 }
 
 @keyframes fadeUp {

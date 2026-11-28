@@ -1,0 +1,27 @@
+/* The printable card and guest passes of xv-mariposas: the shared layouts (components/print-card) in the invitation's
+   fonts, Pinyon Script for the name, Marcellus for the titles and Nunito Sans for the text. The colors come from the
+   theme's tokens (--primary, --surface...), which PrintCard.css reads; as there, every color is opaque. */
+.theme-xv-mariposas.print-card-page {
+  --font-script: 'Pinyon Script', cursive;
+  --font-display: 'Marcellus', Georgia, serif;
+  --font-body: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-xv-mariposas .print-card__names { font-size: 38pt; line-height: 1.1; color: var(--foreground); }
+.theme-xv-mariposas .print-card__subtitle { font-family: var(--font-display); font-size: 13pt; color: var(--primary); }
+.theme-xv-mariposas .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-xv-mariposas .print-card__eyebrow { color: var(--primary); }
+.theme-xv-mariposas .print-card__monogram { font-family: var(--font-display); border-color: var(--wing-a); color: var(--primary); }
+
+/* An oval-cornered frame in lilac instead of the floral corners */
+.theme-xv-mariposas .print-card__corner,
+.theme-xv-mariposas .print-card__mark,
+.theme-xv-mariposas .print-card__frame::before { display: none; }
+.theme-xv-mariposas .print-card__frame {
+  border: 0.35mm solid var(--wing-a);
+  border-radius: 8mm;
+}
+.theme-xv-mariposas .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 3mm; }
+.theme-xv-mariposas .print-card__rule { background: var(--wing-b); }

@@ -1,0 +1,35 @@
+{
+  "kind": "xv",
+  "label": "XV años · mariposas",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "gifts"
+  ],
+  "fonts": [
+    "Pinyon Script",
+    "Marcellus",
+    "Nunito Sans:wght@400;600;700"
+  ],
+  "colors": {
+    "primary": "#A8509E",
+    "background": "#FBF6FC",
+    "suggestions": [
+      {
+        "label": "Lavanda",
+        "primary": "#7B62B8"
+      },
+      {
+        "label": "Rosa",
+        "primary": "#C2527E"
+      },
+      {
+        "label": "Azul cielo",
+        "primary": "#4A7FB8"
+      }
+    ]
+  }
+}

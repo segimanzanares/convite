@@ -1,0 +1,241 @@
+/* XV cristal: shadcn/ui's tokens on a winter morning. An icy white page with slate-navy text, a steel blue primary,
+   pale ice (--secondary) and lilac silver (--accent) as the soft tones, Tenor Sans for the name and the titles and
+   Red Hat Display for the text. The illustrations add the ice, the silver of the chandelier and the sparkles. The
+   intro is frosted glass that thaws, and the closing and the footer are a winter night (.ui-dark). */
+.theme-xv-cristal {
+  --radius: 0.875rem;
+  --background: oklch(0.982 0.008 235);
+  --foreground: oklch(0.29 0.055 255);
+  --card: oklch(0.997 0.003 235);
+  --card-foreground: oklch(0.29 0.055 255);
+  --primary: oklch(0.53 0.12 240);
+  --primary-foreground: oklch(0.99 0.005 235);
+  --secondary: oklch(0.945 0.025 230);
+  --secondary-foreground: oklch(0.38 0.09 245);
+  --muted: oklch(0.963 0.014 235);
+  --muted-foreground: oklch(0.5 0.04 245);
+  --accent: oklch(0.945 0.022 290);
+  --accent-foreground: oklch(0.45 0.08 290);
+  --border: oklch(0.9 0.02 240);
+  --input: oklch(0.86 0.03 240);
+  --ring: oklch(0.65 0.11 240);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --ice: oklch(0.86 0.06 225);
+  --ice-light: oklch(0.96 0.025 220);
+  --ice-deep: oklch(0.66 0.1 235);
+  --silver: oklch(0.78 0.015 250);
+  --sparkle: oklch(0.995 0.01 230);
+  --flame: oklch(0.88 0.12 85);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in steel blue and night. */
+  --primary-light: oklch(0.8 0.07 235);
+  --primary-pale: oklch(0.945 0.025 230);
+  --primary-deep: oklch(0.42 0.11 245);
+  --surface: oklch(0.963 0.014 235);
+  --foreground-soft: oklch(0.38 0.05 255);
+  --dark-from: oklch(0.24 0.05 258);
+  --dark-to: oklch(0.31 0.06 255);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-red-hat);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Winter night tokens with an ice primary. */
+.theme-xv-cristal .ui-dark {
+  --background: oklch(0.24 0.05 258);
+  --foreground: oklch(0.97 0.01 235);
+  --card: oklch(0.29 0.055 258);
+  --card-foreground: oklch(0.97 0.01 235);
+  --primary: oklch(0.86 0.07 225);
+  --primary-foreground: oklch(0.24 0.05 258);
+  --secondary: oklch(0.32 0.055 258);
+  --secondary-foreground: oklch(0.97 0.01 235);
+  --muted: oklch(0.32 0.055 258);
+  --muted-foreground: oklch(0.8 0.03 240);
+  --accent: oklch(0.34 0.06 258);
+  --accent-foreground: oklch(0.97 0.01 235);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 17%);
+  --ring: oklch(0.86 0.07 225);
+  --ice: oklch(0.7 0.06 235);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The frost of the hero, the intro and the countdown. */
+.theme-xv-cristal .cri-frost {
+  background:
+    radial-gradient(50% 40% at 15% 10%, color-mix(in oklch, var(--ice) 45%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 90% 25%, color-mix(in oklch, var(--accent) 80%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--secondary), var(--background) 75%);
+}
+
+/* A pointy-top hexagon, for the photos and the countdown. */
+.theme-xv-cristal .cri-hex {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* A glass panel. */
+.theme-xv-cristal .cri-glass {
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+/* The motion of CristalArt.tsx: the chandelier sways and its drops twinkle, the candles flicker, snowflakes fall
+   turning, sparkles glint and a light sweeps across the hexagons. */
+.theme-xv-cristal .cri-sway {
+  transform-box: view-box;
+  transform-origin: 100px 0;
+  animation: criSway 7s ease-in-out infinite;
+}
+
+.theme-xv-cristal .cri-twinkle {
+  animation: criTwinkle 2.4s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-xv-cristal .cri-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: criFlicker 1.4s var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-xv-cristal .cri-fall {
+  animation: criFall var(--every, 12s) var(--wait, 0s) linear infinite;
+}
+
+.theme-xv-cristal .cri-glint {
+  animation: criGlint 3s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-xv-cristal .cri-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, oklch(1 0 0 / 55%) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: criShine 6s ease-in-out infinite;
+}
+
+/* The intro's big snowflake, turning slowly. */
+.theme-xv-cristal .cri-spin {
+  animation: criSpin 30s linear infinite;
+}
+
+/* The intro: the frost thaws from the middle when the dialog gets .is-open. */
+.theme-xv-cristal .cri-thaw {
+  clip-path: circle(150% at 50% 50%);
+  transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.theme-xv-cristal .is-open.cri-thaw {
+  clip-path: circle(0% at 50% 50%);
+}
+
+.theme-xv-cristal .is-open .cri-spin-out {
+  transform: rotate(180deg) scale(0.4);
+  opacity: 0;
+  transition:
+    transform 0.9s ease-in,
+    opacity 0.9s ease-in;
+}
+
+@keyframes criSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes criSway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes criTwinkle {
+  0%,
+  100% {
+    fill: var(--ice);
+  }
+  50% {
+    fill: var(--sparkle);
+  }
+}
+
+@keyframes criFlicker {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.85, 1.15);
+  }
+}
+
+@keyframes criFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(var(--dx, 30px), 55vh) rotate(180deg);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 110vh) rotate(360deg);
+  }
+}
+
+@keyframes criGlint {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes criShine {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-xv-cristal .cri-spin,
+  .theme-xv-cristal .cri-sway,
+  .theme-xv-cristal .cri-twinkle,
+  .theme-xv-cristal .cri-flame,
+  .theme-xv-cristal .cri-fall,
+  .theme-xv-cristal .cri-glint,
+  .theme-xv-cristal .cri-shine::after {
+    animation: none !important;
+  }
+
+  .theme-xv-cristal .cri-fall,
+  .theme-xv-cristal .cri-shine::after {
+    display: none;
+  }
+}

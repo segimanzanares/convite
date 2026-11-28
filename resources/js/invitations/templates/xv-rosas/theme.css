@@ -1,0 +1,206 @@
+/* XV rosas: shadcn/ui's tokens in a rose garden. A blush page with burgundy text, a rose red primary, pale rose
+   (--secondary) and pale sage (--accent) as the soft tones, Abril Fatface for the name and the titles and
+   Instrument Sans for the text. The illustrations add the roses, the leaves, the glass of the dome and its gold. The
+   countdown, the closing and the footer switch to wine tokens (.ui-dark). */
+.theme-xv-rosas {
+  --radius: 1rem;
+  --background: oklch(0.976 0.012 20);
+  --foreground: oklch(0.28 0.07 15);
+  --card: oklch(0.994 0.005 20);
+  --card-foreground: oklch(0.28 0.07 15);
+  --primary: oklch(0.5 0.17 15);
+  --primary-foreground: oklch(0.99 0.005 20);
+  --secondary: oklch(0.94 0.03 15);
+  --secondary-foreground: oklch(0.42 0.12 15);
+  --muted: oklch(0.958 0.016 20);
+  --muted-foreground: oklch(0.5 0.05 15);
+  --accent: oklch(0.94 0.025 140);
+  --accent-foreground: oklch(0.42 0.06 145);
+  --border: oklch(0.9 0.025 15);
+  --input: oklch(0.86 0.035 15);
+  --ring: oklch(0.62 0.15 15);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --rose: oklch(0.56 0.18 15);
+  --rose-light: oklch(0.73 0.13 12);
+  --rose-dark: oklch(0.4 0.14 15);
+  --leaf: oklch(0.55 0.07 150);
+  --leaf-dark: oklch(0.4 0.06 155);
+  --glass: oklch(0.96 0.02 220 / 0.35);
+  --gold: oklch(0.78 0.1 80);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in rose and wine. */
+  --primary-light: oklch(0.73 0.13 12);
+  --primary-pale: oklch(0.94 0.03 15);
+  --primary-deep: oklch(0.4 0.14 15);
+  --surface: oklch(0.958 0.016 20);
+  --foreground-soft: oklch(0.38 0.06 15);
+  --dark-from: oklch(0.24 0.07 15);
+  --dark-to: oklch(0.31 0.09 15);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-instrument-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Wine tokens with a pink primary. */
+.theme-xv-rosas .ui-dark {
+  --background: oklch(0.24 0.07 15);
+  --foreground: oklch(0.97 0.012 20);
+  --card: oklch(0.29 0.08 15);
+  --card-foreground: oklch(0.97 0.012 20);
+  --primary: oklch(0.83 0.08 10);
+  --primary-foreground: oklch(0.24 0.07 15);
+  --secondary: oklch(0.32 0.08 15);
+  --secondary-foreground: oklch(0.97 0.012 20);
+  --muted: oklch(0.32 0.08 15);
+  --muted-foreground: oklch(0.82 0.04 15);
+  --accent: oklch(0.34 0.08 15);
+  --accent-foreground: oklch(0.97 0.012 20);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 17%);
+  --ring: oklch(0.83 0.08 10);
+  --glass: oklch(0.9 0.03 220 / 0.18);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* A blush glow behind the hero and the intro. */
+.theme-xv-rosas .ros-blush {
+  background:
+    radial-gradient(55% 45% at 85% 10%, color-mix(in oklch, var(--rose-light) 30%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 10% 90%, color-mix(in oklch, var(--accent) 90%, transparent), transparent 70%),
+    var(--background);
+}
+
+/* The motion of RosasArt.tsx: the layers of the roses open and the garlands draw themselves once visible
+   (.is-visible), the garlands sway, petals drift down and the dome drops a petal. */
+.theme-xv-rosas .ros-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0) rotate(-60deg);
+}
+
+.theme-xv-rosas .is-visible .ros-layer {
+  animation: rosOpen 1s var(--wait, 0s) cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+
+.theme-xv-rosas .ros-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.theme-xv-rosas .is-visible .ros-draw {
+  animation: rosDraw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.theme-xv-rosas .ros-sway {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: rosSway 8s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-xv-rosas .ros-fall {
+  animation: rosFall var(--every, 12s) var(--wait, 0s) linear infinite;
+}
+
+.theme-xv-rosas .ros-drop {
+  animation: rosDrop 6s ease-in infinite;
+}
+
+/* The intro: the bud opens and the screen fades when the dialog gets .is-open. */
+.theme-xv-rosas .ros-bud {
+  transform: scale(0.35);
+  transition: transform 1.1s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.theme-xv-rosas .is-open .ros-bud {
+  transform: scale(1.15);
+}
+
+@keyframes rosOpen {
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes rosDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rosSway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes rosFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(var(--dx, 30px), 55vh) rotate(200deg);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 110vh) rotate(380deg);
+  }
+}
+
+@keyframes rosDrop {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+    transform: translate(-8px, 64px) rotate(60deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, 64px) rotate(60deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-xv-rosas .is-visible .ros-layer,
+  .theme-xv-rosas .is-visible .ros-draw,
+  .theme-xv-rosas .ros-sway,
+  .theme-xv-rosas .ros-fall,
+  .theme-xv-rosas .ros-drop {
+    animation: none !important;
+  }
+
+  .theme-xv-rosas .ros-layer {
+    transform: none;
+  }
+
+  .theme-xv-rosas .ros-draw {
+    stroke-dashoffset: 0;
+  }
+
+  .theme-xv-rosas .ros-fall,
+  .theme-xv-rosas .ros-drop {
+    display: none;
+  }
+}

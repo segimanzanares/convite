@@ -195,6 +195,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/xv-celestial/og-image.jpg',
             ],
             [
+                'template' => 'xv-cristal',
+                'title' => 'Ana Paula — Mis XV Años',
+                'description' => 'Una noche de cristal: acompaña a Ana Paula a brillar en sus XV años.',
+                'og_image' => '/invitations/xv-cristal/og-image.jpg',
+            ],
+            [
                 'template' => 'xv-disco',
                 'title' => 'Ximena Alejandra — Mis XV Años',
                 'description' => 'Ximena cumple quince y la pista es tuya: ven a bailar a su noche disco.',
@@ -205,6 +211,24 @@ class InvitationSeeder extends Seeder
                 'title' => 'Sofía Valentina — Mis XV Años',
                 'description' => 'Una noche en el jardín encantado: acompáñame a celebrar mis XV años.',
                 'og_image' => '/invitations/xv-jardin/og-image.jpg',
+            ],
+            [
+                'template' => 'xv-mariposas',
+                'title' => 'Valeria Sofía — Mis XV Años',
+                'description' => 'Valeria estrena sus alas: acompáñala a celebrar sus XV años.',
+                'og_image' => '/invitations/xv-mariposas/og-image.jpg',
+            ],
+            [
+                'template' => 'xv-paris',
+                'title' => 'Camila Renata — Mis XV Años',
+                'description' => 'Camila te invita a una noche en París para celebrar sus XV años.',
+                'og_image' => '/invitations/xv-paris/og-image.jpg',
+            ],
+            [
+                'template' => 'xv-rosas',
+                'title' => 'Mariana Isabel — Mis XV Años',
+                'description' => 'Quince rosas para Mariana: acompáñala a celebrar sus XV años.',
+                'og_image' => '/invitations/xv-rosas/og-image.jpg',
             ],
         ];
 

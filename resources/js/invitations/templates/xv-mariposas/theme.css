@@ -1,0 +1,250 @@
+/* XV mariposas: shadcn/ui's tokens in a lavender garden. A lilac-white page with plum text, an orchid primary, pale
+   lilac (--secondary) and peach-pink (--accent) as the soft tones, Pinyon Script for the first name, Marcellus for the
+   titles and Nunito Sans for the text. The illustrations add the wings in lilac, pink and peach and the flowers. The
+   closing and the footer switch to a plum dusk (.ui-dark). */
+.theme-xv-mariposas {
+  --radius: 1.5rem;
+  --background: oklch(0.977 0.013 315);
+  --foreground: oklch(0.31 0.075 315);
+  --card: oklch(0.995 0.005 315);
+  --card-foreground: oklch(0.31 0.075 315);
+  --primary: oklch(0.56 0.15 325);
+  --primary-foreground: oklch(0.99 0.005 315);
+  --secondary: oklch(0.935 0.035 305);
+  --secondary-foreground: oklch(0.42 0.11 305);
+  --muted: oklch(0.955 0.02 315);
+  --muted-foreground: oklch(0.52 0.05 315);
+  --accent: oklch(0.94 0.04 30);
+  --accent-foreground: oklch(0.5 0.1 20);
+  --border: oklch(0.9 0.03 315);
+  --input: oklch(0.86 0.04 315);
+  --ring: oklch(0.68 0.13 325);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --wing-a: oklch(0.78 0.09 305);
+  --wing-b: oklch(0.8 0.1 350);
+  --wing-c: oklch(0.86 0.08 50);
+  --wing-spot: oklch(0.98 0.01 315);
+  --wing-edge: oklch(0.35 0.08 315);
+  --petal: oklch(0.88 0.06 330);
+  --petal-heart: oklch(0.86 0.13 85);
+  --stem: oklch(0.6 0.08 150);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in orchid and plum. */
+  --primary-light: oklch(0.78 0.09 305);
+  --primary-pale: oklch(0.935 0.035 305);
+  --primary-deep: oklch(0.42 0.12 320);
+  --surface: oklch(0.955 0.02 315);
+  --foreground-soft: oklch(0.4 0.06 315);
+  --dark-from: oklch(0.27 0.07 315);
+  --dark-to: oklch(0.34 0.09 320);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-nunito-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Plum dusk tokens with a pink primary. */
+.theme-xv-mariposas .ui-dark {
+  --background: oklch(0.27 0.07 315);
+  --foreground: oklch(0.97 0.012 315);
+  --card: oklch(0.32 0.08 315);
+  --card-foreground: oklch(0.97 0.012 315);
+  --primary: oklch(0.84 0.09 345);
+  --primary-foreground: oklch(0.27 0.07 315);
+  --secondary: oklch(0.35 0.08 315);
+  --secondary-foreground: oklch(0.97 0.012 315);
+  --muted: oklch(0.35 0.08 315);
+  --muted-foreground: oklch(0.82 0.04 315);
+  --accent: oklch(0.37 0.08 315);
+  --accent-foreground: oklch(0.97 0.012 315);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 17%);
+  --ring: oklch(0.84 0.09 345);
+  --wing-edge: oklch(0.22 0.06 315);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The lilac-to-blush sky of the hero and the intro. */
+.theme-xv-mariposas .mar-sky {
+  background:
+    radial-gradient(60% 45% at 20% 10%, color-mix(in oklch, var(--wing-a) 35%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 90% 30%, color-mix(in oklch, var(--wing-b) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--muted), var(--background) 80%);
+}
+
+/* The motion of MariposasArt.tsx: the wings flap, butterflies flutter across, flowers bloom once visible
+   (.is-visible) and sway. */
+.theme-xv-mariposas .mar-wing {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: marFlap var(--beat, 0.9s) var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-xv-mariposas .mar-fly,
+.theme-xv-mariposas .mar-fly-back {
+  animation: marFly var(--every, 18s) var(--wait, 0s) linear infinite;
+}
+
+.theme-xv-mariposas .mar-fly {
+  left: -10%;
+}
+
+.theme-xv-mariposas .mar-fly-back {
+  left: 105%;
+  animation-name: marFlyBack;
+}
+
+.theme-xv-mariposas .mar-flutter {
+  animation: marFlutter 2.4s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-xv-mariposas .mar-bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0) rotate(-90deg);
+}
+
+.theme-xv-mariposas .is-visible .mar-bloom {
+  animation: marBloom 1s var(--wait, 0s) cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.theme-xv-mariposas .mar-sway {
+  transform-box: view-box;
+  transform-origin: var(--origin, 50% 100%);
+  animation: marSway 5s var(--wait, 0s) ease-in-out infinite;
+}
+
+/* The perched butterfly of the hero's frame, resting and flapping now and then. */
+.theme-xv-mariposas .mar-perched .mar-wing {
+  animation: marRest 4s var(--wait, 0s) ease-in-out infinite;
+}
+
+/* The intro: the folded butterfly opens its wings and flies off when the dialog gets .is-open. */
+.theme-xv-mariposas .mar-folded .mar-wing {
+  animation: none;
+  transform: scaleX(0.32);
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.theme-xv-mariposas .is-open .mar-folded .mar-wing {
+  transform: scaleX(1);
+  animation: marFlap 0.35s 0.6s ease-in-out infinite alternate;
+}
+
+.theme-xv-mariposas .mar-takeoff {
+  transition: transform 1.4s 0.5s cubic-bezier(0.55, 0, 0.75, 0.4);
+}
+
+.theme-xv-mariposas .is-open .mar-takeoff {
+  transform: translate(45vw, -90vh) rotate(30deg) scale(0.6);
+}
+
+@keyframes marFlap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.3);
+  }
+}
+
+@keyframes marRest {
+  0%,
+  70%,
+  100% {
+    transform: scaleX(1);
+  }
+  76%,
+  88% {
+    transform: scaleX(0.35);
+  }
+  82% {
+    transform: scaleX(0.9);
+  }
+}
+
+@keyframes marFly {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(30vw, -40px);
+  }
+  50% {
+    transform: translate(60vw, 20px);
+  }
+  75% {
+    transform: translate(90vw, -30px);
+  }
+  100% {
+    transform: translate(125vw, 0);
+  }
+}
+
+@keyframes marFlyBack {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-30vw, 30px);
+  }
+  50% {
+    transform: translate(-60vw, -30px);
+  }
+  75% {
+    transform: translate(-90vw, 20px);
+  }
+  100% {
+    transform: translate(-125vw, 0);
+  }
+}
+
+@keyframes marFlutter {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(6deg);
+  }
+}
+
+@keyframes marBloom {
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes marSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-xv-mariposas .mar-wing,
+  .theme-xv-mariposas .mar-flutter,
+  .theme-xv-mariposas .is-visible .mar-bloom,
+  .theme-xv-mariposas .mar-sway,
+  .theme-xv-mariposas .is-open .mar-folded .mar-wing {
+    animation: none !important;
+  }
+
+  .theme-xv-mariposas .mar-bloom {
+    transform: none;
+  }
+
+  .theme-xv-mariposas .mar-fly,
+  .theme-xv-mariposas .mar-fly-back {
+    display: none;
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "xv",
+  "label": "XV años · cristal",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "gifts"
+  ],
+  "fonts": [
+    "Tenor Sans",
+    "Red Hat Display:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#3477B5",
+    "background": "#F7FAFD",
+    "suggestions": [
+      {
+        "label": "Plata",
+        "primary": "#6B7A90"
+      },
+      {
+        "label": "Lila",
+        "primary": "#7B6BB5"
+      },
+      {
+        "label": "Turquesa",
+        "primary": "#1D8A9A"
+      }
+    ]
+  }
+}

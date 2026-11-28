@@ -1,0 +1,25 @@
+/* The printable card and guest passes of xv-cristal: the shared layouts (components/print-card) in the invitation's
+   fonts, Tenor Sans for the name and the titles and Red Hat Display for the text. The colors come from the theme's tokens (--primary, --surface...), which
+   PrintCard.css reads; as there, every color is opaque. */
+.theme-xv-cristal.print-card-page {
+  --font-script: 'Tenor Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Red Hat Display', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Red Hat Display', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The name is set in wide capitals, not a script: smaller than the shared 44pt */
+.theme-xv-cristal .print-card__names { font-size: 26pt; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.1; color: var(--foreground); }
+.theme-xv-cristal .print-card__subtitle { font-family: var(--font-script); font-size: 12pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--primary); }
+.theme-xv-cristal .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-xv-cristal .print-card__eyebrow { color: var(--primary); }
+.theme-xv-cristal .print-card__monogram { font-family: var(--font-script); border-color: var(--ice-deep); color: var(--primary); }
+.theme-xv-cristal .guest-pass__names { font-size: 13pt; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* An icy double frame instead of the floral corners */
+.theme-xv-cristal .print-card__corner,
+.theme-xv-cristal .print-card__mark { display: none; }
+.theme-xv-cristal .print-card__frame { border: 0.35mm solid var(--ice-deep); border-radius: 2mm; }
+.theme-xv-cristal .print-card__frame::before { border: 0.2mm solid var(--ice); border-radius: 1.2mm; }
+.theme-xv-cristal .print-card__rule { background: var(--ice-deep); }

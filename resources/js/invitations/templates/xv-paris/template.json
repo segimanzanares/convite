@@ -1,0 +1,35 @@
+{
+  "kind": "xv",
+  "label": "XV años · París",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "gifts"
+  ],
+  "fonts": [
+    "Prata",
+    "Parisienne",
+    "Mulish:wght@400;600;700;800"
+  ],
+  "colors": {
+    "primary": "#BC3F74",
+    "background": "#FDF5F8",
+    "suggestions": [
+      {
+        "label": "Negro",
+        "primary": "#2B2328"
+      },
+      {
+        "label": "Lila",
+        "primary": "#8A63B0"
+      },
+      {
+        "label": "Menta",
+        "primary": "#2F8C7A"
+      }
+    ]
+  }
+}

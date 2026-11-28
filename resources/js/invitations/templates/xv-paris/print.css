@@ -1,0 +1,23 @@
+/* The printable card and guest passes of xv-paris: the shared layouts (components/print-card) in the invitation's
+   fonts, Parisienne for the name, Prata for the titles and Mulish for the text. The colors come from the theme's tokens (--primary, --surface...), which
+   PrintCard.css reads; as there, every color is opaque. */
+.theme-xv-paris.print-card-page {
+  --font-script: 'Parisienne', cursive;
+  --font-display: 'Prata', Georgia, serif;
+  --font-body: 'Mulish', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-xv-paris .print-card__names { font-size: 40pt; color: var(--foreground); }
+.theme-xv-paris .print-card__subtitle { font-family: var(--font-display); font-size: 12pt; color: var(--primary); }
+.theme-xv-paris .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-xv-paris .print-card__eyebrow { color: var(--primary); }
+.theme-xv-paris .print-card__monogram { font-family: var(--font-display); border-color: var(--stripe); color: var(--primary); }
+
+/* A pink frame with an ink inner line instead of the floral corners */
+.theme-xv-paris .print-card__corner,
+.theme-xv-paris .print-card__mark { display: none; }
+.theme-xv-paris .print-card__frame { border: 0.6mm solid var(--stripe); border-radius: 2mm; }
+.theme-xv-paris .print-card__frame::before { border: 0.2mm solid var(--ink); border-radius: 1mm; }
+.theme-xv-paris .print-card__rule { background: var(--primary); }
