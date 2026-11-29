@@ -1,7 +1,7 @@
-// Genera las imágenes de las publicaciones 16, 19 y 20 de "Publicaciones para ganar alcance",
+// Genera las imágenes de las publicaciones 1, 9, 12, 16, 19 y 20 de "Publicaciones para ganar alcance",
 // y la del servicio de video semblanza.
 //   node publicaciones/build.mjs            -> todas
-//   node publicaciones/build.mjs 16 20      -> solo esas
+//   node publicaciones/build.mjs 16 20      -> solo esas (la 12 usa la portada de la 9: genera la 9 antes)
 //   node publicaciones/build.mjs semblanza  -> la del video semblanza
 //   node publicaciones/build.mjs comentario -> la de comentarios en grupos de Facebook
 // Usa las capturas de video/shots y las fuentes y logos de video/assets.
@@ -154,8 +154,8 @@ const P16 = [
 
 // ---------------------------------------------------------------- 19
 const GROUPS = [
-  { title: 'Bodas', emo: '💍', line: 'Del dorado elegante al minimalismo', items: [['Clásica', 'boda-clasica-01'], ['Floral', 'boda-floral-01'], ['Moderna', 'boda-moderna-01'], ['Serena', 'boda-serena-01']] },
-  { title: 'XV años', emo: '👑', line: 'Una para cada estilo de quinceañera', items: [['Aurora', 'xv-aurora-01'], ['Celestial', 'xv-celestial-01'], ['Disco', 'xv-disco-01'], ['Jardín', 'xv-jardin-01']] },
+  { title: 'Bodas', emo: '💍', line: 'Del dorado elegante al minimalismo', items: [['Clásica', 'boda-clasica-01'], ['Floral', 'boda-floral-01'], ['Moderna', 'boda-moderna-01'], ['Serena', 'boda-serena-01'], ['Al atardecer', 'boda-atardecer-01'], ['Art déco', 'boda-deco-01'], ['Botánica', 'boda-botanica-01'], ['Mediterránea', 'boda-mediterranea-01']] },
+  { title: 'XV años', emo: '👑', line: 'Una para cada estilo de quinceañera', items: [['Aurora', 'xv-aurora-01'], ['Celestial', 'xv-celestial-01'], ['Disco', 'xv-disco-01'], ['Jardín', 'xv-jardin-01'], ['Cristal', 'xv-cristal-01'], ['Mariposas', 'xv-mariposas-01'], ['París', 'xv-paris-01'], ['Rosas', 'xv-rosas-01']] },
   { title: 'Bautizos', emo: '🕊️', line: 'Tiernas, sencillas y llenas de luz', items: [['Celeste', 'bautizo-celeste-01'], ['Luz', 'bautizo-luz-01'], ['Nube', 'bautizo-nube-01'], ['Olivo', 'bautizo-olivo-01']] },
   { title: 'Cumpleaños', emo: '🎂', line: 'Para festejar a cualquier edad', items: [['Confeti', 'cumpleanos-confeti-01'], ['Floral', 'cumpleanos-floral-01'], ['Grafito', 'cumpleanos-grafito-01'], ['Reserva', 'cumpleanos-reserva-01']] },
   { title: 'Fiestas infantiles', emo: '🎈', line: 'Su tema favorito, en una invitación', items: [['Dino', 'infantil-dino-01'], ['Dulce', 'infantil-dulce-01'], ['Espacial', 'infantil-espacial-01'], ['Unicornio', 'infantil-unicornio-01']] },
@@ -178,7 +178,7 @@ const P19 = [
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,26,43,.35) 0%,rgba(42,26,43,.82) 38%,rgba(42,26,43,.82) 66%,rgba(42,26,43,.35) 100%)"></div>
     <div style="position:absolute;top:400px;left:90px;right:90px;text-align:center">
       <div class="eyebrow">Catálogo Convite</div>
-      <h1 class="serif" style="font-size:128px;line-height:.95;margin-top:26px">Nuestras <span style="color:var(--gold)">28 plantillas</span> en un vistazo</h1>
+      <h1 class="serif" style="font-size:128px;line-height:.95;margin-top:26px">Nuestras <span style="color:var(--gold)">${ALL.length} plantillas</span> en un vistazo</h1>
       <div class="pill" style="margin-top:46px;background:var(--gold);color:var(--ink)">Guárdala y elige con calma <span class="emo">📌</span></div>
     </div>
   </div>`,
@@ -188,10 +188,14 @@ const P19 = [
       <h2 class="serif" style="font-size:${g.title.length > 16 ? 76 : 88}px;line-height:1;padding-right:110px">${g.title} <span class="emo" style="font-size:64px">${g.emo}</span></h2>
       <p style="font-size:30px;color:var(--muted);font-weight:500;margin-top:10px">${g.line}</p>
     </div>
-    <div style="position:absolute;top:270px;left:0;right:0;display:grid;grid-template-columns:340px 340px;justify-content:center;gap:24px 60px">
+    ${g.items.length > 4 ? `<div style="position:absolute;top:320px;left:0;right:0;display:grid;grid-template-columns:repeat(4,200px);justify-content:center;gap:34px 26px">
+      ${g.items.map(([name, s]) => `<div>
+        <img src="${shot(s)}" style="width:200px;height:370px;object-fit:cover;object-position:${POS[s] ?? 'center 40%'};border-radius:18px;display:block;box-shadow:0 18px 36px -14px rgba(42,26,43,.45);border:5px solid #fff">
+        <div class="serif" style="text-align:center;font-size:31px;margin-top:8px;white-space:nowrap">${name}</div></div>`).join('')}`
+    : `<div style="position:absolute;top:270px;left:0;right:0;display:grid;grid-template-columns:340px 340px;justify-content:center;gap:24px 60px">
       ${g.items.map(([name, s]) => `<div>
         <img src="${shot(s)}" style="width:340px;height:410px;object-fit:cover;object-position:${POS[s] ?? 'center 40%'};border-radius:24px;display:block;box-shadow:0 22px 44px -16px rgba(42,26,43,.45);border:6px solid #fff">
-        <div class="serif" style="text-align:center;font-size:38px;margin-top:6px">${name}</div></div>`).join('')}
+        <div class="serif" style="text-align:center;font-size:38px;margin-top:6px">${name}</div></div>`).join('')}`}
     </div>
   </div>`),
   `<div class="slide dark"><div class="frame"></div>
@@ -358,10 +362,279 @@ const PCOMENTARIO = [
   </div>`,
 ];
 
+// ---------------------------------------------------------------- 1
+/** Casilla de lista: palomeada (dorada) o vacía. */
+const box = (checked) => `<span style="flex:none;width:46px;height:46px;border-radius:12px;border:3px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;background:${checked ? 'var(--gold)' : '#fff'};color:var(--ink);font-size:30px;font-weight:700">${checked ? '✓' : ''}</span>`;
+const listRow = (text, { checked = false, emo = '', right = '' } = {}) => `<div style="display:flex;align-items:center;gap:22px;padding:20px 0;border-bottom:1px solid rgba(223,163,63,.25);font-size:34px;font-weight:500">
+  ${box(checked)}${emo ? `<span class="emo" style="font-size:38px">${emo}</span>` : ''}<span style="flex:1">${text}</span>${right ? `<span style="color:var(--muted);font-size:28px">${right}</span>` : ''}</div>`;
+
+/** Piñata de estrella de siete picos, en SVG. */
+function pinata(size) {
+  const colors = ['#b84c74', '#dfa33f', '#e8795a', '#5aa58f', '#b84c74', '#dfa33f', '#e8795a'];
+  const cones = colors.map((c, i) => {
+    const a = ((i * 360) / 7 - 90) * (Math.PI / 180), p = a + Math.PI / 2;
+    const pt = (r, off = 0) => `${(Math.cos(a) * r + Math.cos(p) * off).toFixed(1)},${(Math.sin(a) * r + Math.sin(p) * off).toFixed(1)}`;
+    const tip = [Math.cos(a) * 98, Math.sin(a) * 98];
+    return `<polygon points="${pt(30, -17)} ${pt(30, 17)} ${pt(92)}" fill="${c}"/><polygon points="${pt(30, 0)} ${pt(30, 17)} ${pt(92)}" fill="rgba(0,0,0,.12)"/>
+      <path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)} l-6 22 M${tip[0].toFixed(1)} ${tip[1].toFixed(1)} l6 22 M${tip[0].toFixed(1)} ${tip[1].toFixed(1)} l0 24" stroke="${colors[(i + 2) % 7]}" stroke-width="4" stroke-linecap="round"/>`;
+  }).join('');
+  return `<svg viewBox="-125 -160 250 290" style="width:${size}px;display:block;overflow:visible">
+    <path d="M0 -160 L0 -44" stroke="#f7e9cc" stroke-width="3" stroke-dasharray="6 6"/>${cones}
+    <circle r="44" fill="#fffdf9"/><circle r="44" fill="none" stroke="#dfa33f" stroke-width="5"/>
+    <path d="M-40 -14 H40 M-44 4 H44 M-38 22 H38" stroke="#b84c74" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+
+/** Lámina de un paso (n) de la lista; sin n es una lámina extra, la `slide` de 8. */
+function step1(n, title, body, visual, slide = n + 1) {
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${slide} / 8</div>
+    <div style="position:absolute;top:120px;left:96px;right:96px;bottom:110px;display:flex;flex-direction:column">
+      <div>
+        ${n ? `<span class="badge">${n}</span>` : ''}
+        <h2 class="serif" style="font-size:84px;line-height:.98;margin-top:28px">${title}</h2>
+        <p style="font-size:34px;line-height:1.38;color:var(--muted);font-weight:500;margin-top:22px">${body}</p>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center">${visual}</div>
+    </div>
+  </div>`;
+}
+
+/** Diciembre de 2026 (empieza en martes), con las posadas del 16 al 24 marcadas. */
+const december = () => {
+  const cells = [null, ...Array.from({ length: 31 }, (_, i) => i + 1)];
+  return `<div class="card" style="width:840px;padding:36px 40px">
+    <div class="serif" style="font-size:46px;text-align:center;margin-bottom:18px">Diciembre 2026</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:24px;font-weight:600;color:var(--muted)">
+      ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<div>${d}</div>`).join('')}
+      ${cells.map((d) => `<div style="padding:13px 0;border-radius:14px;font-size:30px;${d === 19 ? 'background:var(--ink);color:var(--gold)' : d >= 16 && d <= 24 ? 'background:var(--gold-pale);color:var(--ink)' : 'color:var(--ink)'}">${d ?? ''}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:30px;margin-top:20px;font-size:24px;font-weight:600;justify-content:center">
+      <span><span style="display:inline-block;width:20px;height:20px;border-radius:5px;background:var(--gold-pale);vertical-align:-3px"></span> Posadas</span>
+      <span><span style="display:inline-block;width:20px;height:20px;border-radius:5px;background:var(--ink);vertical-align:-3px"></span> El sábado que todos quieren</span>
+    </div>
+  </div>`;
+};
+
+const listCard = (rows, title = '') => `<div class="card" style="width:100%;padding:20px 44px 26px">
+  ${title ? `<div style="font-size:22px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600;padding-top:16px">${title}</div>` : ''}${rows.join('')}</div>`;
+
+const P1 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Temporada de posadas</div>
+      <h1 class="serif" style="font-size:112px;line-height:.95;margin-top:30px">Checklist para organizar la <span style="color:var(--gold)">posada familiar</span></h1>
+    </div>
+    <div class="card" style="position:absolute;left:110px;top:690px;width:470px;padding:16px 34px 22px;transform:rotate(-5deg);color:var(--ink)">
+      ${['Fecha', 'Invitados', 'Quién lleva qué', 'Piñata', 'Confirmaciones'].map((t, i) => `<div style="display:flex;align-items:center;gap:18px;padding:14px 0;font-size:30px;font-weight:600;${i < 4 ? 'border-bottom:1px solid rgba(223,163,63,.3)' : ''}">${box(i < 2)}${t}</div>`).join('')}
+    </div>
+    <div style="position:absolute;right:90px;top:560px;transform:rotate(8deg)">${pinata(390)}</div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Guárdala <span class="emo">📌</span></div>
+  </div>`,
+  step1(1, 'Aparta la fecha', 'Las posadas van del 16 al 24 de diciembre y los sábados se llenan primero: decide con 3 semanas de anticipación.', december()),
+  step1(2, 'Haz la lista de invitados', 'Cuenta por familias y anota cuántos niños vienen: de eso dependen la piñata y los aguinaldos.',
+    listCard([
+      listRow('Familia López', { checked: true, right: '4 · 2 niños' }),
+      listRow('Tía Lupita', { checked: true, right: '2' }),
+      listRow('Los primos Ramírez', { checked: true, right: '5 · 3 niños' }),
+      listRow('Vecinos del 4', { right: '3 · 1 niño' }),
+      listRow('Compadres', { right: '¿?' }),
+    ], 'Invitados')),
+  step1(3, 'Reparte quién lleva qué', 'Un mensaje en el grupo evita llegar con cinco ollas de pozole.',
+    listCard([
+      listRow('Ponche', { checked: true, emo: '🍹', right: 'Tía Lupita' }),
+      listRow('Tamales', { checked: true, emo: '🫔', right: 'Familia López' }),
+      listRow('Buñuelos', { emo: '🍩', right: 'La abuela' }),
+      listRow('Desechables', { emo: '🥤', right: 'Primo Beto' }),
+      listRow('Hielo', { emo: '🧊', right: 'Tío Juan' }),
+    ], 'Quién lleva qué')),
+  step1(4, 'Lo que no puede faltar', 'Lo que hace que una posada sea posada.',
+    listCard([
+      listRow('Piñata', { checked: true, emo: '🪅' }),
+      listRow('Velitas y letanía', { checked: true, emo: '🕯️' }),
+      listRow('Aguinaldos para los niños', { checked: true, emo: '🎁' }),
+      listRow('Colación', { checked: true, emo: '🍬' }),
+      listRow('Luces', { emo: '✨' }),
+    ])),
+  step1(5, 'Pide que confirmen', 'Pon una fecha límite y sabrás cuánta comida hacer.',
+    `<div style="position:relative;width:888px;height:720px">${phone('xv-aurora-12', 'right:20px;top:0', 330)}
+     <div class="card" style="position:absolute;left:10px;top:150px;width:440px;padding:34px 36px;transform:rotate(-4deg)">
+       <div style="font-size:22px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600">FECHA LÍMITE</div>
+       <div class="serif" style="font-size:72px;line-height:1;margin-top:12px">13 de diciembre</div>
+       <div style="font-size:26px;color:var(--muted);font-weight:500;margin-top:16px">Después de eso, ya no hay tamal <span class="emo">🫔</span></div>
+     </div>
+     <div class="card" style="position:absolute;left:50px;top:500px;padding:22px 30px;font-size:28px;font-weight:600;display:flex;align-items:center;gap:14px"><span class="emo" style="font-size:36px">✅</span>23 confirmados</div></div>`),
+  step1(null, 'Un día antes', 'Lo que siempre se olvida hasta que hace falta.',
+    listCard([
+      listRow('Sillas extra', { emo: '🪑' }),
+      listRow('Bocina cargada', { emo: '🔊' }),
+      listRow('Bolsas de basura', { emo: '🗑️' }),
+      listRow('Hielo', { emo: '🧊' }),
+      listRow('Dónde se estacionan', { emo: '🚗' }),
+    ]), 7),
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:160px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y en tu posada…</div>
+      <h2 class="serif" style="font-size:100px;line-height:1;margin-top:20px">¿qué no puede faltar?</h2>
+    </div>
+    <div style="position:absolute;top:520px;left:50%;transform:translateX(-50%) rotate(-6deg)">${pinata(300)}</div>
+    <div style="position:absolute;top:900px;left:96px;right:96px;text-align:center;font-size:40px;line-height:1.35;font-weight:500">
+      Cuéntanos en comentarios <span class="emo">👇</span><br><span style="color:var(--gold)">Síguenos para más listas como esta</span>
+    </div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:110px;height:110px">
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 9
+const whenRow = (label, value, note = '') => `<div style="padding:36px 0;border-bottom:1px solid rgba(223,163,63,.3)">
+  <div style="font-size:22px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600;text-transform:uppercase">${label}</div>
+  <div class="serif" style="font-size:62px;line-height:1.02;margin-top:12px">${value}</div>
+  ${note ? `<div style="font-size:28px;color:var(--muted);font-weight:500;margin-top:10px;line-height:1.3">${note}</div>` : ''}</div>`;
+
+function when9(n, title, emo, shotName, pos, rows) {
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${n} / 8</div>
+    <div style="position:absolute;top:110px;left:96px;right:96px">
+      <h2 class="serif" style="font-size:100px;line-height:1">${title} <span class="emo" style="font-size:72px">${emo}</span></h2>
+    </div>
+    <div style="position:absolute;top:250px;bottom:110px;left:96px;width:540px;display:flex;flex-direction:column;justify-content:center">${rows.join('')}</div>
+    ${phone(shotName, 'right:66px;top:340px;transform:rotate(4deg)', 340, pos)}
+  </div>`;
+}
+
+const SUMMARY = [
+  ['💍', 'Boda', '2 a 3 meses', '4 semanas'],
+  ['👑', 'XV años', '6 a 8 semanas', '3 semanas'],
+  ['🕊️', 'Bautizo', '3 a 4 semanas', '1 semana'],
+  ['🎂', 'Cumpleaños', '2 a 3 semanas', '5 días'],
+];
+
+const P9 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Guía de tiempos</div>
+      <h1 class="serif" style="font-size:108px;line-height:.95;margin-top:30px">¿Cuánto tiempo antes se manda <span style="color:var(--gold)">la invitación</span>?</h1>
+      <p style="font-size:34px;font-weight:500;margin-top:26px;color:var(--gold-pale)">Boda · XV años · Bautizo · Cumpleaños</p>
+    </div>
+    <div style="position:absolute;top:720px;left:0;right:0;height:440px">
+      ${[['boda-clasica-01', 'center 45%'], ['xv-jardin-01', 'top'], ['bautizo-luz-01', 'top'], ['cumpleanos-confeti-01', 'top']]
+        .map(([s, pos], i) => phone(s, `left:${110 + i * 205}px;top:${[30, 0, 0, 30][i]}px;transform:rotate(${[-6, -2, 2, 6][i]}deg);z-index:${[1, 2, 2, 1][i]}`, 200, pos)).join('')}
+    </div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Guárdala <span class="emo">📌</span></div>
+  </div>`,
+  when9(2, 'Boda', '💍', 'boda-clasica-01', 'center 45%', [
+    whenRow('Save the date', '6 a 8 meses antes', 'Hasta 12 si es fuera de tu ciudad'),
+    whenRow('Invitación', '2 a 3 meses antes'),
+    whenRow('Confirmar', 'Hasta 4 semanas antes'),
+  ]),
+  when9(3, 'XV años', '👑', 'xv-jardin-01', 'top', [
+    whenRow('Invitación', '6 a 8 semanas antes'),
+    whenRow('Confirmar', 'Hasta 3 semanas antes', 'Para cerrar las mesas con el salón'),
+  ]),
+  when9(4, 'Bautizo', '🕊️', 'bautizo-luz-01', 'top', [
+    whenRow('Padrinos', 'Pídeselo en persona', 'Antes de mandar la invitación'),
+    whenRow('Invitación', '3 a 4 semanas antes'),
+    whenRow('Confirmar', 'Hasta 1 semana antes'),
+  ]),
+  when9(5, 'Cumpleaños', '🎂', 'cumpleanos-confeti-01', 'top', [
+    whenRow('Invitación', '2 a 3 semanas antes', 'Fiesta infantil: 2 semanas bastan'),
+    whenRow('Confirmar', 'Hasta 5 días antes'),
+  ]),
+  `<div class="slide light"><div class="frame"></div>
+    <div class="count">6 / 8</div>
+    <div style="position:absolute;top:110px;left:96px;right:96px">
+      <div class="eyebrow">En resumen</div>
+      <h2 class="serif" style="font-size:92px;line-height:1;margin-top:18px">Tómale captura <span class="emo" style="font-size:64px">📸</span></h2>
+    </div>
+    <div class="card" style="position:absolute;left:96px;right:96px;top:400px;padding:16px 44px 20px">
+      <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px;padding:22px 0;font-size:22px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600"><span>EVENTO</span><span>ENVIAR</span><span>CONFIRMAR HASTA</span></div>
+      ${SUMMARY.map(([emo, ev, send, rsvp], i) => `<div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px;align-items:center;padding:40px 0;border-top:1px solid rgba(223,163,63,.3)">
+        <span class="serif" style="font-size:50px;display:flex;align-items:center;gap:16px"><span class="emo" style="font-size:40px">${emo}</span>${ev}</span>
+        <span style="font-size:32px;font-weight:600">${send}</span>
+        <span style="font-size:32px;font-weight:500;color:var(--muted)">${rsvp}</span></div>`).join('')}
+    </div>
+    <p style="position:absolute;left:96px;right:96px;bottom:110px;text-align:center;font-size:28px;color:var(--muted);font-weight:500">Todo, antes del evento · Boda: save the date de 6 a 8 meses antes</p>
+  </div>`,
+  `<div class="slide dark"><div class="frame"></div>
+    <div class="count">7 / 8</div>
+    <div style="position:absolute;top:200px;left:96px;right:96px;text-align:center">
+      <div class="pill" style="background:var(--gold);color:var(--ink)">Tip</div>
+      <h2 class="serif" style="font-size:92px;line-height:1;margin-top:40px">Si tu fiesta cae en diciembre, Semana Santa o un puente, <span style="color:var(--gold)">suma 2 semanas</span></h2>
+      <p style="font-size:36px;font-weight:500;margin-top:36px;color:var(--gold-pale)">La gente hace sus planes de viaje antes.</p>
+    </div>
+    <div class="emo" style="position:absolute;left:50%;transform:translateX(-50%) rotate(-12deg);bottom:150px;font-size:170px">✈️</div>
+  </div>`,
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:200px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y tú…</div>
+      <h2 class="serif" style="font-size:92px;line-height:1;margin-top:24px">¿con cuánto tiempo mandaste (o vas a mandar) la tuya?</h2>
+    </div>
+    <div style="position:absolute;top:820px;left:96px;right:96px;text-align:center;font-size:40px;font-weight:500">Cuéntanos en comentarios <span class="emo">👇</span></div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:110px;height:110px">
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 12
+/** Lugar del sticker de Instagram: se pone encima al publicar la historia. */
+const stickerSpot = (top, label, options = []) => `<div style="position:absolute;left:170px;right:170px;top:${top}px;padding:30px 34px;border:3px dashed rgba(223,163,63,.65);border-radius:34px;text-align:center">
+  <div style="font-size:22px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">${label}</div>
+  ${options.length ? `<div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">${options.map((o) => `<div style="background:rgba(255,253,249,.1);border-radius:99px;padding:18px;font-size:34px;font-weight:600">${o.replace(/^([^\p{L}\p{N}\s]\S*)/u, '<span class="emo">$1</span>')}</div>`).join('')}</div>` : ''}
+</div>`;
+
+function story12(q, visual) {
+  return `<div class="slide dark">
+    <div style="position:absolute;top:260px;left:90px;right:90px;text-align:center">
+      <div class="eyebrow">Tú decides</div>
+      <h2 class="serif" style="font-size:104px;line-height:.98;margin-top:26px">${q}</h2>
+    </div>
+    ${visual}
+  </div>`;
+}
+
+const P12 = [
+  `<div class="slide dark">
+    <div style="position:absolute;top:400px;left:90px;right:90px;text-align:center">
+      <img src="${LOGO_DARK}" style="height:110px">
+      <h1 class="serif" style="font-size:140px;line-height:.95;margin-top:120px">Ayúdanos a resolver <span style="color:var(--gold)">un debate</span></h1>
+      <div class="emo" style="font-size:150px;margin-top:50px">🤔</div>
+      <div class="pill" style="margin-top:70px;background:var(--gold);color:var(--ink);font-size:36px">Toca para votar →</div>
+    </div>
+  </div>`,
+  story12('¿Invitación <span style="color:var(--gold)">impresa</span> o <span style="color:var(--gold)">digital</span>?',
+    `<div class="card" style="position:absolute;left:130px;top:700px;width:350px;height:460px;transform:rotate(-7deg);background:var(--gold-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:10px solid #fff;box-shadow:0 30px 60px -10px rgba(0,0,0,.5)">
+       <div style="font-size:20px;letter-spacing:.3em;color:var(--gold-deep);font-weight:600">NOS CASAMOS</div>
+       <div class="script" style="font-size:72px;color:var(--ink);line-height:1;text-align:center">Ana<br>&amp; Luis</div>
+       <div style="width:120px;height:2px;background:var(--gold)"></div>
+       <div style="font-size:20px;letter-spacing:.2em;color:var(--muted)">13 · 01 · 2027</div>
+     </div>
+     ${phone('boda-clasica-01', 'right:140px;top:640px;transform:rotate(6deg)', 260, 'center 45%')}
+     ${stickerSpot(1260, 'Sticker de encuesta', ['📜 Impresa', '📲 Digital'])}`),
+  story12('¿Boda de <span style="color:var(--gold)">día</span> o de <span style="color:var(--gold)">noche</span>?',
+    `<div class="pill" style="position:absolute;left:150px;top:620px;background:var(--gold-pale);color:var(--ink)"><span class="emo">☀️</span> De día</div>
+     <div class="pill" style="position:absolute;right:150px;top:620px;background:var(--ink);color:var(--gold);border:2px solid rgba(223,163,63,.6)"><span class="emo">🌙</span> De noche</div>
+     ${phone('boda-botanica-01', 'left:130px;top:740px;transform:rotate(-5deg)', 270)}
+     ${phone('boda-deco-01', 'right:130px;top:740px;transform:rotate(5deg)', 270)}
+     ${stickerSpot(1400, 'Sticker de encuesta')}`),
+  story12('¿Con cuánto tiempo se manda la invitación de <span style="color:var(--gold)">una boda</span>?',
+    `<div class="emo" style="position:absolute;left:50%;top:700px;transform:translateX(-50%) rotate(-8deg);font-size:230px">💌</div>
+     ${stickerSpot(1030, 'Sticker de quiz', ['1 mes', 'De 2 a 3 meses', '6 meses'])}`),
+  story12('¿Quieres los tiempos de <span style="color:var(--gold)">cada fiesta</span>?',
+    `<p style="position:absolute;top:620px;left:90px;right:90px;text-align:center;font-size:44px;font-weight:500">Están en nuestro último carrusel <span class="emo">📌</span></p>
+     <img src="${pathToFileURL(join(HERE, '09-carrusel-cuando-enviar', '01.png')).href}" style="position:absolute;left:50%;top:760px;width:560px;margin-left:-280px;transform:rotate(-4deg);border-radius:24px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6);border:8px solid #fff">
+     ${stickerSpot(1490, 'Sticker de enlace o “compartir publicación”')}`),
+  story12('Esto <span style="color:var(--gold)">votaron</span> <span class="emo" style="font-size:90px">🎉</span>',
+    `<div style="position:absolute;left:130px;right:130px;top:560px;height:330px;border:3px dashed rgba(223,163,63,.65);border-radius:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;color:var(--gold-pale);font-weight:500">Resultados de<br>“¿Impresa o digital?”</div>
+     <div style="position:absolute;left:130px;right:130px;top:930px;height:330px;border:3px dashed rgba(223,163,63,.65);border-radius:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;color:var(--gold-pale);font-weight:500">Resultados de<br>“¿De día o de noche?”</div>
+     <p style="position:absolute;top:1310px;left:90px;right:90px;text-align:center;font-size:44px;font-weight:500">¿Y tú por qué elegiste la tuya?</p>
+     ${stickerSpot(1410, 'Caja de preguntas: “Cuéntanos”')}`),
+];
+
 // ---------------------------------------------------------------- render
 const SETS = {
+  1: { w: 1080, h: 1350, slides: P1, dir: '01-carrusel-checklist-posada' },
+  9: { w: 1080, h: 1350, slides: P9, dir: '09-carrusel-cuando-enviar' },
+  12: { w: 1080, h: 1920, slides: P12, dir: '12-historias-encuesta' },
   16: { w: 1080, h: 1350, slides: P16, dir: '16-carrusel-digital-vs-papel' },
-  19: { w: 1080, h: 1350, slides: P19, dir: '19-carrusel-28-plantillas' },
+  19: { w: 1080, h: 1350, slides: P19, dir: '19-carrusel-plantillas' },
   20: { w: 1080, h: 1920, slides: P20, dir: '20-historias-preguntas' },
   semblanza: { w: 1080, h: 1350, slides: PSEMBLANZA, dir: 'video-semblanza' },
   comentario: { w: 1080, h: 1080, slides: PCOMENTARIO, dir: 'comentario-grupos' },
