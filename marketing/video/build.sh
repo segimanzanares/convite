@@ -6,6 +6,7 @@
 #   ./build.sh chat     -> video 1 de las publicaciones, "El chat imposible" (chat-imposible*.mp4)
 #   ./build.sh dentro   -> video 8, "Lo que hay dentro de una invitación" con boda-floral (dentro-invitacion*.mp4);
 #                          antes: node capture-secciones.mjs boda-floral (con el libro de deseos habilitado en la demo local)
+#   ./build.sh estilos  -> video 2, "Una invitación, ocho estilos" (ocho-estilos.mp4), con assets/funky-groovy.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
@@ -82,6 +83,20 @@ if [[ "$QUIERO" == dentro ]]; then
 [0:a][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart salida/dentro-invitacion-musica.mp4
   rm -rf frames-dentro stills salida/sfx-dentro.wav
+fi
+
+if [[ "$QUIERO" == estilos ]]; then
+  # Video 2, "Una invitación, ocho estilos": portadas dibujadas con código y cortes al ritmo de funky-groovy.mp3.
+  # La música se recorta 0.648 s para que su primer pulso fuerte caiga en el segundo 0 (ver timeline-ocho-estilos.js).
+  PAGE=ocho-estilos.html FRAMES=frames-estilos node render.mjs
+  PAGE=ocho-estilos.html node sfx.mjs salida/sfx-estilos.wav
+  DUR=$(node -e "console.log((120/142*(2+12+4)).toFixed(3))")
+  ffmpeg -v error -y -framerate 30 -i frames-estilos/f%05d.jpg -ss 0.648 -i assets/funky-groovy.mp3 -i salida/sfx-estilos.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR salida/ocho-estilos.mp4
+  rm -rf frames-estilos stills salida/sfx-estilos.wav
 fi
 
 ls -la salida

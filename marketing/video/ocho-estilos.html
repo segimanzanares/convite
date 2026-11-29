@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Una invitación, ocho estilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&family=Urbanist:wght@500;600;700&family=Poiret+One&family=Josefin+Sans:wght@400;600;700&family=Gilda+Display&family=Hanken+Grotesk:wght@500;600&family=Cinzel:wght@400;500&family=Italiana&family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@1&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Inter:wght@500;600&display=block">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 2 de "Publicaciones para ganar alcance": una invitación, ocho estilos (la misma boda en las 8 plantillas).
+     Las portadas se dibujan con código (SVG y CSS), inspiradas en cada plantilla, con la misma pareja en todas. */
+  #sc0 { visibility: visible; }
+  .sc.warm { background: radial-gradient(120% 80% at 50% 30%, #fff 0%, var(--ivory) 45%, #f3e3cc 100%); }
+
+  /* Gancho */
+  #k1 { top: 300px; font-size: 128px; line-height: 1; letter-spacing: -5px; }
+  #k2 { top: 440px; font-size: 92px; letter-spacing: -2px; font-weight: 500; }
+  #k2 .script { font-size: 230px; color: var(--rose); vertical-align: -18px; margin-left: 8px; }
+  #k3 { top: 790px; width: max-content; font-size: 54px; font-weight: 500; padding: 22px 46px; border-radius: 999px; background: var(--ink); color: var(--ivory); box-shadow: 0 20px 50px #2a1a2b44; }
+  #k3 .amp { font-family: GreatVibes; color: var(--gold); font-size: 68px; font-weight: 400; }
+  .swatches { top: 1060px; width: 898px; height: 600px; }
+  .sw { position: absolute; width: 190px; height: 270px; border-radius: 28px; box-shadow: 0 24px 50px #2a1a2b33; overflow: hidden; }
+  .sw i { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; }
+  .sw b { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: 78px; font-weight: 400; }
+
+  /* Escena de estilos */
+  #sc1 { background: #f9d9c8; }
+  #bgfx { position: absolute; inset: 0; background: radial-gradient(90% 55% at 50% 45%, #ffffffaa 0%, #ffffff00 70%); }
+  .lab { top: 120px; height: 290px; }
+  .lab > div { position: absolute; left: 0; right: 0; }
+  .lab small { display: block; font-size: 40px; letter-spacing: 10px; font-weight: 600; opacity: .75; }
+  .lab b { display: block; margin-top: 4px; font-weight: 400; white-space: nowrap; }
+  #pulse { top: 440px; width: 640px; height: 1343px; }
+  .phone.big { position: absolute; inset: 0; top: 0; width: 640px; height: 1343px; padding: 18px; border-radius: 88px; background: #16101a;
+    box-shadow: 0 0 0 3px #3b2f3f, 0 50px 110px #2a1a2b55; }
+  .phone.big .screen { border-radius: 72px; }
+  .dots8 { top: 1828px; display: flex; justify-content: center; gap: 18px; }
+  .dots8 i { width: 18px; height: 18px; border-radius: 50%; background: #2a1a2b33; }
+
+  /* Portadas: cada una mide 390 × 844 px (un teléfono) y se escala al contenedor */
+  .cv { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .cv .in { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; overflow: hidden; }
+  .screen .cv .in { transform: scale(1.54872); }
+  .cv svg.art { position: absolute; inset: 0; width: 390px; height: 844px; overflow: visible; }
+  .cv .t { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .cv .btn { position: absolute; left: 0; right: 0; margin: auto; width: max-content; }
+
+  /* 1 · Al atardecer */
+  .atardecer .kick { top: 150px; font: 600 11px Urbanist; letter-spacing: 3.5px; color: #9c4026; }
+  .atardecer .names { top: 172px; font: italic 500 46px 'Playfair Display'; color: #7c311f; letter-spacing: -.5px; }
+  .atardecer .names i { color: #BE5B3B; }
+  .atardecer .date { top: 238px; font: 600 14px Urbanist; color: #8a4330; }
+  .atardecer .btn { top: 278px; font: 600 14px Urbanist; padding: 12px 26px; border-radius: 99px; background: #BE5B3B; color: #fff; box-shadow: 0 6px 16px #9c402655; }
+
+  /* 2 · Art déco */
+  .artdeco .kick { top: 268px; font: 600 10.5px 'Josefin Sans'; letter-spacing: 4px; color: #D2B26F; }
+  .artdeco .names { top: 292px; font: 400 48px/1.02 'Poiret One'; color: #f4e7c6; }
+  .artdeco .names i { display: block; font-style: normal; font-size: 34px; color: #D2B26F; }
+  .artdeco .date { top: 470px; font: 400 12px 'Josefin Sans'; letter-spacing: 4px; color: #e9dcb8; }
+  .artdeco .btn { top: 548px; font: 700 12px 'Josefin Sans'; letter-spacing: 3px; padding: 13px 26px; background: #D2B26F; color: #0F2A24; overflow: hidden; }
+  .artdeco .btn s { position: absolute; top: -10px; bottom: -10px; left: -60px; width: 40px; background: linear-gradient(90deg, #fff0, #fffc, #fff0); transform: skewX(-20deg); text-decoration: none; }
+
+  /* 3 · Botánica */
+  .botanica .mono { top: 222px; font: 400 40px 'Gilda Display'; color: #56735A; }
+  .botanica .mono i { font-style: normal; color: #b8653f; font-size: 30px; }
+  .botanica .kick { top: 384px; font: 600 11px 'Hanken Grotesk'; letter-spacing: 4px; color: #6d8a71; }
+  .botanica .names { top: 404px; font: 400 35px 'Gilda Display'; color: #2f3d31; }
+  .botanica .names i { font-style: normal; color: #b8653f; }
+  .botanica .date { top: 456px; font: 500 13px 'Hanken Grotesk'; color: #5d6b5f; }
+  .botanica .btn { top: 496px; font: 600 13.5px 'Hanken Grotesk'; padding: 12px 26px; border-radius: 99px; background: #56735A; color: #fff; box-shadow: 0 6px 16px #56735a44; }
+
+  /* 4 · Clásica */
+  .clasica .kick { top: 246px; font: 400 9.5px Cinzel; letter-spacing: 3px; color: #c9a84c; }
+  .clasica .names { top: 268px; font: 400 72px/1.05 GreatVibes; background: linear-gradient(180deg, #f8e2a0 0%, #d9ad4e 55%, #b98a2c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 20px; }
+  .clasica .names i { display: block; font-style: normal; font-size: 48px; line-height: .8; }
+  .clasica .date { top: 552px; font: 400 11.5px Cinzel; letter-spacing: 3px; color: #e7d3a0; }
+  .clasica .more { top: 740px; font: 400 9px Cinzel; letter-spacing: 3px; color: #b7954a; }
+
+  /* 5 · Floral */
+  .floral .kick { top: 246px; font: 400 9.5px Cinzel; letter-spacing: 3px; color: #b07f86; }
+  .floral .names { top: 268px; font: 400 68px/1.05 GreatVibes; color: #C27C84; }
+  .floral .names i { display: block; font-style: normal; font-size: 46px; line-height: .8; color: #d59aa1; }
+  .floral .date { top: 572px; font: 400 11.5px Cinzel; letter-spacing: 3px; color: #9a6f75; }
+  .floral .more { top: 742px; font: 400 9px Cinzel; letter-spacing: 3px; color: #b07f86; }
+
+  /* 6 · Mediterránea */
+  .mediterranea .kick { top: 190px; font: 700 10.5px 'Plus Jakarta Sans'; letter-spacing: 3px; color: #2A55A6; }
+  .mediterranea .names { top: 212px; font: 400 60px/1.05 Italiana; color: #1d3f87; }
+  .mediterranea .chips { top: 378px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mediterranea .chips span { font: 600 12px 'Plus Jakarta Sans'; color: #2d4470; padding: 8px 16px; border-radius: 99px; background: #fff; border: 1px solid #cfdcf2; }
+  .mediterranea .btn { top: 470px; font: 600 13.5px 'Plus Jakarta Sans'; padding: 12px 28px; border-radius: 99px; background: #2A55A6; color: #fff; box-shadow: 0 6px 16px #2a55a655; }
+
+  /* 7 · Moderna */
+  .moderna .t { text-align: left; left: 24px; }
+  .moderna .chip { top: 66px; font: 500 11px Geist; color: #3f3f46; padding: 6px 12px; border: 1px solid #e4e4e7; border-radius: 99px; background: #fff; width: max-content; }
+  .moderna .names { top: 104px; font: 600 58px/.96 Geist; letter-spacing: -2.5px; color: #18181B; }
+  .moderna .names .ln { display: block; overflow: hidden; padding-bottom: 4px; }
+  .moderna .names .ln span { display: block; }
+  .moderna .names i { font: italic 400 62px 'Instrument Serif'; letter-spacing: 0; color: #71717a; }
+  .moderna .meta { top: 244px; font: 500 11.5px/1.9 'Geist Mono'; color: #52525b; }
+  .moderna .b1, .moderna .b2 { top: 306px; font: 500 13px Geist; padding: 11px 18px; border-radius: 8px; width: max-content; }
+  .moderna .b1 { background: #18181B; color: #fff; }
+  .moderna .b2 { left: 206px; border: 1px solid #e4e4e7; background: #fff; color: #18181B; }
+  .moderna .photo { position: absolute; left: 24px; right: 24px; top: 380px; height: 400px; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 40px #18181b26; background: #f4f4f5; }
+  .moderna .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .moderna .save { position: absolute; left: 14px; bottom: 14px; padding: 10px 14px; border-radius: 10px; background: #fff; font: 500 9px 'Geist Mono'; letter-spacing: 1px; color: #71717a; }
+  .moderna .save b { display: block; font: 600 17px Geist; letter-spacing: -.3px; color: #18181B; margin-top: 2px; }
+
+  /* 8 · Serena */
+  .serena .t { text-align: left; left: 28px; }
+  .serena .kick { top: 178px; font: 600 10px/1.6 Inter; letter-spacing: 3px; color: #bcd0ff; }
+  .serena .names { top: 218px; font: 600 58px/1 Fraunces; color: #fff; letter-spacing: -1px; }
+  .serena .names i { font-weight: 500; color: #60a5fa; }
+  .serena .glass { position: absolute; left: 28px; right: 28px; top: 370px; padding: 6px 18px; border-radius: 18px; background: #ffffff14; border: 1px solid #ffffff2e; box-shadow: 0 20px 40px #0003; }
+  .serena .srow { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #ffffff1f; }
+  .serena .srow:last-child { border: 0; }
+  .serena .srow svg { flex: none; width: 30px; height: 30px; }
+  .serena .srow small { display: block; font: 600 8.5px Inter; letter-spacing: 2px; color: #9fb6ea; }
+  .serena .srow b { display: block; font: 500 15px Inter; color: #fff; margin-top: 2px; }
+  .serena .btn { top: 610px; left: 28px; right: auto; margin: 0; font: 600 14px Inter; padding: 13px 28px; border-radius: 99px; background: #3b82f6; color: #fff; box-shadow: 0 8px 22px #3b82f688; }
+
+  /* Cierre */
+  #sc2 .title { top: 130px; font-size: 112px; letter-spacing: -4px; }
+  .grid { top: 330px; width: 876px; height: 892px; }
+  .mini { position: absolute; width: 195px; height: 422px; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 40px #2a1a2b40; border: 5px solid #fff; }
+  .mini .cv { visibility: visible; }
+  .mini .cv .in { transform: scale(.5); }
+  .mini em { position: absolute; left: 0; right: 0; bottom: 12px; margin: auto; width: 62px; height: 62px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--ink); color: var(--ivory); font-style: normal; font-size: 38px; box-shadow: 0 8px 20px #0005; }
+  #o2 { top: 1262px; font-size: 70px; font-weight: 500; letter-spacing: -1px; }
+  #o2 b { font-weight: 600; color: var(--rose); }
+  #o3 { top: 1440px; width: 170px; }
+  #o4 { top: 1630px; font-size: 120px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc warm" id="sc0">
+    <div class="h" id="k1">La misma boda</div>
+    <div class="h" id="k2">en <span class="script">8 estilos</span></div>
+    <div class="h" id="k3">Elena <span class="amp">&amp;</span> Tomás · 20.03.27</div>
+    <div class="swatches" id="sws"></div>
+  </section>
+
+  <section class="sc" id="sc1">
+    <div id="bgfx"></div>
+    <div class="lab" id="lab"></div>
+    <div id="pulse">
+      <div class="phone big" id="ph"><div class="screen" id="screen"></div></div>
+    </div>
+    <div class="dots8" id="dots"></div>
+  </section>
+
+  <section class="sc ivory" id="sc2">
+    <div class="title h" id="o1">¿Cuál elegirías?</div>
+    <div class="grid" id="grid"></div>
+    <div class="h" id="o2">Comenta tu <b>número</b> <span class="emo">👇</span></div>
+    <img class="logo h" id="o3" src="assets/convite-icon.png">
+    <div class="word h" id="o4">Convite</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-ocho-estilos.js"></script>
+</body>
+</html>
