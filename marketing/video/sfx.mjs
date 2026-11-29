@@ -13,7 +13,7 @@ const OUT = process.argv[2] ?? 'salida/sfx.wav';
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-await page.goto(pathToFileURL(PAGE).href);
+await page.goto(pathToFileURL(PAGE).href + (process.env.QUERY ?? ''));
 await page.evaluate(() => window.ready);
 const { cues, duration } = await page.evaluate(() => ({ cues: window.SFX, duration: window.DURATION }));
 await browser.close();
@@ -26,6 +26,7 @@ const SOUNDS = {
   tap: ['0.4*sin(2*PI*1600*t)*exp(-90*t)', 0.06],
   ding: ['0.25*(sin(2*PI*1318.5*t)+0.6*sin(2*PI*1975.5*t))*exp(-6*t)*(1-exp(-300*t))', 0.8],
   whoosh: ['0.35*(random(0)*2-1)*sin(PI*t/0.45)', 0.45],
+  chime: ['0.16*(sin(2*PI*1568*t)+0.8*sin(2*PI*2093*t)+0.6*sin(2*PI*2637*t)+0.4*sin(2*PI*3136*t))*exp(-4.5*t)*(1-exp(-400*t))', 1.2],
 };
 const dir = mkdtempSync(join(tmpdir(), 'sfx-'));
 const ff = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Adviento de invitaciones</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 5 de "Publicaciones para ganar alcance": adviento de invitaciones, una puerta por día del 1 al 20 de diciembre.
+     El día sale de ?dia=N (1 a 20); build.sh renderiza los veinte. */
+  #sc { visibility: visible; background: radial-gradient(120% 75% at 50% 35%, #4d2d50 0%, #2a1a2b 55%, #150c16 100%); color: var(--ivory); }
+  #snow, #lights, #burst { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+  #snow i { position: absolute; border-radius: 50%; background: #fff; }
+  #lights svg { position: absolute; left: 0; top: 0; width: 1080px; height: 240px; }
+
+  .hd { top: 172px; height: 300px; }
+  .hd > div { position: absolute; left: 0; right: 0; }
+  .hd small { display: block; font-size: 38px; letter-spacing: 10px; color: var(--gold); font-weight: 600; }
+  .hd b { display: block; margin-top: 10px; font-family: Cormorant; font-weight: 600; font-size: 112px; line-height: .95; letter-spacing: -1px; }
+  .hd b .script { font-size: 150px; color: var(--gold); line-height: .8; }
+
+  .box { top: 500px; width: 480px; height: 1039px; perspective: 2200px; }
+  .phone.adv { position: absolute; inset: 0; width: 480px; height: 1039px; top: 0; padding: 15px; border-radius: 78px; background: #0d070e;
+    box-shadow: 0 0 0 3px #5b475d, 0 50px 110px #000c; }
+  .phone.adv .screen { border-radius: 64px; }
+  .phone.adv .screen img + img { visibility: hidden; }
+  #glow { position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%;
+    background: radial-gradient(circle, #ffd98acc 0%, #dfa33f55 35%, #dfa33f00 70%); opacity: 0; }
+
+  /* La puerta del calendario */
+  #door { position: absolute; inset: -6px; border-radius: 40px; transform-origin: 0 50%; backface-visibility: hidden;
+    background: var(--door); box-shadow: inset 0 0 0 6px #0002, 0 30px 70px #000a; overflow: hidden; }
+  #door::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 70% at 30% 20%, #ffffff2e, #fff0 60%), repeating-linear-gradient(135deg, #ffffff08 0 18px, #fff0 18px 36px); }
+  #door .frm { position: absolute; inset: 26px; border: 4px solid var(--gold); border-radius: 26px; }
+  #door .frm::after { content: ''; position: absolute; inset: 12px; border: 2px solid #dfa33f88; border-radius: 18px; }
+  #door .rib-h { position: absolute; left: 0; right: 0; top: 230px; height: 56px; background: linear-gradient(180deg, #c98b29, #f3cd7a 50%, #c98b29); opacity: .95; }
+  #door svg.bow { position: absolute; left: 50%; top: 150px; width: 240px; height: 200px; margin-left: -120px; }
+  #door .dic { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-size: 46px; letter-spacing: 14px; color: var(--ivory); font-weight: 600; text-shadow: 0 4px 14px #0006; }
+  #door .num { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-family: Cormorant; font-weight: 600; font-size: 470px; line-height: 1;
+    color: var(--ivory); text-shadow: 0 10px 0 #0003, 0 20px 50px #0006; }
+  #door .knob { position: absolute; right: 54px; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3c4, #dfa33f 55%, #8a5a14); box-shadow: 0 6px 12px #0006; }
+  #door .stars { position: absolute; inset: 0; }
+  #door .stars svg { position: absolute; }
+  #rip { z-index: 10; }
+
+  .txt { top: 1585px; font-size: 60px; line-height: 1.12; letter-spacing: -1px; width: 960px; }
+  .txt .emo { font-size: 58px; }
+  .prog { top: 1790px; display: flex; justify-content: center; gap: 10px; }
+  .prog i { width: 36px; height: 36px; border-radius: 9px; border: 3px solid #fffdf955; font-style: normal; font-size: 0; }
+  .prog i.past { background: var(--gold); border-color: var(--gold); }
+  .prog i.today { border-color: var(--ivory); }
+  .brand { top: 1852px; font-size: 40px; font-weight: 300; letter-spacing: 4px; color: #fffdf9aa; }
+  #burst svg { position: absolute; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="sc" id="sc">
+    <div id="snow"></div>
+    <div id="lights"></div>
+    <div class="hd" id="hd">
+      <div class="h" id="hook"><small>1 AL 20 DE DICIEMBRE</small><b>Adviento de<br><span class="script">invitaciones</span></b></div>
+      <div class="h" id="name"><small id="kind"></small><b id="label"></b></div>
+      <div class="h" id="next"><small>¿CUÁL SIGUE?</small><b id="nextTxt"></b></div>
+    </div>
+    <div class="box" id="box">
+      <div id="glow"></div>
+      <div class="phone adv" id="ph"><div class="screen" id="screen"></div><div class="ripple" id="rip"></div></div>
+      <div id="door">
+        <div class="stars" id="dstars"></div>
+        <div class="rib-h"></div>
+        <svg class="bow" viewBox="0 0 240 200">
+          <defs><linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d58a"/><stop offset="1" stop-color="#c98b29"/></linearGradient></defs>
+          <path d="M120 108 C 70 40, 10 50, 22 100 C 30 140, 90 128, 120 108Z" fill="url(#bw)" stroke="#a8721f" stroke-width="3"/>
+          <path d="M120 108 C 170 40, 230 50, 218 100 C 210 140, 150 128, 120 108Z" fill="url(#bw)" stroke="#a8721f" stroke-width="3"/>
+          <path d="M110 112 L80 190 L100 180 L112 196 L120 118Z M130 112 L160 190 L140 180 L128 196 L120 118Z" fill="url(#bw)" stroke="#a8721f" stroke-width="3"/>
+          <ellipse cx="120" cy="110" rx="22" ry="20" fill="#f3cd7a" stroke="#a8721f" stroke-width="3"/>
+        </svg>
+        <div class="frm"></div>
+        <div class="dic">DICIEMBRE</div>
+        <div class="num" id="num"></div>
+        <div class="knob"></div>
+      </div>
+    </div>
+    <div id="burst"></div>
+    <div class="txt h" id="phrase"></div>
+    <div class="txt h" id="cta"></div>
+    <div class="prog" id="prog"></div>
+    <div class="brand">Convite</div>
+  </section>
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-adviento.js"></script>
+</body>
+</html>

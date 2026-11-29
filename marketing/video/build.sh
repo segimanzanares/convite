@@ -7,6 +7,8 @@
 #   ./build.sh dentro   -> video 8, "Lo que hay dentro de una invitación" con boda-floral (dentro-invitacion*.mp4);
 #                          antes: node capture-secciones.mjs boda-floral (con el libro de deseos habilitado en la demo local)
 #   ./build.sh estilos  -> video 2, "Una invitación, ocho estilos" (ocho-estilos.mp4), con assets/funky-groovy.mp3
+#   ./build.sh adviento [N...] -> video 5, "Adviento de invitaciones": un video por día del 1 al 20 de diciembre
+#                          (salida/adviento/dia-NN.mp4), todos o solo los días dados, con assets/funky-groovy.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
@@ -97,6 +99,29 @@ if [[ "$QUIERO" == estilos ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR salida/ocho-estilos.mp4
   rm -rf frames-estilos stills salida/sfx-estilos.wav
+fi
+
+if [[ "$QUIERO" == adviento ]]; then
+  # Cada día toma un tramo distinto de la canción (8 pulsos más adelante por día, cada 10 días se repite),
+  # siempre empezando en un pulso fuerte: 0.648 s + k × 8 × 0.845 s.
+  mkdir -p salida/adviento
+  DIAS=("${@:2}")
+  [[ ${#DIAS[@]} -eq 0 ]] && DIAS=($(seq 1 20))
+  DUR=$(node -e "console.log((120/142*8.5).toFixed(3))")
+  for D in "${DIAS[@]}"; do
+    NN=$(printf '%02d' "$D")
+    PAGE=adviento.html QUERY="?dia=$D" FRAMES=frames-adviento node render.mjs > /dev/null
+    PAGE=adviento.html QUERY="?dia=$D" node sfx.mjs salida/sfx-adviento.wav > /dev/null
+    SS=$(node -e "console.log((0.648 + (($D - 1) % 10) * 8 * 120 / 142).toFixed(3))")
+    ffmpeg -v error -y -framerate 30 -i frames-adviento/f%05d.jpg -ss "$SS" -i assets/funky-groovy.mp3 -i salida/sfx-adviento.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 0.9" | bc):d=0.9[mus];
+[2:a]volume=-6dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+      -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/adviento/dia-$NN.mp4"
+    rm -rf frames-adviento salida/sfx-adviento.wav
+    echo "día $D listo"
+  done
+  rm -rf stills
 fi
 
 ls -la salida
