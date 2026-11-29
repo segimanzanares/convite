@@ -10,6 +10,7 @@
 #   ./build.sh estilos  -> video 2, "Una invitación, ocho estilos" (ocho-estilos.mp4), con assets/funky-groovy.mp3
 #   ./build.sh adviento [N...] -> video 5, "Adviento de invitaciones": un video por día del 1 al 20 de diciembre
 #                          (salida/adviento/05 - adviento-dia-NN.mp4), todos o solo los días dados, con assets/funky-groovy.mp3
+#   ./build.sh pasos    -> video 7, "De la idea al enlace en 4 pasos" con boda-floral, con assets/swing-jazz-midnight-club.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
@@ -123,6 +124,19 @@ if [[ "$QUIERO" == adviento ]]; then
     echo "día $D listo"
   done
   rm -rf stills
+fi
+
+if [[ "$QUIERO" == pasos ]]; then
+  # La música se recorta 0.032 s para que su primer tiempo caiga en el segundo 0 (ver timeline-cuatro-pasos.js).
+  PAGE=cuatro-pasos.html FRAMES=frames-pasos node render.mjs
+  PAGE=cuatro-pasos.html node sfx.mjs salida/sfx-pasos.wav
+  DUR=$(node -e "console.log((60/108.2*28).toFixed(3))")
+  ffmpeg -v error -y -framerate 30 -i frames-pasos/f%05d.jpg -ss 0.032 -i assets/swing-jazz-midnight-club.mp3 -i salida/sfx-pasos.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-1dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 1.2" | bc):d=1.2[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/07 - cuatro-pasos.mp4"
+  rm -rf frames-pasos stills salida/sfx-pasos.wav
 fi
 
 ls -la salida
