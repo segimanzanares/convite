@@ -4,11 +4,12 @@
 #   ./build.sh largo    -> solo convite-short*.mp4
 #   ./build.sh corto    -> solo convite-short-corto*.mp4
 #   ./build.sh chat     -> video 1 de las publicaciones, "El chat imposible" (chat-imposible*.mp4)
+#                          Los videos del documento "Publicaciones para ganar alcance" llevan su número al principio (01 - …)
 #   ./build.sh dentro   -> video 8, "Lo que hay dentro de una invitación" con boda-floral (dentro-invitacion*.mp4);
 #                          antes: node capture-secciones.mjs boda-floral (con el libro de deseos habilitado en la demo local)
 #   ./build.sh estilos  -> video 2, "Una invitación, ocho estilos" (ocho-estilos.mp4), con assets/funky-groovy.mp3
 #   ./build.sh adviento [N...] -> video 5, "Adviento de invitaciones": un video por día del 1 al 20 de diciembre
-#                          (salida/adviento/dia-NN.mp4), todos o solo los días dados, con assets/funky-groovy.mp3
+#                          (salida/adviento/05 - adviento-dia-NN.mp4), todos o solo los días dados, con assets/funky-groovy.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
@@ -53,12 +54,12 @@ if [[ "$QUIERO" == chat ]]; then
   PAGE=chat-imposible.html FRAMES=frames-chat node render.mjs
   PAGE=chat-imposible.html node sfx.mjs salida/sfx-chat.wav
   ffmpeg -v error -y -framerate 30 -i frames-chat/f%05d.jpg -i salida/sfx-chat.wav -c:v libx264 -preset slow -crf 17 \
-    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest salida/chat-imposible.mp4
+    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest "salida/01 - chat-imposible.mp4"
   # Con música de fondo: music2.mp3 debajo de los efectos, con fade al final
-  ffmpeg -v error -y -i salida/chat-imposible.mp4 -ss 0.52 -i assets/music2.mp3 -filter_complex "
+  ffmpeg -v error -y -i "salida/01 - chat-imposible.mp4" -ss 0.52 -i assets/music2.mp3 -filter_complex "
 [1:a]atrim=0:12,asetpts=PTS-STARTPTS,volume=-9dB,afade=t=in:d=0.2,afade=t=out:st=11:d=1[mus];
 [0:a][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart salida/chat-imposible-musica.mp4
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart "salida/01 - chat-imposible-musica.mp4"
   rm -rf frames-chat stills salida/sfx-chat.wav
 fi
 
@@ -66,12 +67,12 @@ if [[ "$QUIERO" == scroll ]]; then
   PAGE=scroll-xv.html FRAMES=frames-scroll node render.mjs
   PAGE=scroll-xv.html node sfx.mjs salida/sfx-scroll.wav
   ffmpeg -v error -y -framerate 30 -i frames-scroll/f%05d.jpg -i salida/sfx-scroll.wav -c:v libx264 -preset slow -crf 17 \
-    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest salida/scroll-xv.mp4
-  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 salida/scroll-xv.mp4)
-  ffmpeg -v error -y -i salida/scroll-xv.mp4 -ss 0.52 -i assets/music2.mp3 -filter_complex "
+    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest "salida/03 - scroll-xv.mp4"
+  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "salida/03 - scroll-xv.mp4")
+  ffmpeg -v error -y -i "salida/03 - scroll-xv.mp4" -ss 0.52 -i assets/music2.mp3 -filter_complex "
 [1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-7dB,afade=t=in:d=0.2,afade=t=out:st=$(echo "$DUR - 1.2" | bc):d=1.2[mus];
 [0:a][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart salida/scroll-xv-musica.mp4
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart "salida/03 - scroll-xv-musica.mp4"
   rm -rf frames-scroll stills salida/sfx-scroll.wav
 fi
 
@@ -79,11 +80,11 @@ if [[ "$QUIERO" == dentro ]]; then
   PAGE=dentro-invitacion.html FRAMES=frames-dentro node render.mjs
   PAGE=dentro-invitacion.html node sfx.mjs salida/sfx-dentro.wav
   ffmpeg -v error -y -framerate 30 -i frames-dentro/f%05d.jpg -i salida/sfx-dentro.wav -c:v libx264 -preset slow -crf 17 \
-    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest salida/dentro-invitacion.mp4
-  ffmpeg -v error -y -i salida/dentro-invitacion.mp4 -ss 0.52 -i assets/music2.mp3 -filter_complex "
+    -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest "salida/08 - dentro-invitacion.mp4"
+  ffmpeg -v error -y -i "salida/08 - dentro-invitacion.mp4" -ss 0.52 -i assets/music2.mp3 -filter_complex "
 [1:a]atrim=0:18,asetpts=PTS-STARTPTS,volume=-8dB,afade=t=in:d=0.2,afade=t=out:st=16.8:d=1.2[mus];
 [0:a][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart salida/dentro-invitacion-musica.mp4
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -movflags +faststart "salida/08 - dentro-invitacion-musica.mp4"
   rm -rf frames-dentro stills salida/sfx-dentro.wav
 fi
 
@@ -97,7 +98,7 @@ if [[ "$QUIERO" == estilos ]]; then
 [1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
 [2:a]volume=-7dB[fx];
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR salida/ocho-estilos.mp4
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/02 - ocho-estilos.mp4"
   rm -rf frames-estilos stills salida/sfx-estilos.wav
 fi
 
@@ -117,7 +118,7 @@ if [[ "$QUIERO" == adviento ]]; then
 [1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 0.9" | bc):d=0.9[mus];
 [2:a]volume=-6dB[fx];
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-      -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/adviento/dia-$NN.mp4"
+      -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/adviento/05 - adviento-dia-$NN.mp4"
     rm -rf frames-adviento salida/sfx-adviento.wav
     echo "día $D listo"
   done
