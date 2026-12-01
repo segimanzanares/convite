@@ -2,8 +2,7 @@
 
 /*
 | Content of the Oaxacan wedding demo. It has no order, so its date always shows 60 days ahead (see
-| InvitationContentResource). The photos are shared with the classic wedding demo, and the music with the
-| sunset one.
+| InvitationContentResource). The photos are shared with the classic wedding demo.
 */
 
 $image = fn (string $file): string => "/invitations/boda-clasica/images/{$file}";
@@ -26,7 +25,7 @@ return [
             ['role' => 'Padrinos de mezcal', 'names' => ['Elvia y Ramiro Mendoza']],
         ],
         'rsvp_whatsapp' => '521234567890',
-        'music' => '/invitations/boda-atardecer/music.mp3',
+        'music' => '/invitations/boda-oaxaquena/music.mp3',
         'cover' => $image('06.jpeg'),
         'message' => 'Nos conocimos entre mezcal y música de banda, y desde entonces no hemos dejado de bailar juntos. Ahora queremos celebrarlo como se hace en Oaxaca: con calenda, marmotas, cohetes y toda la gente que queremos.',
         'closing_message' => 'Gracias por bailar con nosotros por las calles. Que truenen los cohetes, que suene la banda y que vivan los novios.',

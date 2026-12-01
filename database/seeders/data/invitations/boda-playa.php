@@ -2,8 +2,7 @@
 
 /*
 | Content of the beach wedding demo. It has no order, so its date always shows 60 days ahead (see
-| InvitationContentResource). The photos are shared with the classic wedding demo, and the music with the
-| Mediterranean one.
+| InvitationContentResource). The photos are shared with the classic wedding demo.
 */
 
 $image = fn (string $file): string => "/invitations/boda-clasica/images/{$file}";
@@ -25,7 +24,7 @@ return [
             ['role' => 'Padrinos de lazo', 'names' => ['Valeria y Hugo Carranza']],
         ],
         'rsvp_whatsapp' => '521234567890',
-        'music' => '/invitations/boda-mediterranea/music.mp3',
+        'music' => '/invitations/boda-playa/music.mp3',
         'cover' => $image('04.jpeg'),
         'message' => 'Nos conocimos con arena en los pies y sal en el pelo, y desde entonces cada ola nos ha traído de vuelta al mismo lugar: el uno al otro. Queremos decirnos que sí frente al mar, con la gente que más queremos como testigo.',
         'closing_message' => 'Gracias por venir hasta la orilla del mar a celebrar con nosotros. Que la fiesta dure hasta que salga la luna.',
