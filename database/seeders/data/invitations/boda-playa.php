@@ -2,7 +2,8 @@
 
 /*
 | Content of the beach wedding demo. It has no order, so its date always shows 60 days ahead (see
-| InvitationContentResource). The photos are shared with the classic wedding demo.
+| InvitationContentResource). The couple's photos are shared with the classic wedding demo; the venues'
+| are its own.
 */
 
 $image = fn (string $file): string => "/invitations/boda-clasica/images/{$file}";
@@ -38,7 +39,7 @@ return [
                 'time' => '16:30 hrs',
                 'latitude' => 15.861208,
                 'longitude' => -97.065710,
-                'image' => $image('catedral.jpg'),
+                'image' => '/invitations/boda-playa/images/zicatela.jpg',
             ],
             [
                 'icon' => '🌴',
@@ -48,7 +49,7 @@ return [
                 'time' => '18:30 hrs',
                 'latitude' => 15.852436,
                 'longitude' => -97.061639,
-                'image' => $image('salon.jpeg'),
+                'image' => '/invitations/boda-playa/images/fiesta-playa.jpg',
             ],
         ],
         'program' => [
