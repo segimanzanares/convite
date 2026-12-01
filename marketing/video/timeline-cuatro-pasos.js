@@ -149,7 +149,7 @@ tl.fromTo('#zoom', { clipPath: 'inset(28% 6% 33% 52% round 22px)' }, { clipPath:
 const m2 = $('#m2');
 const CHAT = [
   [0.15, 'out', '¡Hola! Quiero la <b>Boda floral</b> 🌸'],
-  [0.7, 'out', 'Somos Daniela y Sebastián 💍<br>13 de enero de 2027 · 4:00 pm'],
+  [0.7, 'out', 'Somos Daniela y Sebastián 💍<br>29 de enero de 2027 · 4:00 pm'],
   [1.3, 'out', '📍 Parroquia de San Rafael<br>🥂 Jardín Los Olivos'],
   [1.85, 'out', `<div class="pics">${['02', '01', '05', '03'].map((n) => `<div><img src="${PHOTOS}${n}.jpeg"></div>`).join('')}</div>Nuestras fotos 📸`],
   [2.3, 'out', `<div class="audio"><span class="pl">▶</span><span class="wf">${Array.from({ length: 22 }, () => `<i style="height:${rnd(14, 50).toFixed(0)}px"></i>`).join('')}</span></div>Nuestra canción 🎵`],
