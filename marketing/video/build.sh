@@ -12,6 +12,8 @@
 #                          (salida/adviento/05 - adviento-dia-NN.mp4), todos o solo los días dados, con assets/dear-santa-christmas.mp3
 #   ./build.sh pasos    -> video 7, "De la idea al enlace en 4 pasos" con boda-floral, con assets/swing-jazz-midnight-club.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
+#   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
+#                          antes: node capture-scroll.mjs boda-oaxaquena
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -137,6 +139,24 @@ if [[ "$QUIERO" == pasos ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/07 - cuatro-pasos.mp4"
   rm -rf frames-pasos stills salida/sfx-pasos.wav
+fi
+
+if [[ "$QUIERO" == oaxaca ]]; then
+  # La canción de la demo (public/invitations/boda-oaxaquena/music.mp3, ~100 BPM) entra en 7.9 s, para que su golpe
+  # fuerte de 8.85 s caiga en el toque a "¡Que empiece la calenda!" (segundo 0.95 del video).
+  PAGE=scroll-oaxaca.html FRAMES=frames-oaxaca node render.mjs
+  PAGE=scroll-oaxaca.html node sfx.mjs salida/sfx-oaxaca.wav
+  DUR=$(PAGE=scroll-oaxaca.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-oaxaca/f%05d.jpg -ss 7.9 -i ../../public/invitations/boda-oaxaquena/music.mp3 -i salida/sfx-oaxaca.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-1dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-oaxaca.mp4"
+  rm -rf frames-oaxaca stills salida/sfx-oaxaca.wav
 fi
 
 ls -la salida

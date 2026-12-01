@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Boda oaxaqueña</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo boda-oaxaquena y su propia música (≈15 s):
+     la calenda de noche, con papel picado y destellos de cohete en los colores de la plantilla */
+  :root { --rosa: #e0337f; --marigold: #f5b335; --naranja: #ef7d32; --turquesa: #2fb3b0; --verde: #4caf50; --morado: #8a3c9a; }
+  .sc.calenda { background: radial-gradient(120% 70% at 50% 22%, #5b1f55 0%, #2b0f33 55%, #150718 100%); color: var(--ivory); }
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 18px 4px var(--c); opacity: 0; }
+
+  /* Papel picado: una fila de banderitas con picos abajo y calado de puntos */
+  .picado { top: -6px; height: 120px; display: flex; justify-content: center; gap: 10px; }
+  .picado::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; background: #f3e3c8aa; }
+  .picado i { position: relative; flex: none; width: 96px; height: 104px; margin-top: 10px; background: var(--c); transform-origin: 50% 0;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 87.5% 100%, 75% 82%, 62.5% 100%, 50% 82%, 37.5% 100%, 25% 82%, 12.5% 100%, 0 82%);
+    -webkit-mask: radial-gradient(circle 6px, transparent 96%, #000 100%) 0 0 / 24px 24px;
+    mask: radial-gradient(circle 6px, transparent 96%, #000 100%) 0 0 / 24px 24px; }
+
+  #hook { top: 128px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; color: var(--marigold); margin-bottom: 16px; text-shadow: 0 0 24px #f5b33588; }
+  .hk .emo { font-size: 78px; }
+
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; background: #1a0a17;
+    box-shadow: 0 0 0 3px #5a2a4d, 0 0 70px 6px #e0337f55, 0 0 160px 30px #f5b33326, 0 60px 120px #000c; }
+  .phone.rec .screen { border-radius: 76px; background: #2b0f33; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: var(--marigold); background: #f5b33555; }
+
+  .speed { top: 362px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px;
+    font-size: 54px; background: var(--marigold); color: var(--ink); box-shadow: 0 0 40px #f5b33588; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; background: #ffffff22; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(var(--marigold), var(--rosa)); transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+
+  /* Cierre */
+  .sc.ivory2 { background: radial-gradient(120% 80% at 50% 30%, #fff 0%, var(--ivory) 50%, #f6ead6 100%); }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; color: var(--ink); }
+  #e0 .script { font-size: 124px; color: var(--rosa); letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; color: #6a566b; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; background: var(--ink); color: var(--ivory); box-shadow: 0 26px 60px #2a1a2b66; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc calenda" id="sc1">
+    <div class="dots" id="dots"></div>
+    <div class="picado"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Una boda con<br>calenda oaxaqueña <span class="emo">🎺</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">🌼</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc ivory2" id="sc2">
+    <div class="picado"></div>
+    <div class="h" id="e0">¿Tú te casarías<br><span class="script">con calenda?</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Cuéntanos y síguenos</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Banderitas del papel picado, en los colores de la calenda
+  const PICADO = ['#e0337f', '#f5b335', '#2fb3b0', '#ef7d32', '#8a3c9a', '#4caf50'];
+  document.querySelectorAll('.picado').forEach((row) => {
+    for (let i = 0; i < 10; i++) {
+      const flag = document.createElement('i');
+      flag.className = 'sway';
+      flag.style.setProperty('--c', PICADO[i % PICADO.length]);
+      row.append(flag);
+    }
+  });
+  window.SCROLL_THEME = {
+    colors: ['#f5b335', '#e0337f', '#2fb3b0', '#ef7d32'],
+    notes: ['🎺', '🎶', '💃', '🌼'],
+  };
+</script>
+<script src="scroll/boda-oaxaquena/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

@@ -42,9 +42,12 @@ const idle = async (ms) => {
 };
 await idle(1200);
 const marks = { tap: frames.at(-1)?.t ?? 0 };
-const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|ver /i });
-const opened = (await open.count()) && await open.first().click({ timeout: 4000 }).then(() => true, () => false);
-if (!opened) await page.mouse.click(195, 480);
+const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|ver |empie[zc]/i }).first();
+// Dónde se toca, en px CSS de la pantalla, para que el video dibuje el toque ahí
+const box = (await open.count()) ? await open.boundingBox() : null;
+marks.tapAt = box ? [box.x + box.width / 2, box.y + box.height / 2] : [195, 480];
+const opened = box && await open.click({ timeout: 4000 }).then(() => true, () => false);
+if (!opened) await page.mouse.click(...marks.tapAt);
 await idle(3800);
 await page.getByRole('button', { name: /rechazar/i }).first().click({ timeout: 500 }).catch(() => {});
 marks.scroll = frames.at(-1).t;
