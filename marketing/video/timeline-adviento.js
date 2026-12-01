@@ -1,6 +1,6 @@
 // Línea de tiempo del "Adviento de invitaciones" (≈7 s por día): se abre la puerta del día y detrás está la portada
 // de una demo (shots/<slug>-00.png); un toque la abre (-01.png) y sale su frase. El día viene de ?dia=N.
-// Los tiempos siguen los pulsos fuertes de assets/funky-groovy.mp3 (cada 0.845 s), como en el video 2.
+// Los tiempos siguen los tiempos de assets/dear-santa-christmas.mp3 (95 BPM, uno cada 0.632 s).
 // window.SFX lista los efectos de sonido que build.sh mezcla con sfx.mjs.
 const DAYS = [
   ['boda-clasica', 'Boda', 'Clásica', 'Dorada, elegante y para siempre&nbsp;<span class="emo">💍</span>'],
@@ -28,8 +28,8 @@ const DOORS = ['#b23a4e', '#2e6a58', '#3a4c8c', '#8a4f9e'];
 const DAY = Math.min(20, Math.max(1, Number(new URLSearchParams(location.search).get('dia')) || 1));
 const [SLUG, KIND, LABEL, PHRASE] = DAYS[DAY - 1];
 
-const P = 120 / 142;
-const DURATION = +(8.5 * P).toFixed(3);
+const B = 60 / 95;
+const DURATION = +(11 * B).toFixed(3);
 const SFX = [];
 const tl = gsap.timeline({ paused: true });
 let seed = 7 + DAY * 13;
@@ -91,10 +91,10 @@ for (const [a, c, e] of [[[-20, 34], [270, 178], [540, 70]], [[540, 70], [810, 1
 }
 $('#lights').innerHTML = lights + '</svg>';
 // Las luces alternan en cada tiempo (dos por pulso fuerte)
-for (let k = 0; k < 17; k++) {
+for (let k = 0; k < 23; k++) {
   const on = k % 2 ? '.g1' : '.g0', off = k % 2 ? '.g0' : '.g1';
-  tl.set(on, { opacity: 1 }, k * P / 2);
-  tl.set(off, { opacity: 0.35 }, k * P / 2);
+  tl.set(on, { opacity: 1 }, k * B / 2);
+  tl.set(off, { opacity: 0.35 }, k * B / 2);
 }
 
 // ---------- 0 – 2P: la puerta cerrada ----------
@@ -102,16 +102,16 @@ const rise = (el, t, d = 0.4) => tl.fromTo(el, { autoAlpha: 0, y: 50 }, { autoAl
 tl.fromTo('#hook', { autoAlpha: 0, scale: 1.2 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 0);
 tl.fromTo('#box', { y: 600, rotation: -6 }, { y: 0, rotation: 0, duration: 0.6, ease: 'back.out(1.3)' }, 0);
 tl.fromTo('#num', { scale: 0.3 }, { scale: 1, duration: 0.5, ease: 'back.out(2.5)' }, 0.25);
-tl.fromTo(today, { scale: 1 }, { scale: 1.35, duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 0);
+tl.fromTo(today, { scale: 1 }, { scale: 1.35, duration: B / 2, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0);
 SFX.push([0, 'whoosh'], [0.3, 'pop']);
 // Toc, toc
-tl.to('#door', { keyframes: { rotation: [0, -2.5, 2.5, -1.5, 0], ease: 'none' }, duration: 0.35, transformOrigin: '50% 100%' }, P);
-SFX.push([P, 'tap'], [P + 0.17, 'tap']);
-tl.fromTo('#rip', { left: 400, top: 540, scale: 0.3, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 1.6 * P);
-SFX.push([1.6 * P, 'tap']);
+tl.to('#door', { keyframes: { rotation: [0, -2.5, 2.5, -1.5, 0], ease: 'none' }, duration: 0.6, transformOrigin: '50% 100%' }, B);
+SFX.push([B, 'tap'], [1.5 * B, 'tap']);
+tl.fromTo('#rip', { left: 400, top: 540, scale: 0.3, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 2.5 * B);
+SFX.push([2.5 * B, 'tap']);
 
 // ---------- 2P: se abre ----------
-const OPEN = 2 * P;
+const OPEN = 3 * B;
 tl.to('#door', { rotationY: -108, duration: 0.55, ease: 'power2.in' }, OPEN - 0.25);
 tl.to('#door', { autoAlpha: 0, duration: 0.15 }, OPEN + 0.25);
 tl.fromTo('#glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, OPEN - 0.1);
@@ -135,24 +135,24 @@ for (let k = 0; k < 16; k++) {
 }
 
 // ---------- 3P: la frase; 4P: un toque abre la invitación ----------
-rise('#phrase', 3 * P);
-SFX.push([3 * P, 'pop']);
-tl.fromTo('#rip', { left: 240, top: 640, scale: 0.3, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 4 * P - 0.1);
-SFX.push([4 * P - 0.1, 'tap']);
+rise('#phrase', 4 * B);
+SFX.push([4 * B, 'pop']);
+tl.fromTo('#rip', { left: 240, top: 640, scale: 0.3, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 5 * B - 0.1);
+SFX.push([5 * B - 0.1, 'tap']);
 const second = $('#screen img + img');
-tl.fromTo(second, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out' }, 4 * P);
-tl.fromTo('#ph', { scale: 1.03 }, { scale: 1, duration: 0.35, ease: 'power2.out', immediateRender: false }, 4 * P);
-tl.to('#ph', { y: -10, duration: P, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 2 * P);
+tl.fromTo(second, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out' }, 5 * B);
+tl.fromTo('#ph', { scale: 1.03 }, { scale: 1, duration: 0.35, ease: 'power2.out', immediateRender: false }, 5 * B);
+tl.to('#ph', { y: -10, duration: B, ease: 'sine.inOut', yoyo: true, repeat: 5 }, OPEN);
 
 // ---------- 6P: lo que sigue ----------
-const END = 6 * P;
+const END = 8 * B;
 tl.to('#name', { autoAlpha: 0, y: -40, duration: 0.2, ease: 'power2.in' }, END - 0.2);
 rise('#next', END);
 tl.to('#phrase', { autoAlpha: 0, y: -30, duration: 0.2, ease: 'power2.in' }, END - 0.2);
 rise('#cta', END + 0.1);
 if (DAY < 20) {
   const nxt = prog.children[DAY];
-  tl.fromTo(nxt, { scale: 1 }, { scale: 1.4, borderColor: '#fffdf9', duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 3 }, END);
+  tl.fromTo(nxt, { scale: 1 }, { scale: 1.4, borderColor: '#fffdf9', duration: B / 2, ease: 'sine.inOut', yoyo: true, repeat: 5 }, END);
 }
 SFX.push([END, 'pop'], [END + 0.1, 'pop2']);
 
