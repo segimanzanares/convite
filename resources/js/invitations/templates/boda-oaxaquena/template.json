@@ -1,0 +1,36 @@
+{
+  "kind": "wedding",
+  "label": "Boda oaxaqueña",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Sansita Swashed:wght@500;700",
+    "Yeseva One",
+    "Work Sans:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#C4246A",
+    "background": "#FBF4E6",
+    "suggestions": [
+      {
+        "label": "Grana cochinilla",
+        "primary": "#A3243B"
+      },
+      {
+        "label": "Morado",
+        "primary": "#7A2E8C"
+      },
+      {
+        "label": "Verde agave",
+        "primary": "#2F7A5B"
+      }
+    ]
+  }
+}

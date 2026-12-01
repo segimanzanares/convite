@@ -1,0 +1,402 @@
+/* Boda oaxaqueña: shadcn/ui's tokens in the colors of a calenda. A cream page like amate paper with deep cochineal
+   text, a rosa mexicano primary, marigold (--secondary) and turquoise (--accent) as the light tones, Sansita Swashed
+   for the names, Yeseva One for the titles and Work Sans for the text. The illustrations add the papel picado, the
+   marmotas, the monos de calenda, the chinas oaxaqueñas with their baskets, the façades and the cantera of the
+   streets, the cohetes, the brass band, the agave and the mezcal. The countdown and the footer are the calenda at
+   night (.ui-dark), with fireworks bursting. */
+.theme-boda-oaxaquena {
+  --radius: 0.9rem;
+  --background: oklch(0.972 0.02 82);
+  --foreground: oklch(0.3 0.08 15);
+  --card: oklch(0.992 0.01 85);
+  --card-foreground: oklch(0.3 0.08 15);
+  --primary: oklch(0.55 0.2 360);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --secondary: oklch(0.93 0.07 85);
+  --secondary-foreground: oklch(0.47 0.11 60);
+  --muted: oklch(0.948 0.03 78);
+  --muted-foreground: oklch(0.5 0.06 25);
+  --accent: oklch(0.93 0.045 190);
+  --accent-foreground: oklch(0.43 0.08 195);
+  --border: oklch(0.89 0.035 70);
+  --input: oklch(0.86 0.04 70);
+  --ring: oklch(0.62 0.18 360);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --rosa: oklch(0.6 0.21 360);
+  --marigold: oklch(0.8 0.16 75);
+  --naranja: oklch(0.7 0.17 48);
+  --turquesa: oklch(0.65 0.11 192);
+  --verde: oklch(0.62 0.14 145);
+  --morado: oklch(0.5 0.16 318);
+  --cloth: oklch(0.985 0.008 90);
+  --cloth-shade: oklch(0.88 0.02 300);
+  --rib: oklch(0.72 0.03 310);
+  --pole: oklch(0.3 0.05 330);
+  --skin: oklch(0.74 0.075 55);
+  --skin-shade: oklch(0.64 0.085 45);
+  --hair: oklch(0.24 0.03 30);
+  --suit: oklch(0.27 0.03 270);
+  --brass: oklch(0.8 0.14 85);
+  --brass-shade: oklch(0.65 0.13 70);
+  --cantera: oklch(0.72 0.06 150);
+  --cantera-shade: oklch(0.62 0.06 150);
+  --agave: oklch(0.6 0.07 165);
+  --agave-dark: oklch(0.48 0.07 165);
+  --mezcal: oklch(0.93 0.05 95);
+  --glass: oklch(0.95 0.02 220);
+  --sal: oklch(0.6 0.17 35);
+  --night: oklch(0.22 0.06 285);
+  --star: oklch(0.95 0.05 90);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in rosa mexicano and night. */
+  --primary-light: oklch(0.75 0.13 360);
+  --primary-pale: oklch(0.94 0.04 355);
+  --primary-deep: oklch(0.42 0.16 360);
+  --surface: oklch(0.948 0.03 78);
+  --foreground-soft: oklch(0.4 0.07 20);
+  --dark-from: oklch(0.22 0.06 285);
+  --dark-to: oklch(0.3 0.08 300);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-work-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The calenda at night: a deep indigo sky with a marigold primary. */
+.theme-boda-oaxaquena .ui-dark {
+  --background: oklch(0.22 0.06 285);
+  --foreground: oklch(0.96 0.015 85);
+  --card: oklch(0.27 0.07 290);
+  --card-foreground: oklch(0.96 0.015 85);
+  --primary: oklch(0.83 0.15 78);
+  --primary-foreground: oklch(0.22 0.06 285);
+  --secondary: oklch(0.3 0.07 290);
+  --secondary-foreground: oklch(0.96 0.015 85);
+  --muted: oklch(0.3 0.07 290);
+  --muted-foreground: oklch(0.8 0.04 300);
+  --accent: oklch(0.32 0.07 290);
+  --accent-foreground: oklch(0.96 0.015 85);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.83 0.15 78);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The night of the calenda, for the countdown band and the intro. */
+.theme-boda-oaxaquena .oax-night {
+  background: radial-gradient(ellipse at 50% 120%, oklch(0.36 0.12 330), transparent 60%), linear-gradient(180deg, oklch(0.2 0.06 280), oklch(0.27 0.08 300));
+}
+
+/* The motion of OaxacaArt.tsx: the papel picado flutters, the marmota twirls on its pole while its ribs turn (as if
+   the sphere were spinning) and its ribbons wave, the monos and the chinas dance (the monos swinging their arms, the
+   chinas' skirts swirling), the cohetes rise and burst, the band's notes float up, the copitas clink and the stars
+   twinkle. */
+.theme-boda-oaxaquena .oax-flutter {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: oaxFlutter var(--every, 3s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-twirl {
+  transform-box: view-box;
+  transform-origin: var(--origin, 50% 100%);
+  animation: oaxTwirl var(--every, 2.4s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-rib {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: oaxRib 2.4s var(--wait, 0s) linear infinite;
+}
+
+.theme-boda-oaxaquena .oax-ribbon {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: oaxRibbon 1.2s var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-boda-oaxaquena .oax-dance {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: oaxDance var(--every, 1.6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-arm {
+  transform-box: fill-box;
+  transform-origin: var(--origin, 100% 0);
+  animation: oaxArm 0.8s var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-boda-oaxaquena .oax-skirt {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: oaxSkirt 0.8s var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-boda-oaxaquena .oax-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: oaxBurst var(--every, 4s) var(--wait, 0s) ease-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-rocket {
+  opacity: 0;
+  animation: oaxRocket var(--every, 4s) var(--wait, 0s) ease-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-note {
+  opacity: 0;
+  animation: oaxNote 3.6s var(--wait, 0s) ease-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-clink {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: oaxClink 3.2s ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-clink-back {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: oaxClinkBack 3.2s ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: oaxSway 5s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-oaxaquena .oax-twinkle {
+  animation: oaxTwinkle 3s var(--wait, 0s) ease-in-out infinite;
+}
+
+@keyframes oaxFlutter {
+  0%,
+  100% {
+    transform: rotate(-4deg) skewX(2deg);
+  }
+  50% {
+    transform: rotate(4deg) skewX(-2deg);
+  }
+}
+
+@keyframes oaxTwirl {
+  0%,
+  100% {
+    transform: rotate(-5deg) translateY(0);
+  }
+  25% {
+    transform: rotate(0deg) translateY(-6px);
+  }
+  50% {
+    transform: rotate(5deg) translateY(0);
+  }
+  75% {
+    transform: rotate(0deg) translateY(-6px);
+  }
+}
+
+/* A meridian of a turning sphere: its width follows |sin|, from the edge to a full circle and back. */
+@keyframes oaxRib {
+  0% {
+    transform: scaleX(0.02);
+  }
+  15% {
+    transform: scaleX(0.6);
+  }
+  35% {
+    transform: scaleX(0.95);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+  65% {
+    transform: scaleX(0.95);
+  }
+  85% {
+    transform: scaleX(0.6);
+  }
+  100% {
+    transform: scaleX(0.02);
+  }
+}
+
+@keyframes oaxRibbon {
+  from {
+    transform: rotate(-10deg) skewY(4deg);
+  }
+  to {
+    transform: rotate(12deg) skewY(-4deg);
+  }
+}
+
+@keyframes oaxDance {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  25% {
+    transform: translateY(-7px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(3deg);
+  }
+  75% {
+    transform: translateY(-7px) rotate(0deg);
+  }
+}
+
+@keyframes oaxArm {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes oaxSkirt {
+  from {
+    transform: skewX(-7deg) scaleX(1);
+  }
+  to {
+    transform: skewX(7deg) scaleX(1.06);
+  }
+}
+
+@keyframes oaxBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  6% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes oaxRocket {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  4% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.9;
+    transform: translateY(-140px);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(-150px);
+  }
+}
+
+@keyframes oaxNote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-10deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -70px) rotate(12deg);
+  }
+}
+
+@keyframes oaxClink {
+  0%,
+  30%,
+  70%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  45%,
+  52% {
+    transform: rotate(14deg) translateX(6px);
+  }
+}
+
+@keyframes oaxClinkBack {
+  0%,
+  30%,
+  70%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  45%,
+  52% {
+    transform: rotate(-14deg) translateX(-6px);
+  }
+}
+
+@keyframes oaxSway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes oaxTwinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-oaxaquena .oax-flutter,
+  .theme-boda-oaxaquena .oax-twirl,
+  .theme-boda-oaxaquena .oax-rib,
+  .theme-boda-oaxaquena .oax-ribbon,
+  .theme-boda-oaxaquena .oax-dance,
+  .theme-boda-oaxaquena .oax-arm,
+  .theme-boda-oaxaquena .oax-skirt,
+  .theme-boda-oaxaquena .oax-clink,
+  .theme-boda-oaxaquena .oax-clink-back,
+  .theme-boda-oaxaquena .oax-sway,
+  .theme-boda-oaxaquena .oax-twinkle {
+    animation: none !important;
+  }
+
+  .theme-boda-oaxaquena .oax-rib {
+    transform: scaleX(0.6);
+  }
+
+  .theme-boda-oaxaquena .oax-burst {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .theme-boda-oaxaquena .oax-rocket,
+  .theme-boda-oaxaquena .oax-note {
+    display: none;
+  }
+}

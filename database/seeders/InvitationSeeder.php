@@ -105,6 +105,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/boda-moderna/og-image.jpg',
             ],
             [
+                'template' => 'boda-oaxaquena',
+                'title' => 'Itzel & Mateo — Nos casamos en Oaxaca',
+                'description' => 'Con calenda, banda, cohetes y mezcal: acompaña a Itzel y Mateo a celebrar su boda como se hace en Oaxaca.',
+                'og_image' => '/invitations/boda-oaxaquena/og-image.jpg',
+            ],
+            [
                 'template' => 'boda-playa',
                 'title' => 'Ximena & Rodrigo — Nos casamos en la playa',
                 'description' => 'Con los pies en la arena y el mar de testigo: acompaña a Ximena y Rodrigo el día de su boda.',

@@ -1,0 +1,33 @@
+/* The printable card and guest passes of boda-oaxaquena: the shared layouts (components/print-card) in the
+   invitation's fonts, Sansita Swashed for the names, Yeseva One for the subtitle and the monogram and Work Sans for
+   the rest. The colors come from the theme's tokens (--primary, --surface...), which PrintCard.css reads; as there,
+   every color is opaque. */
+.theme-boda-oaxaquena.print-card-page {
+  --font-script: 'Sansita Swashed', Georgia, serif;
+  --font-display: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-boda-oaxaquena .print-card__names { font-size: 36pt; font-weight: 700; line-height: 1.05; color: var(--foreground); }
+.theme-boda-oaxaquena .print-card__amp { color: var(--primary); }
+.theme-boda-oaxaquena .print-card__subtitle { font-family: 'Yeseva One', Georgia, serif; font-size: 15pt; color: var(--primary); }
+.theme-boda-oaxaquena .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-boda-oaxaquena .print-card__eyebrow { letter-spacing: 0.3em; color: var(--primary); }
+.theme-boda-oaxaquena .print-card__monogram { font-family: 'Yeseva One', Georgia, serif; font-size: 14pt; border: none; background: var(--secondary); color: var(--primary-deep); }
+.theme-boda-oaxaquena .guest-pass__names { font-size: 15pt; font-weight: 700; color: var(--foreground); }
+.theme-boda-oaxaquena .guest-pass__amp { color: var(--primary); }
+
+/* A double frame, rosa mexicano outside and marigold inside, and a turquoise rule instead of the floral corners */
+.theme-boda-oaxaquena .print-card__corner,
+.theme-boda-oaxaquena .print-card__mark,
+.theme-boda-oaxaquena .print-card__frame::before { display: none; }
+.theme-boda-oaxaquena .print-card__frame {
+  border: 0.6mm solid var(--primary);
+  outline: 0.4mm solid var(--marigold);
+  outline-offset: -1.6mm;
+  border-radius: 3mm;
+}
+.theme-boda-oaxaquena .guest-pass .print-card__frame { border-width: 0.4mm; outline-width: 0.3mm; outline-offset: -1.2mm; border-radius: 2mm; }
+.theme-boda-oaxaquena .print-card__rule { background: var(--turquesa); height: 0.6mm; }
