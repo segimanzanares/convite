@@ -154,7 +154,7 @@ const P16 = [
 
 // ---------------------------------------------------------------- 19
 const GROUPS = [
-  { title: 'Bodas', emo: '💍', line: 'Del dorado elegante al minimalismo', items: [['Clásica', 'boda-clasica-01'], ['Floral', 'boda-floral-01'], ['Moderna', 'boda-moderna-01'], ['Serena', 'boda-serena-01'], ['Al atardecer', 'boda-atardecer-01'], ['Art déco', 'boda-deco-01'], ['Botánica', 'boda-botanica-01'], ['Mediterránea', 'boda-mediterranea-01']] },
+  { title: 'Bodas', emo: '💍', line: 'Del dorado elegante al minimalismo', items: [['Clásica', 'boda-clasica-01'], ['Floral', 'boda-floral-01'], ['Moderna', 'boda-moderna-01'], ['Serena', 'boda-serena-01'], ['Al atardecer', 'boda-atardecer-01'], ['Art déco', 'boda-deco-01'], ['Botánica', 'boda-botanica-01'], ['Mediterránea', 'boda-mediterranea-01'], ['Oaxaqueña', 'boda-oaxaquena-01'], ['En la playa', 'boda-playa-01']] },
   { title: 'XV años', emo: '👑', line: 'Una para cada estilo de quinceañera', items: [['Aurora', 'xv-aurora-01'], ['Celestial', 'xv-celestial-01'], ['Disco', 'xv-disco-01'], ['Jardín', 'xv-jardin-01'], ['Cristal', 'xv-cristal-01'], ['Mariposas', 'xv-mariposas-01'], ['París', 'xv-paris-01'], ['Rosas', 'xv-rosas-01']] },
   { title: 'Bautizos', emo: '🕊️', line: 'Tiernas, sencillas y llenas de luz', items: [['Celeste', 'bautizo-celeste-01'], ['Luz', 'bautizo-luz-01'], ['Nube', 'bautizo-nube-01'], ['Olivo', 'bautizo-olivo-01']] },
   { title: 'Cumpleaños', emo: '🎂', line: 'Para festejar a cualquier edad', items: [['Confeti', 'cumpleanos-confeti-01'], ['Floral', 'cumpleanos-floral-01'], ['Grafito', 'cumpleanos-grafito-01'], ['Reserva', 'cumpleanos-reserva-01']] },
@@ -188,10 +188,10 @@ const P19 = [
       <h2 class="serif" style="font-size:${g.title.length > 16 ? 76 : 88}px;line-height:1;padding-right:110px">${g.title} <span class="emo" style="font-size:64px">${g.emo}</span></h2>
       <p style="font-size:30px;color:var(--muted);font-weight:500;margin-top:10px">${g.line}</p>
     </div>
-    ${g.items.length > 4 ? `<div style="position:absolute;top:320px;left:0;right:0;display:grid;grid-template-columns:repeat(4,200px);justify-content:center;gap:34px 26px">
+    ${g.items.length > 4 ? `<div style="position:absolute;top:320px;left:0;right:0;display:grid;grid-template-columns:repeat(${g.items.length > 8 ? '5,168px' : '4,200px'});justify-content:center;gap:34px ${g.items.length > 8 ? 18 : 26}px">
       ${g.items.map(([name, s]) => `<div>
-        <img src="${shot(s)}" style="width:200px;height:370px;object-fit:cover;object-position:${POS[s] ?? 'center 40%'};border-radius:18px;display:block;box-shadow:0 18px 36px -14px rgba(42,26,43,.45);border:5px solid #fff">
-        <div class="serif" style="text-align:center;font-size:31px;margin-top:8px;white-space:nowrap">${name}</div></div>`).join('')}`
+        <img src="${shot(s)}" style="width:${g.items.length > 8 ? 168 : 200}px;height:370px;object-fit:cover;object-position:${POS[s] ?? 'center 40%'};border-radius:18px;display:block;box-shadow:0 18px 36px -14px rgba(42,26,43,.45);border:5px solid #fff">
+        <div class="serif" style="text-align:center;font-size:${g.items.length > 8 ? 27 : 31}px;margin-top:8px;white-space:nowrap">${name}</div></div>`).join('')}`
     : `<div style="position:absolute;top:270px;left:0;right:0;display:grid;grid-template-columns:340px 340px;justify-content:center;gap:24px 60px">
       ${g.items.map(([name, s]) => `<div>
         <img src="${shot(s)}" style="width:340px;height:410px;object-fit:cover;object-position:${POS[s] ?? 'center 40%'};border-radius:24px;display:block;box-shadow:0 22px 44px -16px rgba(42,26,43,.45);border:6px solid #fff">
