@@ -1,11 +1,11 @@
-// Línea de tiempo del video "Una invitación, ocho estilos" (≈15 s): la misma boda en las 8 plantillas de boda.
+// Línea de tiempo del video "Una invitación, diez estilos" (≈17 s): la misma boda en las 10 plantillas de boda.
 // Las portadas se dibujan aquí con SVG y CSS. Los cortes caen en los pulsos fuertes de assets/funky-groovy.mp3
 // (142 BPM, acento cada 2 tiempos = 0.845 s), que build.sh recorta para que el primero caiga en el segundo 0.
 // window.SFX lista los efectos de sonido que build.sh mezcla con sfx.mjs.
 const P = 120 / 142;
 const HOOK = 2 * P, EACH = 1.5 * P;
-const OUT = HOOK + 8 * EACH;
-const DURATION = +(OUT + 4 * P).toFixed(3);
+const OUT = HOOK + 10 * EACH;
+const DURATION = +(OUT + 3.5 * P).toFixed(3);
 const SFX = [];
 const tl = gsap.timeline({ paused: true });
 
@@ -55,7 +55,7 @@ const wave = (y, amp, per, fill) => {
   return `<path class="wv" data-per="${per}" d="${d} V844 H0Z" fill="${fill}"/>`;
 };
 
-// ---------- Las ocho portadas (390 × 844 px) ----------
+// ---------- Las diez portadas (390 × 844 px) ----------
 const STYLES = [
   {
     id: 'atardecer', label: 'Al atardecer', font: "italic 400 128px 'Playfair Display'", bg: '#f8d5c3', ink: '#9c4026', primary: '#BE5B3B', tint: '#fbd58f',
@@ -200,6 +200,54 @@ const STYLES = [
     },
   },
   {
+    id: 'playa', label: 'En la playa', font: "400 132px Satisfy", bg: '#cfeaea', ink: '#0b5f66', primary: '#0F7F86', tint: '#f4d9a0',
+    html: () => {
+      const palm = (bx, by, tx, ty) => `
+        <path d="M${bx} ${by} Q${(bx + tx) / 2 + (tx - bx) * 0.35} ${(by + ty) / 2 + 10} ${tx} ${ty}" stroke="#8a5a32" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M${bx} ${by} Q${(bx + tx) / 2 + (tx - bx) * 0.35} ${(by + ty) / 2 + 10} ${tx} ${ty}" stroke="#a87444" stroke-width="10" fill="none" stroke-dasharray="3 11"/>
+        <g transform="translate(${tx} ${ty})"><g class="fronds">
+          ${[-25, 15, 55, 125, 165, 205].map((a, k) => `<path d="M0 0 Q36 -24 84 6 Q44 -4 0 0Z" fill="${k % 2 ? '#2f8f5b' : '#3fa56a'}" transform="rotate(${a})"/>`).join('')}
+          <circle cx="-5" cy="6" r="6" fill="#7a4a24"/><circle cx="6" cy="8" r="6" fill="#8a5a32"/>
+        </g></g>`;
+      const steps = Array.from({ length: 7 }, (_, k) => {
+        const x = 70 + k * 24, y = 830 - k * 26;
+        return `<ellipse class="fp" cx="${x + (k % 2 ? 9 : -9)}" cy="${y}" rx="5" ry="9" fill="#d6b273" transform="rotate(25 ${x} ${y})"/>`;
+      }).join('');
+      return `
+      <svg class="art" viewBox="0 0 390 844">
+        <defs>
+          <linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7dbea"/><stop offset=".55" stop-color="#d6f0f0"/><stop offset="1" stop-color="#fbf1dc"/></linearGradient>
+          <linearGradient id="pl-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3ba"/><stop offset="1" stop-color="#eccf96"/></linearGradient>
+        </defs>
+        <rect width="390" height="844" fill="url(#pl-sky)"/>
+        <g class="psun"><circle cx="280" cy="455" r="62" fill="#ffe6a0" opacity=".45"/><circle cx="280" cy="455" r="38" fill="#ffd25e"/></g>
+        ${wave(512, 6, 140, '#8fd6d4')}${wave(538, 7, 120, '#2fa3a8')}${wave(570, 6, 160, '#0F7F86')}
+        <g class="bottle" transform="translate(120 598)"><g class="bob">
+          <rect x="-26" y="-10" width="48" height="22" rx="10" fill="#bfe7e2" fill-opacity=".9" stroke="#7fbfb8" stroke-width="2"/>
+          <rect x="20" y="-5" width="12" height="12" rx="3" fill="#a8743f"/><rect x="-16" y="-4" width="28" height="10" rx="4" fill="#fff2d6"/>
+        </g></g>
+        <path d="M0 652 Q100 628 200 650 T390 640 V844 H0Z" fill="url(#pl-sand)"/>
+        <path class="foam" d="M0 652 Q100 628 200 650 T390 640" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+        ${steps}
+        <path class="sheart" pathLength="1" d="M300 742 c-14 -16 -40 -4 -26 18 l26 24 l26 -24 c14 -22 -12 -34 -26 -18z" fill="none" stroke="#c99b55" stroke-width="3" stroke-linecap="round"/>
+        ${palm(26, 720, 86, 468)}${palm(372, 740, 322, 496)}
+      </svg>
+      <div class="t kick">NOS CASAMOS FRENTE AL MAR</div>
+      <div class="t names">Elena <i>&amp;</i> Tomás</div>
+      <div class="t date">Sábado 20 de marzo de 2027 · 17:00</div>
+      <div class="btn">Confirmar asistencia</div>`;
+    },
+    anim(r, t) {
+      $$('.wv', r).forEach((w, i) => tl.fromTo(w, { x: 0 }, { x: -w.dataset.per * (i % 2 ? 1 : 2), duration: EACH + 0.4, ease: 'none' }, t));
+      tl.fromTo($('.psun', r), { y: 90 }, { y: 0, duration: 1.1, ease: 'power2.out' }, t);
+      tl.fromTo($$('.fronds', r), { rotation: -5, svgOrigin: '0 0' }, { rotation: 5, duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 3 }, t);
+      tl.fromTo($('.bob', r), { rotation: -8, y: 3 }, { rotation: 8, y: -4, duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 3 }, t);
+      tl.fromTo($$('.fp', r), { opacity: 0, scale: 0.3, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(3)', stagger: 0.08 }, t + 0.2);
+      tl.fromTo($('.sheart', r), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, t + P);
+      rise(r, ['.kick', '.names', '.date', '.btn'], t + 0.1);
+    },
+  },
+  {
     id: 'floral', label: 'Floral', font: "400 150px GreatVibes", bg: '#f6dbe0', ink: '#a85a65', primary: '#C27C84', tint: '#f2c3cb',
     html: () => {
       const cl1 = [[46, 52, 32, '#eaa2b0'], [104, 26, 22, '#f4c6ce'], [18, 124, 22, '#d9879a'], [128, 74, 14, '#f4c6ce']];
@@ -291,6 +339,61 @@ const STYLES = [
     },
   },
   {
+    id: 'oaxaquena', label: 'Oaxaqueña', font: "700 124px 'Sansita Swashed'", bg: '#f6d5e2', ink: '#9c1a52', primary: '#2a1449', tint: '#f5b82e',
+    html: () => {
+      const FL = ['#2bb673', '#7a3ec2', '#f07f2c', '#e4337a', '#f5b82e', '#18b3b0'];
+      const flags = Array.from({ length: 11 }, (_, k) => `<g transform="translate(${6 + k * 35.4} 20)"><g class="flag">
+        <path d="M0 0 H30 V30 L25 35 L20 30 L15 35 L10 30 L5 35 L0 30Z" fill="${FL[k % FL.length]}"/>
+        <path d="M15 8 L20 15 L15 22 L10 15Z" fill="#1b1038" opacity=".75"/><circle cx="7" cy="9" r="2.4" fill="#1b1038" opacity=".75"/><circle cx="23" cy="9" r="2.4" fill="#1b1038" opacity=".75"/>
+        <circle cx="7" cy="22" r="2.4" fill="#1b1038" opacity=".75"/><circle cx="23" cy="22" r="2.4" fill="#1b1038" opacity=".75"/></g></g>`).join('');
+      const tri = Array.from({ length: 7 }, (_, k) => {
+        const a = Math.PI * (1.15 + k * 0.117), x = Math.cos(a) * 70, y = Math.sin(a) * 70 + 22;
+        return `<path d="M${(x - 7).toFixed(1)} ${y.toFixed(1)} h14 l-7 13z" fill="${FL[k % FL.length]}"/>`;
+      }).join('');
+      const burst = (x, y, c) => `<g class="fw" transform="translate(${x} ${y})">${Array.from({ length: 12 }, (_, k) => {
+        const a = (k / 12) * Math.PI * 2;
+        return `<line x1="${(Math.cos(a) * 8).toFixed(1)}" y1="${(Math.sin(a) * 8).toFixed(1)}" x2="${(Math.cos(a) * 30).toFixed(1)}" y2="${(Math.sin(a) * 30).toFixed(1)}" stroke="${k % 2 ? c : '#fff3c4'}" stroke-width="2.5" stroke-linecap="round"/>`;
+      }).join('')}</g>`;
+      return `
+      <svg class="art" viewBox="0 0 390 844">
+        <defs><linearGradient id="ox-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1038"/><stop offset=".6" stop-color="#34144f"/><stop offset="1" stop-color="#5b1d5f"/></linearGradient></defs>
+        <rect width="390" height="844" fill="url(#ox-bg)"/>
+        ${Array.from({ length: 18 }, () => `<circle class="star" cx="${rnd(10, 380).toFixed(0)}" cy="${rnd(70, 460).toFixed(0)}" r="${rnd(0.8, 1.8).toFixed(1)}" fill="#fff"/>`).join('')}
+        <path d="M0 20 Q195 30 390 20" fill="none" stroke="#e9dff0" stroke-width="1.2" opacity=".7"/>
+        ${flags}
+        ${burst(72, 370, '#e4337a')}${burst(318, 340, '#f5b82e')}
+        <g class="marm"><g transform="translate(195 560) scale(1.25)">
+          <path d="M-4 70 C-30 140 20 180 -10 260" stroke="#f07f2c" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M4 70 C30 130 -16 190 18 270" stroke="#e4337a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="-5" y="70" width="10" height="260" fill="#2a1d24"/>
+          <circle r="82" fill="#fbf8f2" stroke="#d9cfe0" stroke-width="2"/>
+          <ellipse rx="40" ry="82" fill="none" stroke="#e1d8e6" stroke-width="2"/><ellipse rx="66" ry="82" fill="none" stroke="#e1d8e6" stroke-width="2"/>
+          <ellipse rx="82" ry="24" fill="none" stroke="#e1d8e6" stroke-width="2"/>
+          ${tri}
+          <g transform="translate(0 -84)"><ellipse cx="-14" cy="2" rx="8" ry="4" fill="#2bb673"/><ellipse cx="14" cy="2" rx="8" ry="4" fill="#2bb673"/>
+            <circle r="9" fill="#e4337a"/><circle cx="-15" cy="-3" r="7" fill="#f5b82e"/><circle cx="15" cy="-3" r="7" fill="#7a3ec2"/><circle r="3.5" fill="#f5b82e"/></g>
+          <g transform="rotate(-12)"><path d="M-98 -15 H98 L88 0 L98 15 H-98 L-88 0Z" fill="#f07f2c"/>
+            <text y="6" text-anchor="middle" font-family="Yeseva One" font-size="17" fill="#fff">¡Vivan los novios!</text></g>
+        </g></g>
+      </svg>
+      <div class="t kick">ESTÁS INVITADO A LA CALENDA DE</div>
+      <div class="t names">Elena <i>&amp;</i> Tomás</div>
+      <div class="t date">Sábado 20 de marzo de 2027</div>
+      <div class="btn">✦&nbsp; ¡Que empiece la calenda!</div>`;
+    },
+    anim(r, t) {
+      $$('.flag', r).forEach((f, k) => tl.fromTo(f, { rotation: -7, transformOrigin: '50% 0%' }, { rotation: 7, duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 3 }, t + k * 0.03));
+      tl.fromTo($('.marm', r), { y: 160, rotation: 0, svgOrigin: '195 860' }, { y: 0, duration: 0.55, ease: 'back.out(1.4)' }, t);
+      tl.to($('.marm', r), { rotation: 5, svgOrigin: '195 860', duration: P / 2, ease: 'sine.inOut', yoyo: true, repeat: 2 }, t + 0.5);
+      $$('.fw', r).forEach((f, k) => {
+        tl.fromTo(f, { scale: 0, opacity: 1, transformOrigin: '50% 50%' }, { scale: 1.2, duration: 0.45, ease: 'power3.out' }, t + 0.35 + k * P / 2);
+        tl.to(f, { opacity: 0, duration: 0.3 }, t + 0.7 + k * P / 2);
+      });
+      $$('.star', r).forEach((s) => tl.fromTo(s, { opacity: 0.2 }, { opacity: 1, duration: rnd(0.2, 0.5), yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + rnd(0, 0.4)));
+      rise(r, ['.kick', '.names', '.date', '.btn'], t + 0.1);
+    },
+  },
+  {
     id: 'serena', label: 'Serena', font: "italic 500 132px Fraunces", bg: '#d4e0fb', ink: '#1D4ED8', primary: '#102358', tint: '#60a5fa',
     html: () => {
       const icon = (d) => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#ffffff1a"/><path d="${d}" fill="none" stroke="#bcd0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -343,9 +446,9 @@ const sws = $('#sws');
 STYLES.forEach((s, i) => {
   const d = document.createElement('div');
   d.className = 'sw';
-  const col = i % 4, row = Math.floor(i / 4);
-  d.style.cssText = `left:${col * 236}px;top:${row * 310}px;background:${s.primary};color:${s.tint}`;
-  d.innerHTML = `<b style="font:${s.font.replace(/\d+px/, '84px')}">${s.id === 'moderna' ? 'Aa' : 'Aa'}</b><i style="background:${s.tint}"></i>`;
+  const col = i % 5, row = Math.floor(i / 5);
+  d.style.cssText = `left:${col * 184}px;top:${row * 266}px;background:${s.primary};color:${s.tint}`;
+  d.innerHTML = `<b style="font:${s.font.replace(/\d+px/, '70px')}">${s.id === 'moderna' ? 'Aa' : 'Aa'}</b><i style="background:${s.tint}"></i>`;
   sws.append(d);
 });
 tl.fromTo('#k1', { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0);
@@ -359,10 +462,10 @@ SFX.push([0, 'pop'], [P / 3, 'pop'], [P * 0.7, 'pop2']);
   SFX.push([t, 'pop2']);
 });
 // Las muestras se juntan en el centro justo antes del primer corte
-tl.to([...sws.children], { x: (i) => 450 - 95 - (i % 4) * 236, y: (i) => -60 - Math.floor(i / 4) * 310, rotation: 0, scale: 0.3, autoAlpha: 0, duration: 0.3, ease: 'power3.in', stagger: 0.015 }, HOOK - 0.35);
+tl.to([...sws.children], { x: (i) => 448 - 80 - (i % 5) * 184, y: (i) => -60 - Math.floor(i / 5) * 266, rotation: 0, scale: 0.3, autoAlpha: 0, duration: 0.3, ease: 'power3.in', stagger: 0.015 }, HOOK - 0.35);
 tl.to(['#k1', '#k2', '#k3'], { autoAlpha: 0, y: -60, duration: 0.25, ease: 'power2.in' }, HOOK - 0.3);
 
-// ---------- Ocho estilos (un corte cada 3 tiempos) ----------
+// ---------- Diez estilos (un corte cada 3 tiempos) ----------
 const screen = $('#screen'), lab = $('#lab'), dots = $('#dots');
 STYLES.forEach((s, i) => {
   s.el = makeCover(s);
@@ -370,7 +473,7 @@ STYLES.forEach((s, i) => {
   s.lb = document.createElement('div');
   s.lb.className = 'h';
   s.lb.style.color = s.ink;
-  s.lb.innerHTML = `<small>ESTILO ${i + 1} / 8</small><b style="font:${s.font}">${s.label}</b>`;
+  s.lb.innerHTML = `<small>ESTILO ${i + 1} / ${STYLES.length}</small><b style="font:${s.font}">${s.label}</b>`;
   lab.append(s.lb);
   dots.append(document.createElement('i'));
 });
@@ -381,7 +484,7 @@ tl.fromTo('#pulse', { y: 500, rotation: 8 }, { y: 0, rotation: 0, duration: 0.6,
 tl.set('#sc0', { autoAlpha: 0 }, HOOK + 0.3);
 SFX.push([HOOK - 0.2, 'whoosh']);
 
-const MOVES = ['slide', 'zoom', 'up', 'wipe', 'slide', 'zoom', 'up'];
+const MOVES = ['slide', 'zoom', 'up', 'wipe', 'slide', 'zoom', 'up', 'wipe', 'slide'];
 let prev = null;
 STYLES.forEach((s, i) => {
   const t = HOOK + i * EACH;
@@ -416,7 +519,7 @@ STYLES.forEach((s, i) => {
   prev = s;
 });
 
-// ---------- Cierre: las ocho juntas ----------
+// ---------- Cierre: las diez juntas ----------
 tl.set('#sc2', { autoAlpha: 1 }, OUT - 0.2);
 tl.fromTo('#sc2', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(120% at 50% 50%)', duration: 0.45, ease: 'power3.inOut' }, OUT - 0.2);
 tl.set('#sc1', { autoAlpha: 0 }, OUT + 0.3);
@@ -426,11 +529,11 @@ const grid = $('#grid');
 STYLES.forEach((s, i) => {
   const m = document.createElement('div');
   m.className = 'mini';
-  m.style.cssText = `left:${(i % 4) * 227}px;top:${Math.floor(i / 4) * 470}px`;
+  m.style.cssText = `left:${(i % 5) * 198}px;top:${Math.floor(i / 5) * 412}px`;
   m.append(makeCover(s));
   m.insertAdjacentHTML('beforeend', `<em>${i + 1}</em>`);
   grid.append(m);
-  const t = OUT + 0.15 + i * (P / 6);
+  const t = OUT + 0.15 + i * (P / 8);
   tl.fromTo(m, { autoAlpha: 0, scale: 0.4, y: 80, rotation: rnd(-12, 12) }, { autoAlpha: 1, scale: 1, y: 0, rotation: 0, duration: 0.4, ease: 'back.out(1.8)' }, t);
   SFX.push([t, 'pop2']);
 });
@@ -446,9 +549,9 @@ window.seek = (t) => { tl.seek(Math.min(t, DURATION), false); };
 const FONTS = ["italic 500 40px 'Playfair Display'", '600 12px Urbanist', "400 40px 'Poiret One'", "700 12px 'Josefin Sans'", "400 12px 'Josefin Sans'",
   "400 40px 'Gilda Display'", "600 12px 'Hanken Grotesk'", "500 12px 'Hanken Grotesk'", '400 12px Cinzel', '400 40px Italiana',
   "600 12px 'Plus Jakarta Sans'", "700 12px 'Plus Jakarta Sans'", "500 12px 'Geist Mono'", "italic 400 40px 'Instrument Serif'",
-  '600 40px Fraunces', 'italic 500 40px Fraunces', '600 12px Inter', '500 12px Inter', '400 40px GreatVibes', '600 40px Geist', '500 40px Geist'];
+  '600 40px Fraunces', 'italic 500 40px Fraunces', '600 12px Inter', '500 12px Inter', '400 40px GreatVibes', '600 40px Geist', '500 40px Geist', '400 40px Satisfy', "800 12px 'Nunito Sans'", "700 12px 'Nunito Sans'", "700 40px 'Sansita Swashed'", "500 12px 'Work Sans'", "700 12px 'Work Sans'", "400 16px 'Yeseva One'"];
 window.ready = Promise.all(FONTS.map((f) => document.fonts.load(f, 'Elena & Tomás áéí'))).then(() => document.fonts.ready)
   .then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
   .then(() => { SFX.sort((a, b) => a[0] - b[0]); window.SFX = SFX; window.seek(0); return true; });
-// Vista previa manual: abre ocho-estilos.html#play
+// Vista previa manual: abre diez-estilos.html#play
 if (location.hash === '#play') window.ready.then(() => tl.play(0));

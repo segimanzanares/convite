@@ -7,7 +7,7 @@
 #                          Los videos del documento "Publicaciones para ganar alcance" llevan su número al principio (01 - …)
 #   ./build.sh dentro   -> video 8, "Lo que hay dentro de una invitación" con boda-floral (dentro-invitacion*.mp4);
 #                          antes: node capture-secciones.mjs boda-floral (con el libro de deseos habilitado en la demo local)
-#   ./build.sh estilos  -> video 2, "Una invitación, ocho estilos" (ocho-estilos.mp4), con assets/funky-groovy.mp3
+#   ./build.sh estilos  -> video 2, "Una invitación, diez estilos" (diez-estilos.mp4), con assets/funky-groovy.mp3
 #   ./build.sh adviento [N...] -> video 5, "Adviento de invitaciones": un video por día del 1 al 20 de diciembre
 #                          (salida/adviento/05 - adviento-dia-NN.mp4), todos o solo los días dados, con assets/dear-santa-christmas.mp3
 #   ./build.sh pasos    -> video 7, "De la idea al enlace en 4 pasos" con boda-floral, con assets/swing-jazz-midnight-club.mp3
@@ -90,16 +90,16 @@ if [[ "$QUIERO" == dentro ]]; then
 fi
 
 if [[ "$QUIERO" == estilos ]]; then
-  # Video 2, "Una invitación, ocho estilos": portadas dibujadas con código y cortes al ritmo de funky-groovy.mp3.
-  # La música se recorta 0.648 s para que su primer pulso fuerte caiga en el segundo 0 (ver timeline-ocho-estilos.js).
-  PAGE=ocho-estilos.html FRAMES=frames-estilos node render.mjs
-  PAGE=ocho-estilos.html node sfx.mjs salida/sfx-estilos.wav
-  DUR=$(node -e "console.log((120/142*(2+12+4)).toFixed(3))")
+  # Video 2, "Una invitación, diez estilos": portadas dibujadas con código y cortes al ritmo de funky-groovy.mp3.
+  # La música se recorta 0.648 s para que su primer pulso fuerte caiga en el segundo 0 (ver timeline-diez-estilos.js).
+  PAGE=diez-estilos.html FRAMES=frames-estilos node render.mjs
+  PAGE=diez-estilos.html node sfx.mjs salida/sfx-estilos.wav
+  DUR=$(node -e "console.log((120/142*(2+15+3.5)).toFixed(3))")
   ffmpeg -v error -y -framerate 30 -i frames-estilos/f%05d.jpg -ss 0.648 -i assets/funky-groovy.mp3 -i salida/sfx-estilos.wav -filter_complex "
 [1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
 [2:a]volume=-7dB[fx];
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
-    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/02 - ocho-estilos.mp4"
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/02 - diez-estilos.mp4"
   rm -rf frames-estilos stills salida/sfx-estilos.wav
 fi
 

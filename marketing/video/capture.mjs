@@ -15,7 +15,7 @@ for (const slug of slugs) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `shots/${slug}-00.png` });
   // Abre la invitación: botón de la portada o, si es un sobre, un toque al centro
-  const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|ver /i });
+  const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|ver |empie/i });
   const opened = (await open.count()) && await open.first().click({ timeout: 4000 }).then(() => true, () => false);
   if (!opened) await page.mouse.click(195, 480);
   await page.waitForTimeout(3000);
