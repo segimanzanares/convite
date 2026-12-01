@@ -1,0 +1,31 @@
+/* The printable card and guest passes of boda-playa: the shared layouts (components/print-card) in the invitation's
+   fonts, Satisfy for the names, DM Serif Display for the subtitle and the monogram and Nunito Sans for the rest. The
+   colors come from the theme's tokens (--primary, --surface...), which PrintCard.css reads; as there, every color is
+   opaque. */
+.theme-boda-playa.print-card-page {
+  --font-script: 'Satisfy', cursive;
+  --font-display: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-boda-playa .print-card__names { font-size: 40pt; line-height: 1.1; color: var(--foreground); }
+.theme-boda-playa .print-card__amp { color: var(--primary); }
+.theme-boda-playa .print-card__subtitle { font-family: 'DM Serif Display', Georgia, serif; font-size: 15pt; color: var(--primary); }
+.theme-boda-playa .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-boda-playa .print-card__eyebrow { letter-spacing: 0.3em; color: var(--primary); }
+.theme-boda-playa .print-card__monogram { font-family: 'DM Serif Display', Georgia, serif; font-size: 14pt; border: none; background: var(--accent); color: var(--primary-deep); }
+.theme-boda-playa .guest-pass__names { font-size: 16pt; color: var(--foreground); }
+.theme-boda-playa .guest-pass__amp { color: var(--primary); }
+
+/* One rounded turquoise frame with a coral rule instead of the floral corners */
+.theme-boda-playa .print-card__corner,
+.theme-boda-playa .print-card__mark,
+.theme-boda-playa .print-card__frame::before { display: none; }
+.theme-boda-playa .print-card__frame {
+  border: 0.35mm solid var(--primary);
+  border-radius: 5mm;
+}
+.theme-boda-playa .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 3mm; }
+.theme-boda-playa .print-card__rule { background: var(--coral); height: 0.5mm; }

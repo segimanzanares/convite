@@ -65,6 +65,7 @@
   --font-instrument-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --font-prata: 'Prata', Georgia, serif;
   --font-parisienne: 'Parisienne', cursive;
+  --font-satisfy: 'Satisfy', cursive;
 }
 
 @keyframes fadeUp {

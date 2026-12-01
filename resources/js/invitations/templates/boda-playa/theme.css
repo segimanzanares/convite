@@ -1,0 +1,351 @@
+/* Boda en la playa: shadcn/ui's tokens in the colors of a Caribbean shore. A warm sand page with deep sea-blue text,
+   a turquoise primary, soft coral (--secondary) and sea foam (--accent) as the light tones, Satisfy for the names,
+   DM Serif Display for the titles and Nunito Sans for the text. The illustrations add the sky, the sun, the sea and
+   its waves, the sand, the palms, the gulls, the shells and the footprints. The countdown dives under the sea and the
+   footer is the beach at night (.ui-dark), the moon shining on the water. */
+.theme-boda-playa {
+  --radius: 1.25rem;
+  --background: oklch(0.975 0.016 85);
+  --foreground: oklch(0.31 0.055 225);
+  --card: oklch(0.995 0.006 90);
+  --card-foreground: oklch(0.31 0.055 225);
+  --primary: oklch(0.53 0.095 200);
+  --primary-foreground: oklch(0.985 0.01 90);
+  --secondary: oklch(0.93 0.04 40);
+  --secondary-foreground: oklch(0.5 0.12 35);
+  --muted: oklch(0.953 0.024 82);
+  --muted-foreground: oklch(0.5 0.04 220);
+  --accent: oklch(0.94 0.04 185);
+  --accent-foreground: oklch(0.42 0.08 200);
+  --border: oklch(0.9 0.025 80);
+  --input: oklch(0.87 0.03 80);
+  --ring: oklch(0.62 0.1 195);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --sky-top: oklch(0.86 0.06 220);
+  --sky-low: oklch(0.95 0.035 95);
+  --sun: oklch(0.88 0.13 85);
+  --sun-glow: oklch(0.95 0.08 92);
+  --sea-deep: oklch(0.47 0.09 225);
+  --sea: oklch(0.62 0.1 205);
+  --sea-light: oklch(0.78 0.09 190);
+  --foam: oklch(0.985 0.012 190);
+  --sand: oklch(0.9 0.05 82);
+  --sand-deep: oklch(0.82 0.065 75);
+  --palm: oklch(0.55 0.11 150);
+  --palm-dark: oklch(0.43 0.09 155);
+  --trunk: oklch(0.58 0.07 60);
+  --coral: oklch(0.7 0.14 35);
+  --shell: oklch(0.93 0.04 50);
+  --gull: oklch(0.38 0.04 230);
+  --star: oklch(0.96 0.04 95);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner, the
+     printables) read the primary's shades, the body text and the dark bands below, in turquoise and night sea. */
+  --primary-light: oklch(0.75 0.08 195);
+  --primary-pale: oklch(0.94 0.04 185);
+  --primary-deep: oklch(0.4 0.08 210);
+  --surface: oklch(0.953 0.024 82);
+  --foreground-soft: oklch(0.4 0.045 225);
+  --dark-from: oklch(0.24 0.05 245);
+  --dark-to: oklch(0.32 0.065 230);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-nunito-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Night at the beach: a deep blue sea with a moonlit sand primary. */
+.theme-boda-playa .ui-dark {
+  --background: oklch(0.24 0.05 245);
+  --foreground: oklch(0.96 0.015 90);
+  --card: oklch(0.29 0.055 240);
+  --card-foreground: oklch(0.96 0.015 90);
+  --primary: oklch(0.86 0.08 85);
+  --primary-foreground: oklch(0.24 0.05 245);
+  --secondary: oklch(0.32 0.055 240);
+  --secondary-foreground: oklch(0.96 0.015 90);
+  --muted: oklch(0.32 0.055 240);
+  --muted-foreground: oklch(0.78 0.04 220);
+  --accent: oklch(0.34 0.06 235);
+  --accent-foreground: oklch(0.96 0.015 90);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.86 0.08 85);
+  --sea-deep: oklch(0.2 0.045 250);
+  --sea: oklch(0.3 0.06 240);
+  --sea-light: oklch(0.38 0.06 235);
+  --foam: oklch(0.7 0.04 230);
+  --sand: oklch(0.36 0.04 250);
+  --sand-deep: oklch(0.31 0.04 250);
+  --palm: oklch(0.16 0.035 250);
+  --palm-dark: oklch(0.14 0.03 250);
+  --trunk: oklch(0.15 0.03 250);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The sky behind the shore (hero and intro), from soft blue to the haze over the sea. */
+.theme-boda-playa .pla-sky {
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-low) 70%);
+}
+
+/* Under the sea, for the countdown band. */
+.theme-boda-playa .pla-underwater {
+  background: linear-gradient(180deg, var(--sea), var(--sea-deep));
+}
+
+/* The motion of PlayaArt.tsx: the waves roll sideways and bob, the foam laps the shore, the palms and their fronds
+   sway, gulls glide across, the sun glows, footprints appear one by one, bubbles rise, the shells rock, the stars
+   twinkle and the moon's reflection shimmers on the water. */
+.theme-boda-playa .pla-roll {
+  animation: plaRoll var(--every, 12s) linear infinite;
+}
+
+.theme-boda-playa .pla-bob {
+  animation: plaBob var(--every, 5s) var(--wait, 0s) ease-in-out infinite alternate;
+}
+
+.theme-boda-playa .pla-lap {
+  transform-box: view-box;
+  transform-origin: 50% 0;
+  animation: plaLap 6s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-sway {
+  transform-box: view-box;
+  transform-origin: var(--origin, 50% 100%);
+  animation: plaSway var(--every, 6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-glide {
+  animation: plaGlide var(--every, 26s) var(--wait, 0s) linear infinite;
+}
+
+.theme-boda-playa .pla-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plaFlap 1.3s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plaGlow 5s ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-step {
+  opacity: 0;
+  animation: plaStep 9s var(--wait, 0s) ease-out infinite;
+}
+
+.theme-boda-playa .pla-rise {
+  animation: plaRise var(--every, 7s) var(--wait, 0s) ease-in infinite;
+}
+
+.theme-boda-playa .pla-rock {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: plaRock 4s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-twinkle {
+  animation: plaTwinkle 3s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-playa .pla-shimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plaShimmer 3.2s var(--wait, 0s) ease-in-out infinite;
+}
+
+/* The intro: the bottle rocks on the sand and, when the dialog gets .is-open, a wave washes down over the screen. */
+.theme-boda-playa .pla-intro-wave {
+  transform: translateY(-100%);
+  transition: transform 1.3s cubic-bezier(0.6, 0, 0.3, 1);
+}
+
+.theme-boda-playa .is-open .pla-intro-wave {
+  transform: translateY(0);
+}
+
+.theme-boda-playa .pla-bottle {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: plaBottle 3.5s ease-in-out infinite;
+}
+
+@keyframes plaRoll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes plaBob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes plaLap {
+  0%,
+  100% {
+    transform: scaleY(0.7);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes plaSway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes plaGlide {
+  from {
+    transform: translate(-60px, 0);
+  }
+  50% {
+    transform: translate(420px, 18px);
+  }
+  to {
+    transform: translate(900px, -6px);
+  }
+}
+
+@keyframes plaFlap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.35);
+  }
+}
+
+@keyframes plaGlow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes plaStep {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  70% {
+    opacity: 0.55;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes plaRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-340px) scale(1.1);
+  }
+}
+
+@keyframes plaRock {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes plaTwinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes plaShimmer {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleX(0.7);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleX(1.15);
+  }
+}
+
+@keyframes plaBottle {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-playa .pla-roll,
+  .theme-boda-playa .pla-bob,
+  .theme-boda-playa .pla-lap,
+  .theme-boda-playa .pla-sway,
+  .theme-boda-playa .pla-glide,
+  .theme-boda-playa .pla-flap,
+  .theme-boda-playa .pla-glow,
+  .theme-boda-playa .pla-rise,
+  .theme-boda-playa .pla-rock,
+  .theme-boda-playa .pla-twinkle,
+  .theme-boda-playa .pla-shimmer,
+  .theme-boda-playa .pla-bottle {
+    animation: none !important;
+  }
+
+  .theme-boda-playa .pla-step {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .theme-boda-playa .pla-glide,
+  .theme-boda-playa .pla-rise {
+    display: none;
+  }
+}

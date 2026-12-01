@@ -1,0 +1,36 @@
+{
+  "kind": "wedding",
+  "label": "Boda en la playa",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Satisfy",
+    "DM Serif Display:ital@0;1",
+    "Nunito Sans:wght@400;600;700;800"
+  ],
+  "colors": {
+    "primary": "#0F7F86",
+    "background": "#FBF6EC",
+    "suggestions": [
+      {
+        "label": "Coral",
+        "primary": "#D2604A"
+      },
+      {
+        "label": "Azul marino",
+        "primary": "#1F4F7A"
+      },
+      {
+        "label": "Verde palma",
+        "primary": "#3E7A4F"
+      }
+    ]
+  }
+}
