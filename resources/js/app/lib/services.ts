@@ -29,6 +29,8 @@ export type Service = {
     options: ServiceOption[];
     /** The message prefilled in WhatsApp, followed by the chosen option's name when there are several. */
     whatsappMessage: string;
+    /** A sample of the service posted on social media (a Facebook or Instagram reel, a TikTok...), opened in a new tab; set in `.env` (`VITE_DEMO_*_URL`). */
+    demoUrl?: string;
 };
 
 export const DELIVERY_TIME = '2 a 5 días hábiles';
@@ -46,6 +48,7 @@ const SERVICE_COPY: ServiceCopy[] = [
             'Un recorrido por su historia, de las primeras fotos al gran día, con su canción favorita. Ideal para proyectarlo en la recepción y emocionar a todos sus invitados.',
         needs: ['Sus fotos favoritas, de preferencia en orden', 'La canción que quieran de fondo', 'Frases o fechas que quieran incluir'],
         whatsappMessage: 'Hola 👋 Me interesa una video semblanza para mi evento, opción',
+        demoUrl: import.meta.env.VITE_DEMO_TRIBUTE_VIDEO_URL?.trim() || undefined,
     },
     {
         type: 'video_invitation',
@@ -56,6 +59,7 @@ const SERVICE_COPY: ServiceCopy[] = [
             'Su invitación convertida en un video animado con sus fotos, música y los datos del evento. Se comparte por WhatsApp o redes y se reproduce al momento, sin abrir ningún enlace.',
         needs: ['Nombres, fecha, hora y lugares del evento', 'Algunas fotos', 'La canción que quieran de fondo'],
         whatsappMessage: 'Hola 👋 Me interesa una invitación en video para mi evento.',
+        demoUrl: import.meta.env.VITE_DEMO_VIDEO_INVITATION_URL?.trim() || undefined,
     },
     {
         type: 'printables',

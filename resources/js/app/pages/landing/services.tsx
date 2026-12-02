@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { ArrowRight, Check, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Clock, Play, Sparkles } from 'lucide-react';
 import { CookieConsentBanner } from '@/components/cookie-consent-banner';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/lib/format';
@@ -194,6 +194,15 @@ function ServiceSection({ service, index }: { service: Service; index: number })
                         <p className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-gold-deep">
                             <Clock className="size-4" /> Entrega en {DELIVERY_TIME}
                         </p>
+                        {service.demoUrl && (
+                            <div className="mt-6">
+                                <Button asChild size="lg" variant="outline" className="rounded-full">
+                                    <a href={service.demoUrl} target="_blank" rel="noopener noreferrer">
+                                        <Play /> Ver demo
+                                    </a>
+                                </Button>
+                            </div>
+                        )}
                     </Reveal>
                 </div>
                 <div
