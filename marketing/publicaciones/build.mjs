@@ -247,10 +247,10 @@ const P20 = [
       <div class="pill" style="margin-top:80px;background:var(--gold);color:var(--ink);font-size:36px">Toca para avanzar →</div>
     </div>
   </div>`,
-  story(2, '¿Cuánto cuesta?', 'Desde <b style="color:var(--gold)">$499 pesos</b> por invitación, con un diseño del catálogo. Pago único, sin mensualidades.',
+  story(2, '¿Cuánto cuesta?', 'Desde <b style="color:var(--gold)">$349 pesos</b> por invitación, con un diseño del catálogo. Pago único, sin mensualidades.',
     `<div style="position:absolute;left:90px;right:90px;top:1060px;text-align:center">
        <div style="font-size:34px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">DESDE</div>
-       <div class="serif" style="font-size:260px;line-height:1.15;margin:10px 0 30px;color:var(--gold)">$499</div>
+       <div class="serif" style="font-size:260px;line-height:1.15;margin:10px 0 30px;color:var(--gold)">$349</div>
        <div style="font-size:30px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">MXN · PAGO ÚNICO</div>
      </div>`),
   story(3, '¿Qué cambia entre planes?', 'Los más completos suman:',
@@ -351,7 +351,7 @@ const PCOMENTARIO = [
     <div style="position:absolute;left:84px;right:84px;bottom:150px;display:flex;align-items:flex-end;justify-content:space-between">
       <div>
         <div style="font-size:20px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">DESDE</div>
-        <div class="serif" style="font-size:112px;line-height:.95;color:var(--gold)">$499 <span style="font-size:36px;font-family:Geist;font-weight:600;letter-spacing:.1em;color:var(--gold-pale)">MXN</span></div>
+        <div class="serif" style="font-size:112px;line-height:.95;color:var(--gold)">$349 <span style="font-size:36px;font-family:Geist;font-weight:600;letter-spacing:.1em;color:var(--gold-pale)">MXN</span></div>
         <div style="font-size:22px;color:var(--gold-pale);font-weight:500;margin-top:14px">Pago único · lista en 3 a 5 días</div>
       </div>
       <div class="pill" style="background:var(--gold);color:var(--ink);font-size:30px;padding:22px 34px">Escríbenos por chat <span class="emo">💬</span></div>
