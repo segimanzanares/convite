@@ -311,17 +311,17 @@ const PSEMBLANZA = [
     </div>
     <div class="card" style="position:absolute;right:150px;top:368px;padding:14px 22px;display:flex;align-items:center;gap:12px;font-size:26px;font-weight:600;color:var(--ink);transform:rotate(3deg)"><span class="emo" style="font-size:32px">🎵</span>Su canción</div>
     <div style="position:absolute;top:830px;left:0;right:0">${strip([
-      ['boda-clasica-09', [0.2, 0.82], [0.46, 0.746]],
+      { photo: 'boda-clasica/images/01.jpeg', size: 'cover', pos: '50% 75%' },
       { photo: 'boda-clasica/images/09.jpeg', size: '150%', pos: '75% 28%' },
-      ['boda-serena-08', [0.18, 0.82], [0.6, 0.896]],
-      ['boda-floral-09', [0.23, 0.82], [0.28, 0.552]],
+      { photo: 'boda-clasica/images/08.jpeg', size: 'cover', pos: '50% 62%' },
+      { photo: 'boda-clasica/images/02.jpeg', size: 'cover', pos: '50% 70%' },
     ])}</div>
     <div style="position:absolute;top:1018px;left:110px;display:flex;flex-direction:column;gap:10px">
       ${check('📸', 'Sus fotos con su canción favorita')}${check('✍️', 'Frases y fechas especiales')}${check('🎵', 'Premium: fotos al ritmo de la música')}${check('⏱️', 'Listo en 2 a 5 días hábiles')}
     </div>
     <div style="position:absolute;top:1026px;right:110px;text-align:right">
       <div style="font-size:22px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">DESDE</div>
-      <div class="serif" style="font-size:104px;line-height:1;color:var(--gold);font-variant-numeric:lining-nums">$599</div>
+      <div class="serif" style="font-size:104px;line-height:1;color:var(--gold);font-variant-numeric:lining-nums">$499</div>
       <div style="margin-top:10px;font-size:22px;letter-spacing:.2em;color:var(--gold-pale);font-weight:600">MXN</div>
     </div>
     <div style="position:absolute;bottom:66px;left:100px;right:100px;display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid rgba(223,163,63,.3)">
