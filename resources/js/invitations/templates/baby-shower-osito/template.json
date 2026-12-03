@@ -1,0 +1,34 @@
+{
+  "kind": "baby_shower",
+  "label": "Baby shower osito",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "gifts"
+  ],
+  "fonts": [
+    "Fuzzy Bubbles:wght@400;700",
+    "Mali:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#467799",
+    "background": "#FDF7EC",
+    "suggestions": [
+      {
+        "label": "Caramelo",
+        "primary": "#96653C"
+      },
+      {
+        "label": "Salvia",
+        "primary": "#56805F"
+      },
+      {
+        "label": "Rosa",
+        "primary": "#A85D6F"
+      }
+    ]
+  }
+}

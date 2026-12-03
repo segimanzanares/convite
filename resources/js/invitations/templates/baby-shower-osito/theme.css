@@ -1,0 +1,305 @@
+/* Baby shower osito: shadcn/ui's tokens in a teddy-bear-in-the-sky palette. A cream page with cocoa text, a dusty-blue
+   primary, honey (--secondary) and sky (--accent) as the two pastel tones, Fuzzy Bubbles (as soft as the bear's fur)
+   for the titles and Mali for the text. The illustrations add the bear's fur, the clouds, the balloon's stripes and
+   its wicker basket. The footer switches to night-sky tokens (.ui-dark). */
+.theme-baby-shower-osito {
+  --radius: 1.4rem;
+  --background: oklch(0.978 0.016 85);
+  --foreground: oklch(0.34 0.045 55);
+  --card: oklch(0.995 0.006 85);
+  --card-foreground: oklch(0.34 0.045 55);
+  --primary: oklch(0.55 0.075 240);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.95 0.05 85);
+  --secondary-foreground: oklch(0.47 0.08 65);
+  --muted: oklch(0.958 0.022 80);
+  --muted-foreground: oklch(0.5 0.04 60);
+  --accent: oklch(0.94 0.03 230);
+  --accent-foreground: oklch(0.43 0.07 240);
+  --border: oklch(0.9 0.03 75);
+  --input: oklch(0.86 0.035 75);
+  --ring: oklch(0.7 0.07 240);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --fur: oklch(0.68 0.085 60);
+  --fur-light: oklch(0.87 0.05 75);
+  --fur-dark: oklch(0.32 0.045 50);
+  --cheek: oklch(0.8 0.08 20);
+  --sky: oklch(0.92 0.035 230);
+  --cloud: oklch(0.995 0.004 230);
+  --cloud-shade: oklch(0.93 0.022 235);
+  --stripe-honey: oklch(0.86 0.11 82);
+  --stripe-sky: oklch(0.78 0.07 235);
+  --stripe-rose: oklch(0.84 0.06 15);
+  --basket: oklch(0.62 0.08 60);
+  --basket-dark: oklch(0.5 0.07 55);
+  --heart: oklch(0.7 0.13 15);
+  --star: oklch(0.88 0.12 88);
+
+  /* The shared components this template still uses (the music button, the lightbox, the preview banner) read the
+     primary's shades, the body text and the dark bands below, in dusty blue and honey. */
+  --primary-light: oklch(0.86 0.11 82);
+  --primary-pale: oklch(0.95 0.05 85);
+  --primary-deep: oklch(0.45 0.07 240);
+  --surface: oklch(0.978 0.016 85);
+  --foreground-soft: oklch(0.42 0.045 55);
+  --dark-from: oklch(0.3 0.05 255);
+  --dark-to: oklch(0.38 0.06 250);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mali);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Night-sky tokens with a honey primary, for the footer. */
+.theme-baby-shower-osito .ui-dark {
+  --background: oklch(0.31 0.05 255);
+  --foreground: oklch(0.97 0.012 85);
+  --card: oklch(0.36 0.055 255);
+  --card-foreground: oklch(0.97 0.012 85);
+  --primary: oklch(0.86 0.11 82);
+  --primary-foreground: oklch(0.3 0.05 255);
+  --secondary: oklch(0.37 0.055 255);
+  --secondary-foreground: oklch(0.97 0.012 85);
+  --muted: oklch(0.37 0.055 255);
+  --muted-foreground: oklch(0.82 0.03 240);
+  --accent: oklch(0.37 0.055 255);
+  --accent-foreground: oklch(0.97 0.012 85);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.86 0.11 82);
+  --cloud: oklch(0.9 0.025 250);
+  --cloud-shade: oklch(0.78 0.035 250);
+
+  background: radial-gradient(ellipse at 50% 0%, oklch(0.4 0.06 250), transparent 60%), var(--background);
+  color: var(--foreground);
+}
+
+/* The motion of OsitoArt.tsx: the balloon floats and sways, the clouds drift, the bears blink and wave, hearts and
+   "Z"s rise, the stars twinkle, the paw prints step one after another, the heart of the hug beats and the diapers
+   bounce; in the intro the sleeping bear wakes up, sits up in its cradle and waves. */
+.theme-baby-shower-osito .teddy-float {
+  transform-box: view-box;
+  transform-origin: var(--origin, 100px 100px);
+  animation: teddyFloat var(--every, 6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-drift {
+  animation: teddyDrift var(--every, 40s) var(--wait, 0s) linear infinite;
+}
+
+.theme-baby-shower-osito .teddy-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teddyBlink 4.6s var(--wait, 0s) infinite;
+}
+
+.theme-baby-shower-osito .teddy-wave {
+  transform-box: view-box;
+  transform-origin: var(--origin, 0 0);
+  animation: teddyWave var(--every, 1.6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teddyRise var(--every, 4s) var(--wait, 0s) ease-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teddyTwinkle var(--every, 2.6s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-step {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teddyStep var(--every, 4s) var(--wait, 0s) ease-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-beat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: teddyBeat 1.4s ease-in-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: teddyBounce var(--every, 2.4s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-baby-shower-osito .teddy-breathe {
+  transform-box: view-box;
+  transform-origin: var(--origin, 100px 150px);
+  animation: teddyBreathe 3.4s ease-in-out infinite;
+}
+
+/* The intro's bear: asleep under the blanket until .is-open, then it opens its eyes, sits up and waves. */
+.theme-baby-shower-osito .teddy-wake {
+  transform: translateY(0);
+  transition: transform 0.7s 0.15s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+.theme-baby-shower-osito .is-open .teddy-wake {
+  transform: translateY(-18px);
+}
+
+/* What only shows while it sleeps (closed eyes, the "Z"s) and what only shows once awake (open eyes, the waving paw). */
+.theme-baby-shower-osito .teddy-asleep {
+  transition: opacity 0.2s;
+}
+
+.theme-baby-shower-osito .teddy-awake {
+  opacity: 0;
+  transition: opacity 0.25s 0.2s;
+}
+
+.theme-baby-shower-osito .is-open .teddy-asleep {
+  opacity: 0;
+}
+
+.theme-baby-shower-osito .is-open .teddy-awake {
+  opacity: 1;
+}
+
+@keyframes teddyFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(var(--lift, -10px)) rotate(2deg);
+  }
+}
+
+@keyframes teddyDrift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+
+@keyframes teddyBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes teddyWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(var(--swing, -22deg));
+  }
+}
+
+@keyframes teddyRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 6px), var(--rise, -40px)) scale(1.1);
+  }
+}
+
+@keyframes teddyTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes teddyStep {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  10%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes teddyBeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.12);
+  }
+  30% {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes teddyBounce {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  45% {
+    transform: translateY(-5px) scaleY(1.02);
+  }
+  55% {
+    transform: translateY(0) scaleY(0.96);
+  }
+}
+
+@keyframes teddyBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025, 0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-baby-shower-osito .teddy-float,
+  .theme-baby-shower-osito .teddy-drift,
+  .theme-baby-shower-osito .teddy-blink,
+  .theme-baby-shower-osito .teddy-wave,
+  .theme-baby-shower-osito .teddy-rise,
+  .theme-baby-shower-osito .teddy-twinkle,
+  .theme-baby-shower-osito .teddy-step,
+  .theme-baby-shower-osito .teddy-beat,
+  .theme-baby-shower-osito .teddy-bounce,
+  .theme-baby-shower-osito .teddy-breathe {
+    animation: none !important;
+  }
+
+  .theme-baby-shower-osito .teddy-step {
+    opacity: 1;
+  }
+}

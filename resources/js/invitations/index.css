@@ -67,6 +67,8 @@
   --font-parisienne: 'Parisienne', cursive;
   --font-satisfy: 'Satisfy', cursive;
   --font-sansita: 'Sansita Swashed', Georgia, serif;
+  --font-fuzzy-bubbles: 'Fuzzy Bubbles', ui-rounded, system-ui, sans-serif;
+  --font-mali: 'Mali', ui-rounded, system-ui, sans-serif;
 }
 
 @keyframes fadeUp {

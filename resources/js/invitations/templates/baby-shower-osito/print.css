@@ -1,0 +1,28 @@
+/* The printable card and guest passes of baby-shower-osito: the shared layouts (components/print-card) in the invitation's fonts,
+   Fuzzy Bubbles for the names, Mali for the text. The colors come from the theme's tokens (--primary, --surface...), which PrintCard.css reads. */
+.theme-baby-shower-osito.print-card-page {
+  --font-script: 'Fuzzy Bubbles', ui-rounded, system-ui, sans-serif;
+  --font-display: 'Mali', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Mali', ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The name is set in a display face, not a script: smaller and tighter than the shared 44pt */
+.theme-baby-shower-osito .print-card__names { font-size: 28pt; font-weight: 700; line-height: 1.1; }
+.theme-baby-shower-osito .print-card__amp { margin: 1mm 0; font-size: 20pt; font-weight: 700; }
+.theme-baby-shower-osito .print-card__subtitle { font-size: 14pt; font-weight: 700; }
+.theme-baby-shower-osito .print-card__lead { font-style: normal; font-size: 10.5pt; }
+.theme-baby-shower-osito .print-card__monogram { font-size: 15pt; font-weight: 700; }
+.theme-baby-shower-osito .guest-pass__names { font-size: 15pt; font-weight: 700; }
+
+/* A soft design: one rounded double frame in the theme's color instead of the floral corners and the dashed inner line */
+.theme-baby-shower-osito .print-card__corner,
+.theme-baby-shower-osito .print-card__mark,
+.theme-baby-shower-osito .print-card__frame::before { display: none; }
+.theme-baby-shower-osito .print-card__frame {
+  border: 0.35mm solid var(--primary);
+  border-radius: 4mm;
+  box-shadow: inset 0 0 0 1.2mm var(--background), inset 0 0 0 1.5mm var(--primary-light);
+}
+.theme-baby-shower-osito .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 2.5mm; box-shadow: none; }

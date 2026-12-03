@@ -21,6 +21,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/baby-shower-lluvia/og-image.jpg',
             ],
             [
+                'template' => 'baby-shower-osito',
+                'title' => 'Lucía & Tomás — Baby shower de Mateo',
+                'description' => 'Un osito está por llegar: celebra con Lucía y Tomás la llegada de Mateo.',
+                'og_image' => '/invitations/baby-shower-osito/og-image.jpg',
+            ],
+            [
                 'template' => 'baby-shower-patito',
                 'title' => 'Karla & Iván — Baby shower',
                 'description' => 'Un patito viene en camino: celebra con Karla e Iván la llegada de su bebé.',
