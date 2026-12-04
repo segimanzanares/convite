@@ -23,3 +23,8 @@
 /video/stills/
 /video/salida/
 *.mp4
+
+# Catálogo de WhatsApp: node catalogo-whatsapp/build.mjs (--capturar para las capturas de los imprimibles)
+/catalogo-whatsapp/imagenes/
+/catalogo-whatsapp/capturas/
+/catalogo-whatsapp/.html/
