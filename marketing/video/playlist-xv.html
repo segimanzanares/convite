@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Elige tu XV por tu playlist</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 6 de "Publicaciones para ganar alcance": elige tu XV por tu playlist (24 s), con las 8 plantillas de XV años */
+  #sc0 { visibility: visible; }
+
+  /* Gancho */
+  #k0 { top: 300px; font-size: 200px; }
+  #k1 { top: 560px; font-family: Cormorant; font-size: 170px; line-height: 1; color: var(--ivory); }
+  #k2 { top: 720px; font-family: GreatVibes; font-weight: 400; font-size: 230px; line-height: 1; color: var(--gold); }
+  #k3 { top: 1080px; width: max-content; font-size: 64px; padding: 26px 56px; border-radius: 999px; background: var(--ivory); color: var(--ink); box-shadow: 0 24px 60px #0007; }
+
+  /* Pantallas de géneros */
+  .pick .eyebrow { top: 150px; font-size: 38px; letter-spacing: 12px; color: var(--gold); }
+  .pick .q { top: 220px; font-family: Cormorant; font-size: 118px; line-height: 1; }
+  .pick .hint { top: 1630px; font-size: 52px; font-weight: 500; color: var(--gold-pale); }
+  .cards { top: 440px; width: 920px; height: 1120px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .gc { position: relative; border-radius: 48px; overflow: hidden; box-shadow: 0 30px 70px #0007; text-align: left; }
+  .gc .cover { position: absolute; inset: 0; background: linear-gradient(150deg, var(--a), var(--b)); }
+  .gc .cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 60% at 30% 20%, #ffffff40, transparent 70%); }
+  .gc .icon { position: absolute; right: 34px; top: 30px; font-family: 'Noto Color Emoji'; font-size: 150px; font-weight: 400; }
+  .gc .num { position: absolute; left: 38px; top: 38px; width: 74px; height: 74px; border-radius: 50%; background: #0004; color: #fff; display: grid; place-items: center; font-size: 40px; }
+  .gc .name { position: absolute; left: 38px; right: 30px; bottom: 96px; color: #fff; font-size: 62px; line-height: 1.02; letter-spacing: -1px; text-shadow: 0 4px 16px #0004; }
+  .gc .eq { position: absolute; left: 38px; bottom: 40px; height: 40px; display: flex; align-items: flex-end; gap: 8px; }
+  .gc .eq i { width: 12px; height: 100%; border-radius: 4px; background: #fff; transform-origin: 50% 100%; }
+  .gc .ring { position: absolute; inset: 0; border: 10px solid var(--gold); border-radius: 48px; opacity: 0; }
+
+  /* Resultado de cada género */
+  .rv { color: #fff; }
+  .rv .chips { top: 120px; width: max-content; display: flex; gap: 14px; }
+  .rv .chips i { font-style: normal; font-size: 30px; font-weight: 600; padding: 12px 24px; border-radius: 999px; background: #ffffff26; color: #ffffffcc; white-space: nowrap; }
+  .rv .chips i.on { background: var(--gold); color: var(--ink); }
+  .rv .if { top: 240px; font-size: 54px; font-weight: 500; }
+  .rv .if .emo { font-size: 58px; }
+  .rv .is { top: 330px; font-size: 34px; letter-spacing: 12px; color: #ffffffbb; }
+  .rv .tpl { top: 385px; font-family: GreatVibes; font-weight: 400; font-size: 168px; line-height: 1.25; white-space: nowrap; text-shadow: 0 8px 30px #0005; }
+  .rv .phone { width: 520px; height: 1125px; top: 640px; }
+  .rv .strip { position: absolute; left: 0; top: 0; width: 100%; }
+  .rv .strip img { position: absolute; inset: auto; left: 0; width: 100%; height: auto; object-fit: initial; }
+  .rv .of { top: 1810px; font-size: 32px; letter-spacing: 6px; color: #ffffffaa; }
+
+  /* Cierre */
+  #o1 { top: 210px; font-family: GreatVibes; font-weight: 400; font-size: 190px; color: var(--rose); line-height: 1; }
+  #o2 { top: 450px; font-size: 64px; font-weight: 600; letter-spacing: -1px; }
+  #o3 { top: 560px; font-size: 44px; font-weight: 500; color: #6a566b; }
+  .minis { top: 700px; width: 920px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 22px; }
+  .minis div { text-align: center; }
+  .minis img { width: 100%; height: 330px; object-fit: cover; object-position: top; border-radius: 24px; border: 5px solid #fff; box-shadow: 0 16px 34px #2a1a2b33; display: block; }
+  .minis span { display: block; margin-top: 8px; font-size: 26px; font-weight: 600; white-space: nowrap; }
+  .minis span em { font-style: normal; font-family: 'Noto Color Emoji'; font-weight: 400; }
+  #o4 { top: 1520px; width: 130px; }
+  #o5 { top: 1670px; font-size: 110px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc dark" id="sc0">
+    <div class="h emo" id="k0">🎧</div>
+    <div class="h" id="k1">Elige tu XV</div>
+    <div class="h" id="k2">por tu playlist</div>
+    <div class="h" id="k3">¿Qué escuchas en repeat?</div>
+  </section>
+
+  <section class="sc dark pick" id="p1">
+    <div class="eyebrow">PANTALLA 1 DE 2</div>
+    <div class="q">¿Qué escuchas más?</div>
+    <div class="cards"></div>
+    <div class="hint">Elige uno y mira tu invitación <span class="emo">👇</span></div>
+  </section>
+
+  <section class="sc dark pick" id="p2">
+    <div class="eyebrow">PANTALLA 2 DE 2</div>
+    <div class="q">¿Y ahora?</div>
+    <div class="cards"></div>
+    <div class="hint">Elige otro y mira tu invitación <span class="emo">👇</span></div>
+  </section>
+
+  <div id="reveals"></div>
+
+  <section class="sc ivory" id="sc9">
+    <div class="h" id="o1">¿Cuál te tocó?</div>
+    <div class="h" id="o2">Comenta tu género <span class="emo">👇</span></div>
+    <div class="h" id="o3">y guárdalo para tus XV <span class="emo">📌</span></div>
+    <div class="minis" id="minis"></div>
+    <img class="logo h" id="o4" src="assets/convite-icon.png">
+    <div class="word h" id="o5">Convite</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-playlist-xv.js"></script>
+</body>
+</html>

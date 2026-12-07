@@ -12,6 +12,8 @@
 #                          (salida/adviento/05 - adviento-dia-NN.mp4), todos o solo los días dados, con assets/dear-santa-christmas.mp3
 #   ./build.sh pasos    -> video 7, "De la idea al enlace en 4 pasos" con boda-floral, con assets/swing-jazz-midnight-club.mp3
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
+#   ./build.sh confirmaciones -> video 4, "Mira cómo suben las confirmaciones" (04 - confirmaciones.mp4)
+#   ./build.sh playlist -> video 6, "Elige tu XV por tu playlist" (06 - playlist-xv.mp4)
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
@@ -139,6 +141,31 @@ if [[ "$QUIERO" == pasos ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $DUR "salida/07 - cuatro-pasos.mp4"
   rm -rf frames-pasos stills salida/sfx-pasos.wav
+fi
+
+# Videos con efectos y music2.mp3 de fondo: $1 página, $2 salida sin extensión, $3 volumen de la música
+efectos_y_musica() {
+  local frames="frames-$(basename "$1" .html)"
+  PAGE="$1" FRAMES="$frames" node render.mjs
+  PAGE="$1" node sfx.mjs salida/sfx-tmp.wav
+  local dur
+  dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 salida/sfx-tmp.wav)
+  ffmpeg -v error -y -framerate 30 -i "$frames/f%05d.jpg" -i salida/sfx-tmp.wav -ss 0.52 -i assets/music2.mp3 -filter_complex "
+[2:a]atrim=0:$dur,asetpts=PTS-STARTPTS,volume=$3,afade=t=in:d=0.2,afade=t=out:st=$(echo "$dur - 1.2" | bc):d=1.2[mus];
+[1:a]volume=-3dB[fx];
+[fx][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$dur" "salida/$2.mp4"
+  rm -rf "$frames" stills salida/sfx-tmp.wav
+}
+
+if [[ "$QUIERO" == confirmaciones ]]; then
+  # Video 4, "Mira cómo suben las confirmaciones": el panel del cliente dibujado con datos de demostración
+  efectos_y_musica confirmaciones.html "04 - confirmaciones" -6dB
+fi
+
+if [[ "$QUIERO" == playlist ]]; then
+  # Video 6, "Elige tu XV por tu playlist": las 8 plantillas de XV años (capturas de shots/)
+  efectos_y_musica playlist-xv.html "06 - playlist-xv" -6dB
 fi
 
 if [[ "$QUIERO" == oaxaca ]]; then

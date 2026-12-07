@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Mira cómo suben las confirmaciones</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 4 de "Publicaciones para ganar alcance": las confirmaciones subiendo día a día en el panel (12 s).
+     El panel está dibujado aquí con los textos y colores del panel del cliente (dashboard/client), con datos de demostración. */
+  #sc0 { visibility: visible; }
+  .sc.warm { background: radial-gradient(120% 80% at 50% 25%, #fff 0%, var(--ivory) 45%, #f3e3cc 100%); }
+  :root { --pf: #2a1a2b; --muted: #737373; --border: #e5e5e5; --c2: #009689; }
+
+  /* Gancho */
+  #k1 { top: 420px; font-size: 60px; font-weight: 500; color: var(--gold-pale); }
+  #k2 { top: 560px; font-family: GreatVibes; font-weight: 400; font-size: 210px; line-height: 1; color: var(--gold); }
+  #k3 { top: 800px; font-family: Cormorant; font-size: 132px; line-height: 1; color: var(--ivory); }
+  #k4 { top: 1120px; font-size: 230px; }
+
+  /* Contador encima del panel */
+  #day { top: 90px; width: max-content; display: flex; align-items: center; gap: 18px; padding: 16px 36px; border-radius: 999px; background: var(--ink); color: var(--ivory); font-size: 46px; box-shadow: 0 16px 40px #2a1a2b44; }
+  #day small { font-size: 30px; font-weight: 500; color: var(--gold); letter-spacing: 3px; }
+  #dayname { display: inline-block; min-width: 230px; text-align: left; }
+  #big { top: 190px; font-family: Cormorant; font-size: 230px; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  #bigl { top: 410px; font-size: 44px; font-weight: 500; color: #6a566b; }
+  #bigl b { color: #1f9d6b; }
+
+  /* Teléfono con el panel */
+  .phone.st { width: 600px; height: 1300px; top: 500px; padding: 16px; border-radius: 92px; box-shadow: 0 0 0 3px #4b3a4c, 0 50px 110px #2a1a2b55; }
+  .phone.st .screen { border-radius: 76px; background: #fafafa; text-align: left; color: #0a0a0a; font-family: Geist, 'Noto Color Emoji', sans-serif; }
+  .bar { position: absolute; left: 0; right: 0; top: 0; height: 150px; padding: 72px 30px 0; display: flex; align-items: center; gap: 14px; background: #fff; border-bottom: 2px solid var(--border); font-size: 30px; }
+  .phone .screen .bar img { position: static; width: 46px; height: 46px; }
+  .bar span { color: var(--muted); font-weight: 400; }
+  .body { position: absolute; left: 22px; right: 22px; top: 172px; }
+  .cardp { background: #fff; border: 2px solid var(--border); border-radius: 22px; padding: 24px 24px 22px; margin-bottom: 18px; box-shadow: 0 2px 4px #0000000a; }
+  .cardp h3 { font-size: 30px; letter-spacing: -.5px; }
+  .cardp p.d { font-size: 19px; font-weight: 400; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .stat { border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+  .stat dt { font-size: 18px; font-weight: 400; color: var(--muted); }
+  .stat dd { font-size: 44px; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat.hl { border-color: #1f9d6b55; background: #1f9d6b0d; }
+  .prog { margin-top: 16px; }
+  .prog .l { display: flex; justify-content: space-between; font-size: 19px; }
+  .prog .l span { color: var(--muted); font-weight: 400; }
+  .prog .l b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .prog .tr { height: 10px; border-radius: 99px; background: #f5f5f5; margin-top: 8px; overflow: hidden; }
+  .prog .fl { height: 100%; width: 100%; border-radius: 99px; background: var(--c2); transform-origin: 0 50%; transform: scaleX(0); }
+  .chart { display: flex; align-items: flex-end; gap: 14px; height: 150px; margin-top: 16px; padding-bottom: 2px; border-bottom: 2px solid var(--border); }
+  .chart .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .chart .col i { display: block; border-radius: 6px 6px 0 0; transform-origin: 50% 100%; transform: scaleY(0); }
+  .chart .col i.y { background: var(--c2); }
+  .chart .col i.n { background: #d4d4d4; border-radius: 6px 6px 0 0; }
+  .days { display: flex; gap: 14px; margin-top: 6px; }
+  .days span { flex: 1; text-align: center; font-size: 16px; font-weight: 400; color: var(--muted); }
+  .legend { display: flex; gap: 20px; font-size: 16px; font-weight: 400; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+  .ans { position: relative; height: 270px; overflow: hidden; margin-top: 6px; }
+  .ansl { position: absolute; left: 0; right: 0; top: 0; }
+  .row3 { display: flex; justify-content: space-between; align-items: center; height: 88px; border-bottom: 2px solid #f0f0f0; }
+  .row3 b { display: block; font-size: 23px; font-weight: 500; }
+  .row3 small { display: block; font-size: 16px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .badge { font-size: 17px; font-weight: 500; padding: 5px 14px; border-radius: 8px; background: var(--pf); color: #fafafa; white-space: nowrap; }
+  .badge.no { background: #f5f5f5; color: #262626; }
+
+  /* Avisos de cada respuesta */
+  .toast { top: 1790px; width: max-content; display: flex; align-items: center; gap: 18px; padding: 20px 34px 20px 20px; border-radius: 999px; background: #fff; box-shadow: 0 20px 50px #2a1a2b40; font-size: 38px; }
+  .toast i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #1f9d6b; color: #fff; font-style: normal; font-size: 36px; }
+  .toast i.no { background: #a3a3a3; }
+  .toast span { font-weight: 500; color: #6a566b; }
+
+  /* Cierre */
+  #o1 { top: 300px; font-family: Cormorant; font-size: 128px; line-height: 1; }
+  #o2 { top: 590px; font-family: GreatVibes; font-weight: 400; font-size: 150px; line-height: 1; color: var(--rose); }
+  #o3 { top: 840px; width: max-content; font-size: 58px; padding: 26px 50px; border-radius: 999px; background: #1f9d6b; color: #fff; box-shadow: 0 20px 50px #1f9d6b55; }
+  #o4 { top: 1180px; width: 240px; }
+  #o5 { top: 1450px; }
+  #o6 { top: 1640px; font-size: 44px; font-weight: 500; color: #6a566b; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc dark" id="sc0">
+    <div class="h" id="k1">El lunes mandaste tu invitación…</div>
+    <div class="h" id="k2">mira cómo suben</div>
+    <div class="h" id="k3">las confirmaciones</div>
+    <div class="h emo" id="k4">📈</div>
+  </section>
+
+  <section class="sc warm" id="sc1">
+    <div id="day" class="h"><small id="dayn">DÍA 1</small><span id="dayname">Lunes</span></div>
+    <div id="big" class="h">0</div>
+    <div id="bigl" class="h"><b>✓</b> personas confirmadas</div>
+    <div class="phone st" id="ph">
+      <div class="screen">
+        <div class="bar"><img src="assets/convite-icon.png"><b>Panel</b><span>· Mis invitaciones</span></div>
+        <div class="body">
+          <div class="cardp">
+            <h3>XV de Ximena</h3>
+            <p class="d">Evento: 23 de enero de 2027 · Faltan 46 días · Confirmar antes del 9 de enero</p>
+            <dl class="stats">
+              <div class="stat"><dt>Asistirán</dt><dd id="v-att">0</dd></div>
+              <div class="stat"><dt>No asistirán</dt><dd id="v-dec">0</dd></div>
+              <div class="stat"><dt>Pendientes</dt><dd id="v-pen">60</dd></div>
+              <div class="stat hl"><dt>Personas confirmadas</dt><dd id="v-ppl">0</dd></div>
+            </dl>
+            <div class="prog"><div class="l"><span>Invitaciones abiertas</span><b id="v-opn">0 de 60</b></div><div class="tr"><div class="fl" id="f-opn"></div></div></div>
+            <div class="prog"><div class="l"><span>Invitados que respondieron</span><b id="v-res">0 de 60</b></div><div class="tr"><div class="fl" id="f-res"></div></div></div>
+          </div>
+          <div class="cardp">
+            <h3 style="font-size:24px">Respuestas de los últimos 7 días</h3>
+            <div class="chart" id="chart"></div>
+            <div class="days" id="days"></div>
+            <div class="legend"><span><i style="background:var(--c2)"></i>Asistirán</span><span><i style="background:#d4d4d4"></i>No asistirán</span></div>
+          </div>
+          <div class="cardp" style="padding-bottom:6px">
+            <h3 style="font-size:24px">Últimas respuestas</h3>
+            <div class="ans"><div class="ansl" id="ans"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="toasts"></div>
+  </section>
+
+  <section class="sc ivory" id="sc2">
+    <div class="h" id="o1">Sin llamadas ni perseguir a nadie</div>
+    <div class="h" id="o2">ellos confirman solos</div>
+    <div class="h" id="o3">142 confirmados en 7 días <span class="emo">✨</span></div>
+    <img class="logo h" id="o4" src="assets/convite-icon.png">
+    <div class="word h" id="o5">Convite</div>
+    <div class="h" id="o6">Invitaciones digitales</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-confirmaciones.js"></script>
+</body>
+</html>
