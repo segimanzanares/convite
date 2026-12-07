@@ -21,6 +21,45 @@ it('lists every plan for an admin', function () {
             ->has('features', count(PlanFeature::cases())));
 });
 
+it('lists only the plans of the filtered type', function () {
+    Plan::factory()->create();
+    $printables = Plan::factory()->create(['type' => PlanType::Printables]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.plans.index', ['type' => 'printables']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('plans', 1)
+            ->where('plans.0.id', $printables->id)
+            ->where('filters.type', 'printables'));
+});
+
+it('ignores an unknown plan type filter', function () {
+    Plan::factory()->count(2)->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.plans.index', ['type' => 'photo_booth']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('plans', 2)
+            ->where('filters.type', null));
+});
+
+it('returns to the filtered list after updating a plan', function () {
+    $plan = Plan::factory()->create(['type' => PlanType::Printables]);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.plans.update', [$plan, 'type' => 'printables']), [
+            'name' => 'Imprimibles',
+            'type' => 'printables',
+            'slug' => $plan->slug,
+            'price' => '500',
+            'sort_order' => '0',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('admin.plans.index', ['type' => 'printables']));
+});
+
 it('creates a plan with its features', function () {
     $this->actingAs(User::factory()->create())
         ->post(route('admin.plans.store'), [

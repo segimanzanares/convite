@@ -12,11 +12,17 @@ class PlanService
     /**
      * Every plan in the order they are shown, with the number of orders that use each one.
      *
+     * @param  array{type: ?PlanType}  $filters
      * @return Collection<int, Plan>
      */
-    public function all(): Collection
+    public function all(array $filters): Collection
     {
-        return Plan::query()->withCount('orders')->orderBy('sort_order')->orderBy('price')->get();
+        return Plan::query()
+            ->withCount('orders')
+            ->when($filters['type'], fn ($query, PlanType $type) => $query->where('type', $type))
+            ->orderBy('sort_order')
+            ->orderBy('price')
+            ->get();
     }
 
     /**

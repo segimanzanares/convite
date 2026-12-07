@@ -1,5 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
-import { PlusIcon } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { PlusIcon, XIcon } from 'lucide-react';
 import {
     create,
     index,
@@ -9,22 +9,46 @@ import {
 import DataTable from '@/components/data-table';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import UrlModal from '@/components/url-modal';
-import type { Plan, PlanFeature } from '@/types';
+import { useListQuery } from '@/hooks/use-list-query';
+import { planTypeLabels } from '@/lib/labels';
+import type { Plan, PlanFeature, PlanType } from '@/types';
 import PlanForm from './components/plan-form';
 import PlanRow from './components/plan-row';
 
+/** The query string keys of the list, kept while its modals are open. */
+const LIST_QUERY = ['type'] as const;
+
+/** Radix Select items cannot have an empty value, so "no filter" uses this one. */
+const ALL = 'all';
+
+type Filters = {
+    type: PlanType | null;
+};
+
 export default function PlansIndex({
     plans,
+    filters,
     modal,
     plan,
     features,
 }: {
     plans: Plan[];
+    filters: Filters;
     modal: 'create' | 'edit' | null;
     plan: Plan | null;
     features: PlanFeature[];
 }) {
+    const query = useListQuery(LIST_QUERY);
+    const isFiltered = Object.values(filters).some((value) => value !== null);
+
     return (
         <>
             <Head title="Planes" />
@@ -37,12 +61,14 @@ export default function PlansIndex({
                     />
 
                     <Button asChild>
-                        <Link href={create()} preserveScroll preserveState>
+                        <Link href={create({ query })} preserveScroll preserveState>
                             <PlusIcon />
                             Nuevo plan
                         </Link>
                     </Button>
                 </div>
+
+                <PlanFilters filters={filters} isFiltered={isFiltered} />
 
                 <DataTable
                     columns={[
@@ -53,18 +79,22 @@ export default function PlansIndex({
                         'Estado',
                         '',
                     ]}
-                    empty="Aún no hay planes."
+                    empty={
+                        isFiltered
+                            ? 'Ningún plan coincide con los filtros.'
+                            : 'Aún no hay planes.'
+                    }
                     isEmpty={plans.length === 0}
                 >
                     {plans.map((plan) => (
-                        <PlanRow key={plan.id} plan={plan} />
+                        <PlanRow key={plan.id} plan={plan} query={query} />
                     ))}
                 </DataTable>
             </div>
 
             <UrlModal
                 content={modal === 'edit' ? plan : modal}
-                closeHref={index()}
+                closeHref={index({ query })}
                 title={(shown) =>
                     shown === 'create' ? 'Nuevo plan' : 'Editar plan'
                 }
@@ -78,14 +108,14 @@ export default function PlansIndex({
                     shown !== 'create' ? (
                         <PlanForm
                             key={shown.id}
-                            formRequest={update.form(shown.id)}
+                            formRequest={update.form(shown.id, { query })}
                             submitLabel="Guardar"
                             features={features}
                             defaultValues={shown}
                         />
                     ) : (
                         <PlanForm
-                            formRequest={store.form()}
+                            formRequest={store.form({ query })}
                             submitLabel="Crear plan"
                             features={features}
                         />
@@ -93,6 +123,71 @@ export default function PlansIndex({
                 }
             </UrlModal>
         </>
+    );
+}
+
+/** Filters the plans by type. */
+function PlanFilters({
+    filters,
+    isFiltered,
+}: {
+    filters: Filters;
+    isFiltered: boolean;
+}) {
+    const apply = (changes: Partial<Record<keyof Filters, string | null>>) => {
+        const next = {
+            ...filters,
+            ...Object.fromEntries(
+                Object.entries(changes).map(([key, value]) => [
+                    key,
+                    value === ALL ? null : value,
+                ]),
+            ),
+        };
+
+        router.get(
+            index({ query: next }),
+            {},
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
+
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            <Select
+                value={filters.type ?? ALL}
+                onValueChange={(type) => apply({ type })}
+            >
+                <SelectTrigger aria-label="Tipo" className="w-full sm:w-44">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value={ALL}>Todos los tipos</SelectItem>
+                    {Object.entries(planTypeLabels).map(
+                        ([type, label]) => (
+                            <SelectItem key={type} value={type}>
+                                {label}
+                            </SelectItem>
+                        ),
+                    )}
+                </SelectContent>
+            </Select>
+
+            {isFiltered && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                        apply({
+                            type: null,
+                        })
+                    }
+                >
+                    <XIcon />
+                    Quitar filtros
+                </Button>
+            )}
+        </div>
     );
 }
 

@@ -13,15 +13,25 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { formatMoney } from '@/lib/format';
 import { planFeatureLabels, planTypeLabels } from '@/lib/labels';
 import type { Plan } from '@/types';
+import type { QueryParams } from '@/wayfinder';
 
-/** On small screens the price, invitations and features collapse under the name and the actions into a menu. */
-export default function PlanRow({ plan }: { plan: Plan }) {
+/**
+ * On small screens the price, invitations and features collapse under the name and the actions into a menu. The
+ * list's query (its filter) goes along on the edit and delete requests, so they return to the same list.
+ */
+export default function PlanRow({
+    plan,
+    query,
+}: {
+    plan: Plan;
+    query: QueryParams;
+}) {
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
     const isSold = (plan.orders_count ?? 0) > 0;
 
     const onConfirmDelete = () =>
         new Promise((resolve) =>
-            router.delete(destroy(plan.id), {
+            router.delete(destroy(plan.id, { query }), {
                 preserveScroll: true,
                 onFinish: resolve,
             }),
@@ -84,7 +94,7 @@ export default function PlanRow({ plan }: { plan: Plan }) {
                 <div className="hidden items-center justify-end gap-2 md:flex">
                     <Button variant="outline" size="icon" asChild>
                         <Link
-                            href={edit(plan.id)}
+                            href={edit(plan.id, { query })}
                             preserveScroll
                             preserveState
                             aria-label={`Editar ${plan.name}`}
@@ -107,7 +117,7 @@ export default function PlanRow({ plan }: { plan: Plan }) {
 
                 <RowActionsMenu label={`Acciones de ${plan.name}`}>
                     <DropdownMenuItem asChild>
-                        <Link href={edit(plan.id)} preserveScroll preserveState>
+                        <Link href={edit(plan.id, { query })} preserveScroll preserveState>
                             <PencilIcon />
                             Editar
                         </Link>
