@@ -16,6 +16,8 @@
 #   ./build.sh playlist -> video 6, "Elige tu XV por tu playlist" (06 - playlist-xv.mp4)
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
+#   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
+#                          antes: node capture-scroll.mjs baby-shower-osito
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -184,6 +186,25 @@ if [[ "$QUIERO" == oaxaca ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-oaxaca.mp4"
   rm -rf frames-oaxaca stills salida/sfx-oaxaca.wav
+fi
+
+if [[ "$QUIERO" == osito ]]; then
+  # La demo usa la canción de revelacion-osito (public/invitations/revelacion-osito/music.mp3); entra en 7.35 s, para que
+  # el golpe de 8.3 s, tras un compás tranquilo, caiga en el toque a "Despertar al osito" (segundo 0.95 del video).
+  # Es una canción suave: sube 6 dB para quedar al nivel de los otros videos.
+  PAGE=scroll-osito.html FRAMES=frames-osito node render.mjs
+  PAGE=scroll-osito.html node sfx.mjs salida/sfx-osito.wav
+  DUR=$(PAGE=scroll-osito.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-osito/f%05d.jpg -ss 7.35 -i ../../public/invitations/revelacion-osito/music.mp3 -i salida/sfx-osito.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=6dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-osito.mp4"
+  rm -rf frames-osito stills salida/sfx-osito.wav
 fi
 
 ls -la salida
