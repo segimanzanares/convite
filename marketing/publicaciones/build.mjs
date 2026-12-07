@@ -1,4 +1,4 @@
-// Genera las imágenes de las publicaciones 1, 9, 12, 16, 19 y 20 de "Publicaciones para ganar alcance",
+// Genera las imágenes de las publicaciones 1, 3, 9, 10, 12, 14, 16, 19 y 20 de "Publicaciones para ganar alcance",
 // y la del servicio de video semblanza.
 //   node publicaciones/build.mjs            -> todas
 //   node publicaciones/build.mjs 16 20      -> solo esas (la 12 usa la portada de la 9: genera la 9 antes)
@@ -628,11 +628,275 @@ const P12 = [
      ${stickerSpot(1410, 'Caja de preguntas: “Cuéntanos”')}`),
 ];
 
+// ---------------------------------------------------------------- 3
+/** Una tabla para llenar: qué, cuánto (para 20 personas) y una línea vacía para el nombre. */
+const fillTable = (rows, filled = [], rowPad = 22) => `<div class="card" style="width:100%;padding:14px 40px 22px;color:var(--ink)">
+  <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;padding:18px 0 14px;font-size:20px;letter-spacing:.18em;color:var(--gold-deep);font-weight:600"><span>QUÉ</span><span>CUÁNTO</span><span>LO LLEVA</span></div>
+  ${rows.map(([emo, what, much], i) => `<div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;align-items:end;padding:${rowPad}px 0 ${rowPad - 4}px;border-top:1px solid rgba(223,163,63,.3)">
+    <span style="display:flex;align-items:center;gap:16px;font-size:32px;font-weight:600"><span class="emo" style="font-size:36px">${emo}</span>${what}</span>
+    <span style="font-size:27px;color:var(--muted);font-weight:500">${much}</span>
+    <span style="height:52px;border-bottom:3px dotted rgba(185,122,31,.55);position:relative">${filled[i] ? `<span class="script" style="position:absolute;left:6px;bottom:-2px;font-size:50px;color:var(--rose);white-space:nowrap;transform:rotate(-3deg)">${filled[i]}</span>` : ''}</span>
+  </div>`).join('')}
+</div>`;
+
+const FOOD = [['🍹', 'Ponche', '10 litros'], ['☕', 'Atole', '5 litros'], ['🫔', 'Tamales', '50 piezas'], ['🥖', 'Bolillos', '20 piezas'], ['🍩', 'Buñuelos', '30 piezas'], ['🍰', 'Postre', '1 o 2']];
+const BASICS = [['🥤', 'Refrescos', '10 litros'], ['💧', 'Agua', '10 litros'], ['🧊', 'Hielo', '10 kilos'], ['🍽️', 'Platos y vasos', '40 de cada uno'], ['🥄', 'Cucharas y servilletas', '50 y 100'], ['🗑️', 'Bolsas de basura', '1 rollo']];
+const POSADA = [['🪅', 'Piñata', '1 (2 si hay muchos niños)'], ['🍬', 'Colación', '1 bolsita por niño'], ['🎁', 'Aguinaldos', '1 por niño'], ['🕯️', 'Velitas', '1 por persona'], ['📜', 'Letanía', '3 copias'], ['🔊', 'Bocina y luces', '1 de cada una']];
+
+function table3(n, title, emo, rows) {
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${n} / 8</div>
+    <div style="position:absolute;top:110px;left:90px;right:90px">
+      <div class="eyebrow">Para 20 personas · 6 niños</div>
+      <h2 class="serif" style="font-size:92px;line-height:1;margin-top:16px">${title} <span class="emo" style="font-size:66px">${emo}</span></h2>
+    </div>
+    <div style="position:absolute;top:330px;left:80px;right:80px">${fillTable(rows, [], 38)}</div>
+    <p style="position:absolute;left:96px;right:96px;bottom:92px;text-align:center;font-size:26px;color:var(--muted);font-weight:500">Tómale captura, escribe los nombres y mándala al grupo <span class="emo">📲</span></p>
+  </div>`;
+}
+
+const bubble = (text, { mine = false, who = '', time = '9:41' } = {}) => `<div style="${mine ? 'margin-left:auto;background:#d9f4cf;border-radius:22px 22px 6px 22px' : 'background:#fff;border-radius:22px 22px 22px 6px'};max-width:620px;width:fit-content;padding:14px 22px 10px;margin-top:16px;box-shadow:0 2px 0 rgba(0,0,0,.08);color:var(--ink)">
+  ${who ? `<div style="font-size:22px;font-weight:600;color:${who[1]}">${who[0]}</div>` : ''}
+  <div style="font-size:29px;font-weight:500;line-height:1.3">${text}</div>
+  <div style="font-size:19px;color:var(--muted);text-align:right;margin-top:2px">${time}${mine ? ' ✓✓' : ''}</div></div>`;
+
+const ruleRow = (emo, what, much) => `<div style="display:flex;align-items:center;gap:22px;padding:40px 0;border-bottom:1px solid rgba(223,163,63,.3)">
+  <span class="emo" style="font-size:44px">${emo}</span><span style="flex:1;font-size:36px;font-weight:600">${what}</span><span class="serif" style="font-size:46px;color:var(--gold-deep)">${much}</span></div>`;
+
+const P3 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Temporada de posadas</div>
+      <h1 class="serif" style="font-size:118px;line-height:.95;margin-top:30px">¿Quién lleva <span style="color:var(--gold)">qué</span> a la posada?</h1>
+      <p style="font-size:36px;font-weight:500;margin-top:28px;color:var(--gold-pale)">Una tabla para llenar y mandar al grupo</p>
+    </div>
+    <div style="position:absolute;left:110px;top:700px;width:600px;transform:rotate(-4deg)">
+      ${fillTable(FOOD.slice(0, 4), ['Tía Lupita', '', 'Fam. López'])}
+    </div>
+    <div class="emo" style="position:absolute;right:120px;top:760px;font-size:150px;transform:rotate(10deg)">🫔</div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Desliza →</div>
+  </div>`,
+  `<div class="slide light"><div class="frame"></div>
+    <div class="count">2 / 8</div>
+    <div style="position:absolute;top:130px;left:96px;right:96px">
+      <div class="eyebrow">Cómo usarla</div>
+      <h2 class="serif" style="font-size:96px;line-height:1;margin-top:18px">Así de fácil <span class="emo" style="font-size:70px">👇</span></h2>
+    </div>
+    <div style="position:absolute;top:400px;left:96px;right:96px;display:flex;flex-direction:column;gap:96px">
+      ${[['📸', 'Tómale captura', 'a las láminas 3, 4 y 5. Las cantidades son para 20 personas.'],
+        ['✏️', 'Escribe los nombres', 'con el lápiz de tu galería o del editor de WhatsApp.'],
+        ['📲', 'Mándala al grupo', 'y que cada quien se apunte en lo que va a llevar.']]
+        .map(([emo, t, d], i) => `<div style="display:flex;gap:34px;align-items:flex-start">
+          <span class="badge" style="flex:none">${i + 1}</span>
+          <div><div class="serif" style="font-size:68px;line-height:1">${t} <span class="emo" style="font-size:46px">${emo}</span></div>
+          <p style="font-size:35px;line-height:1.38;color:var(--muted);font-weight:500;margin-top:14px">${d}</p></div></div>`).join('')}
+    </div>
+  </div>`,
+  table3(3, 'La comida', '🫔', FOOD),
+  table3(4, 'Bebidas y básicos', '🧊', BASICS),
+  table3(5, 'La posada', '🪅', POSADA),
+  `<div class="slide light"><div class="frame"></div>
+    <div class="count">6 / 8</div>
+    <div style="position:absolute;top:110px;left:96px;right:96px">
+      <div class="eyebrow">Así se ve en el grupo</div>
+      <h2 class="serif" style="font-size:88px;line-height:1;margin-top:16px">Cada quien se apunta</h2>
+    </div>
+    <div style="position:absolute;top:330px;left:80px;right:80px;bottom:90px;padding:30px 34px;border-radius:30px;background:#efe6da;overflow:hidden">
+      <div style="text-align:center;font-size:22px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.7);width:fit-content;margin:0 auto;padding:8px 20px;border-radius:12px">Posada familia López <span class="emo">🎄</span></div>
+      <div style="margin-left:auto;width:430px;margin-top:20px;background:#d9f4cf;border-radius:22px 22px 6px 22px;padding:12px;box-shadow:0 2px 0 rgba(0,0,0,.08)">
+        <div style="border-radius:14px;overflow:hidden;height:250px;position:relative;background:var(--ivory)">
+          <div style="position:absolute;left:0;top:-4px;width:660px;transform:scale(.6);transform-origin:top left">${fillTable(FOOD.slice(0, 5), ['Tía Lupita', 'Abuela', 'Fam. López'])}</div>
+        </div>
+        <div style="font-size:27px;font-weight:500;padding:12px 8px 0;color:var(--ink)">Apúntense, que no queremos 5 ollas de pozole <span class="emo">😅</span></div>
+        <div style="font-size:19px;color:var(--muted);text-align:right">9:41 ✓✓</div>
+      </div>
+      ${bubble('Yo llevo los buñuelos <span class="emo">🍩</span>', { who: ['Prima Vero', '#b84c74'], time: '9:43' })}
+      ${bubble('Hielo y refrescos, como siempre <span class="emo">🧊</span>', { who: ['Tío Juan', '#2f8f5b'], time: '9:44' })}
+      ${bubble('Yo la piñata <span class="emo">🪅</span>', { who: ['Abuela', '#b97a1f'], time: '9:46' })}
+    </div>
+  </div>`,
+  `<div class="slide light"><div class="frame"></div>
+    <div class="count">7 / 8</div>
+    <div style="position:absolute;top:110px;left:96px;right:96px">
+      <div class="eyebrow">¿Son más o menos?</div>
+      <h2 class="serif" style="font-size:90px;line-height:1;margin-top:16px">Calcula por persona</h2>
+    </div>
+    <div class="card" style="position:absolute;top:360px;left:96px;right:96px;padding:10px 48px 20px">
+      ${ruleRow('🫔', 'Tamales', '2 a 3')}${ruleRow('🍹', 'Ponche', '½ litro')}${ruleRow('🥤', 'Refresco y agua', '1 litro')}${ruleRow('🧊', 'Hielo', '½ kilo')}${ruleRow('🍩', 'Buñuelos', '1 a 2')}
+    </div>
+    <p style="position:absolute;left:96px;right:96px;bottom:96px;text-align:center;font-size:28px;color:var(--muted);font-weight:500">Los niños, la mitad · Mejor que sobre a que falte</p>
+  </div>`,
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:170px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y en tu familia…</div>
+      <h2 class="serif" style="font-size:100px;line-height:1;margin-top:20px">¿quién siempre lleva el hielo?</h2>
+    </div>
+    <div class="emo" style="position:absolute;left:50%;top:560px;transform:translateX(-50%) rotate(-8deg);font-size:190px">🧊</div>
+    <div style="position:absolute;top:880px;left:96px;right:96px;text-align:center;font-size:40px;line-height:1.35;font-weight:500">
+      Etiquétalo en comentarios <span class="emo">👇</span><br><span style="color:var(--gold)">Y manda la tabla al grupo</span>
+    </div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:110px;height:110px">
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 10
+function phrase10(n, when, title, text, why) {
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${n + 1} / 8</div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div style="display:flex;align-items:center;gap:26px"><span class="badge">${n}</span><div class="eyebrow">${when}</div></div>
+      <h2 class="serif" style="font-size:88px;line-height:1;margin-top:34px">${title}</h2>
+    </div>
+    <div class="card" style="position:absolute;top:520px;left:96px;right:96px;padding:64px 60px 60px;border-left:12px solid var(--gold)">
+      <div class="serif" style="position:absolute;top:-40px;left:40px;font-size:200px;line-height:1;color:var(--gold)">“</div>
+      <p style="font-size:50px;line-height:1.38;font-weight:500">${text}</p>
+    </div>
+    <div style="position:absolute;left:96px;right:96px;bottom:110px;display:flex;gap:20px;align-items:flex-start">
+      <span class="emo" style="font-size:40px">💡</span>
+      <p style="font-size:34px;line-height:1.38;color:var(--muted);font-weight:500"><b style="color:var(--ink)">Por qué funciona:</b> ${why}</p>
+    </div>
+  </div>`;
+}
+
+const doRow = (ok, t) => `<div style="display:flex;align-items:center;gap:22px;padding:28px 0;font-size:33px;font-weight:500;border-bottom:1px solid rgba(223,163,63,.25)">
+  <span style="flex:none;width:50px;height:50px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;${ok ? 'background:#2f8f5b;color:#fff' : 'background:#f3dbe4;color:var(--rose)'}">${ok ? '✓' : '✕'}</span>${t}</div>`;
+
+const P10 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Para copiar y pegar</div>
+      <h1 class="serif" style="font-size:108px;line-height:.95;margin-top:30px">Cómo pedir que confirmen <span style="color:var(--gold)">sin sonar grosero</span></h1>
+    </div>
+    <div style="position:absolute;top:700px;left:110px;right:110px">
+      <div style="width:fit-content;background:#fff;color:var(--ink);border-radius:22px 22px 22px 6px;padding:20px 28px;font-size:34px;font-weight:600;position:relative;transform:rotate(-3deg)">
+        ¿Vienes o no vienes? Urge.
+        <div style="position:absolute;left:14px;right:14px;top:50%;height:5px;background:var(--rose);border-radius:9px;transform:rotate(-4deg)"></div>
+      </div>
+      <div style="margin-left:auto;margin-top:46px;width:640px;background:#d9f4cf;color:var(--ink);border-radius:22px 22px 6px 22px;padding:20px 28px;font-size:34px;font-weight:600;line-height:1.3;transform:rotate(2deg)">
+        ¿Nos confirmas antes del viernes? Nos encantaría verte <span class="emo">💛</span>
+        <div style="position:absolute;right:-26px;top:-30px;width:70px;height:70px;border-radius:50%;background:#2f8f5b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px">✓</div>
+      </div>
+    </div>
+    <div class="pill" style="position:absolute;left:96px;bottom:96px;border:2px solid rgba(223,163,63,.6);color:var(--ivory)">5 frases</div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Desliza →</div>
+  </div>`,
+  phrase10(1, 'En la invitación', 'Con fecha y con cariño',
+    'Tu presencia es muy importante para nosotros. Te pedimos confirmar antes del 15 de enero para preparar todo con cariño.',
+    'da una fecha exacta y una razón, sin sonar a trámite.'),
+  phrase10(2, 'Cuando los lugares están contados', 'Di cuántos, sin decir “no traigas a nadie”',
+    'Hemos reservado 2 lugares en su honor. ¿Nos confirman antes del 15 de enero?',
+    'el número queda claro y nadie se siente regañado.'),
+  phrase10(3, 'El primer recordatorio', 'La prisa es del salón, no tuya',
+    '¡Hola, tía! Estamos cerrando la lista con el salón este viernes. ¿Nos confirmas si vienen? Nos encantaría verlos <span class="emo">💛</span>',
+    'la fecha límite tiene un motivo y el mensaje termina en algo bonito.'),
+  phrase10(4, 'Al que todavía no contesta', 'Quítale la pena de decir que no',
+    'Sé que estos días andan a mil <span class="emo">😅</span> Solo necesito un sí o un no antes del jueves para dar el número final. ¡Cualquier respuesta está bien!',
+    'mucha gente no contesta porque no sabe cómo decir que no puede ir.'),
+  phrase10(5, 'Para la familia, con humor', 'En confianza, una broma',
+    'Confirma antes del domingo o la tía Lupita se queda con tu lugar… y con tu postre <span class="emo">🍰</span>',
+    'en confianza, el humor recuerda sin presionar. Con los demás, mejor la 3.'),
+  `<div class="slide light"><div class="frame"></div>
+    <div class="count">7 / 8</div>
+    <div style="position:absolute;top:110px;left:96px;right:96px">
+      <div class="eyebrow">Para que sí contesten</div>
+      <h2 class="serif" style="font-size:90px;line-height:1;margin-top:16px">Lo que funciona y lo que no</h2>
+    </div>
+    <div class="card" style="position:absolute;top:390px;left:96px;right:96px;padding:16px 46px 24px">
+      ${doRow(true, 'Una fecha exacta, no “lo antes posible”')}
+      ${doRow(true, 'Un mensaje a cada quien, no en el grupo')}
+      ${doRow(true, 'Decir para qué: el salón, la comida, las mesas')}
+      ${doRow(true, 'Un botón para confirmar en un toque')}
+      ${doRow(false, '“Urge que me digas”')}
+      ${doRow(false, '“Si no confirmas, no entras”')}
+      ${doRow(false, 'Preguntar frente a todo el grupo')}
+    </div>
+  </div>`,
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:200px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y tú…</div>
+      <h2 class="serif" style="font-size:110px;line-height:1;margin-top:24px">¿cuál vas a usar?</h2>
+    </div>
+    <div style="position:absolute;top:620px;left:0;right:0;display:flex;justify-content:center;gap:26px">
+      ${[1, 2, 3, 4, 5].map((n) => `<span class="badge" style="background:transparent;border:3px solid var(--gold);width:110px;height:110px;font-size:52px">${n}</span>`).join('')}
+    </div>
+    <div style="position:absolute;top:840px;left:96px;right:96px;text-align:center;font-size:40px;line-height:1.35;font-weight:500">
+      Cuéntanos el número <span class="emo">👇</span><br><span style="color:var(--gold)">Y mándasela a quien anda persiguiendo confirmaciones</span>
+    </div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:110px;height:110px">
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 14
+const THEMES = [
+  { name: 'Jardín encantado', emo: '🌷', shot: 'xv-jardin-01', idea: 'Un cuento entre flores, arcos y enredaderas.',
+    palette: ['#FFFDF8', '#A8894A', '#8FA382', '#E8C4C4'], decor: ['Arco de flores en la entrada', 'Luces colgantes entre los árboles', 'Flores silvestres en cada mesa'], look: 'Rosa palo o verde menta, con flores bordadas' },
+  { name: 'Noche celestial', emo: '🌙', shot: 'xv-celestial-01', idea: 'Una fiesta bajo la luna y un cielo lleno de estrellas.',
+    palette: ['#1E1A4A', '#7C73B1', '#C9CCD6', '#E5D3A1'], decor: ['Techo de luces que parecen estrellas', 'Una luna gigante para las fotos', 'Centros de mesa con esferas plateadas'], look: 'Azul noche o lila, con brillos' },
+  { name: 'Noche disco', emo: '🪩', shot: 'xv-disco-01', idea: 'Bola disco, luces de neón y la pista llena toda la noche.',
+    palette: ['#0D0816', '#FF4CC8', '#22D3EE', '#C9C9D1'], decor: ['Bola disco sobre la pista', 'Su nombre en un letrero de neón', 'Pulseras luminosas para los invitados'], look: 'Plateado o fucsia, con lentejuelas' },
+  { name: 'Aurora', emo: '👑', shot: 'xv-aurora-01', idea: 'Degradados de lila y rosa, como el cielo al amanecer.',
+    palette: ['#FCFBFF', '#7B3DE9', '#C9B8F5', '#F3C4DC'], decor: ['Telas en degradado lila y rosa', 'Globos tornasol', 'Una corona como símbolo de la noche'], look: 'Lila o tornasol, con corona' },
+  { name: 'Cristal', emo: '❄️', shot: 'xv-cristal-01', idea: 'Destellos azules, candelabros y un aire de invierno.',
+    palette: ['#F7FAFD', '#3477B5', '#D6E8F5', '#B8C2CE'], decor: ['Candelabros de cristal', 'Copos y destellos colgantes', 'Mantelería plateada'], look: 'Azul cielo o plata, de princesa de invierno' },
+  { name: 'Mariposas', emo: '🦋', shot: 'xv-mariposas-01', idea: 'Una nueva etapa que despega, en lila y rosa.',
+    palette: ['#FBF6FC', '#A8509E', '#E3CDEB', '#F6D5C4'], decor: ['Mariposas colgantes en la entrada', 'Un muro de flores para las fotos', 'Velas en tonos pastel'], look: 'Lila, con mariposas aplicadas' },
+  { name: 'París', emo: '🗼', shot: 'xv-paris-01', idea: 'La Torre Eiffel, globos y un toque francés.',
+    palette: ['#FDF5F8', '#BC3F74', '#BFE3D7', '#2B2328'], decor: ['Una Torre Eiffel iluminada', 'Mesa de macarons y postres', 'Toldo a rayas en la mesa principal'], look: 'Rosa, con detalles en negro' },
+  { name: 'Rosas', emo: '🌹', shot: 'xv-rosas-01', idea: 'Elegante y romántica, como una rosa que abre.',
+    palette: ['#FDF6F5', '#A8304A', '#F2D4D4', '#8FA38A'], decor: ['Un pasillo de pétalos', 'Arreglos de rosas rojas', 'Candelabros con velas'], look: 'Rojo o rosa palo' },
+];
+
+const label14 = (t) => `<div style="font-size:21px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600;text-transform:uppercase;margin-top:34px">${t}</div>`;
+
+const P14 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px;text-align:center">
+      <div class="eyebrow">XV años</div>
+      <h1 class="serif" style="font-size:120px;line-height:.95;margin-top:28px"><span style="color:var(--gold)">8 ideas</span> de temática para XV años</h1>
+    </div>
+    <div style="position:absolute;top:560px;left:0;right:0;height:560px">
+      ${THEMES.map((t, i) => phone(t.shot, `left:${48 + i * 116}px;top:${[90, 50, 20, 0, 0, 20, 50, 90][i]}px;transform:rotate(${(i - 3.5) * 4}deg);z-index:${[1, 2, 3, 4, 4, 3, 2, 1][i]}`, 180, t.shot === 'xv-aurora-01' ? 'center 8%' : 'top')).join('')}
+    </div>
+    <div class="pill" style="position:absolute;left:50%;transform:translateX(-50%);bottom:96px;background:var(--gold);color:var(--ink)"><span style="white-space:nowrap">Guárdala para elegir con calma <span class="emo">📌</span></span></div>
+  </div>`,
+  ...THEMES.map((t, i) => `<div class="slide light"><div class="frame"></div>
+    <div class="count">${i + 2} / 10</div>
+    <div style="position:absolute;top:0;bottom:0;left:96px;width:560px;display:flex;flex-direction:column;justify-content:center">
+      <div class="eyebrow">Idea ${i + 1}</div>
+      <h2 class="serif" style="font-size:${t.name.length > 12 ? 64 : 92}px;line-height:1;margin-top:16px;white-space:nowrap">${t.name} <span class="emo" style="font-size:60px">${t.emo}</span></h2>
+      <p style="font-size:32px;line-height:1.36;color:var(--muted);font-weight:500;margin-top:20px">${t.idea}</p>
+      ${label14('Paleta')}
+      <div style="display:flex;gap:16px;margin-top:14px">${t.palette.map((c) => `<span style="width:76px;height:76px;border-radius:50%;background:${c};box-shadow:0 0 0 4px #fff,0 8px 18px -6px rgba(42,26,43,.4)"></span>`).join('')}</div>
+      ${label14('Decora con')}
+      <div style="margin-top:6px">${t.decor.map((d) => `<div style="display:flex;gap:14px;font-size:29px;font-weight:500;line-height:1.3;padding:9px 0"><span style="color:var(--gold-deep)">✦</span>${d}</div>`).join('')}</div>
+      ${label14('Vestido')}
+      <p style="font-size:29px;font-weight:500;line-height:1.3;margin-top:10px">${t.look}</p>
+    </div>
+    ${phone(t.shot, 'right:60px;top:210px;transform:rotate(3deg)', 360, t.shot === 'xv-aurora-01' ? 'center 8%' : 'top')}
+    <div class="card" style="position:absolute;right:90px;bottom:120px;padding:16px 26px;font-size:24px;font-weight:600;display:flex;align-items:center;gap:12px;transform:rotate(-3deg)"><span class="emo" style="font-size:30px">💌</span>Su invitación</div>
+  </div>`),
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:150px;left:96px;right:96px;text-align:center">
+      <h2 class="serif" style="font-size:100px;line-height:1;white-space:nowrap">¿Con cuál <span style="color:var(--gold)">te quedas</span>?</h2>
+      <p style="font-size:38px;font-weight:500;margin-top:24px">Comenta el nombre de tu favorita <span class="emo">👇</span></p>
+    </div>
+    <div style="position:absolute;top:470px;left:150px;right:150px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px 20px">
+      ${THEMES.map((t) => `<div style="text-align:center"><img src="${shot(t.shot)}" style="width:100%;height:240px;object-fit:cover;object-position:${t.shot === 'xv-aurora-01' ? 'center 8%' : 'top'};border-radius:16px;border:4px solid rgba(255,253,249,.9);display:block">
+        <div style="font-size:22px;font-weight:600;margin-top:8px;color:var(--gold-pale)">${t.name}</div></div>`).join('')}
+    </div>
+    <p style="position:absolute;top:1080px;left:96px;right:96px;text-align:center;font-size:32px;color:var(--gold)">Mándasela a la quinceañera que está eligiendo</p>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:84px;height:88px">
+  </div>`,
+];
+
 // ---------------------------------------------------------------- render
 const SETS = {
   1: { w: 1080, h: 1350, slides: P1, dir: '01-carrusel-checklist-posada' },
+  3: { w: 1080, h: 1350, slides: P3, dir: '03-carrusel-quien-lleva-que' },
   9: { w: 1080, h: 1350, slides: P9, dir: '09-carrusel-cuando-enviar' },
+  10: { w: 1080, h: 1350, slides: P10, dir: '10-carrusel-pedir-confirmacion' },
   12: { w: 1080, h: 1920, slides: P12, dir: '12-historias-encuesta' },
+  14: { w: 1080, h: 1350, slides: P14, dir: '14-carrusel-tematicas-xv' },
   16: { w: 1080, h: 1350, slides: P16, dir: '16-carrusel-digital-vs-papel' },
   19: { w: 1080, h: 1350, slides: P19, dir: '19-carrusel-plantillas' },
   20: { w: 1080, h: 1920, slides: P20, dir: '20-historias-preguntas' },
