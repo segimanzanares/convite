@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PlanFeature;
 use App\Enums\TableShape;
 use App\Models\Guest;
 use App\Models\Invitation;
@@ -176,7 +177,7 @@ class SeatingService
             ->where('table_label', '!=', '')
             ->orderBy('id')
             ->get()
-            ->groupBy(fn (Guest $guest): string => trim($guest->table_label))
+            ->groupBy(fn (Guest $guest): string => $this->tableKey($guest->table_label))
             ->sortKeys(SORT_NATURAL);
 
         if ($groups->isEmpty()) {
@@ -190,21 +191,118 @@ class SeatingService
             ])->save();
 
             $groups->values()->each(function (Collection $guests, int $index) use ($invitation): void {
-                $seats = (int) $guests->sum('seats');
-                $shape = $seats > TableShape::Round->maxCapacity() ? TableShape::Rectangular : TableShape::Round;
+                $table = $this->createTableFor(
+                    $invitation,
+                    $guests,
+                    300 + ($index % self::STARTING_COLUMNS) * self::STARTING_SPACING,
+                    300 + intdiv($index, self::STARTING_COLUMNS) * self::STARTING_SPACING,
+                );
 
-                $table = $invitation->seatingTables()->create([
-                    'label' => mb_substr(trim($guests->first()->table_label), 0, 30),
-                    'shape' => $shape,
-                    'capacity' => max($shape->defaultCapacity(), min($seats, $shape->maxCapacity())),
-                    'x' => 300 + ($index % self::STARTING_COLUMNS) * self::STARTING_SPACING,
-                    'y' => 300 + intdiv($index, self::STARTING_COLUMNS) * self::STARTING_SPACING,
-                    'rotation' => 0,
-                ]);
-
-                $table->guests()->attach($guests->mapWithKeys(fn (Guest $guest): array => [$guest->id => ['seats' => $guest->seats]])->all());
+                $table->guests()->attach($this->seatsOf($guests));
             });
         });
+    }
+
+    /**
+     * Seat guests just added to a chart that already has tables (an imported list) at the table their table_label
+     * names, matching it whatever its case and with or without "Mesa" ("Mesa 5" is table "5"). A table the chart
+     * lacks is created where the plan has room. Without tables yet, there is nothing to do: the chart starts from the
+     * guests' table_label when it is first opened.
+     *
+     * @param  iterable<Guest>  $guests
+     */
+    public function seatByTableLabel(Invitation $invitation, iterable $guests): void
+    {
+        $labelled = collect($guests)
+            ->filter(fn (Guest $guest): bool => trim((string) $guest->table_label) !== '')
+            ->groupBy(fn (Guest $guest): string => $this->tableKey($guest->table_label));
+
+        if (! $invitation->hasFeature(PlanFeature::Seating) || $labelled->isEmpty() || ! $invitation->seatingTables()->exists()) {
+            return;
+        }
+
+        DB::transaction(function () use ($invitation, $labelled): void {
+            Invitation::query()->whereKey($invitation->id)->lockForUpdate()->first();
+
+            $tables = $invitation->seatingTables()->get();
+            $byKey = $tables
+                ->filter(fn (SeatingTable $table): bool => $table->shape->hasSeats())
+                ->keyBy(fn (SeatingTable $table): string => $this->tableKey($table->label));
+
+            foreach ($labelled as $key => $guests) {
+                $table = $byKey->get($key);
+
+                if (! $table) {
+                    [$x, $y] = $this->freeSpot($invitation, $tables);
+                    $table = $this->createTableFor($invitation, $guests, $x, $y);
+                    $tables->push($table);
+                    $byKey->put($key, $table);
+                }
+
+                $table->guests()->syncWithoutDetaching($this->seatsOf($guests));
+            }
+
+            $this->syncTableLabels($invitation);
+        });
+    }
+
+    /**
+     * A table for the guests that share a table_label, big enough for them: round, or rectangular when they do not
+     * fit at one.
+     *
+     * @param  Collection<int, Guest>  $guests
+     */
+    private function createTableFor(Invitation $invitation, Collection $guests, int $x, int $y): SeatingTable
+    {
+        $seats = (int) $guests->sum('seats');
+        $shape = $seats > TableShape::Round->maxCapacity() ? TableShape::Rectangular : TableShape::Round;
+
+        return $invitation->seatingTables()->create([
+            'label' => mb_substr(preg_replace('/^mesa\s+/iu', '', trim($guests->first()->table_label)), 0, 30),
+            'shape' => $shape,
+            'capacity' => max($shape->defaultCapacity(), min($seats, $shape->maxCapacity())),
+            'x' => $x,
+            'y' => $y,
+            'rotation' => 0,
+        ]);
+    }
+
+    /**
+     * The first point of a grid over the venue far enough from every table, or its centre when it is full.
+     *
+     * @param  Collection<int, SeatingTable>  $tables
+     * @return array{0: int, 1: int}
+     */
+    private function freeSpot(Invitation $invitation, Collection $tables): array
+    {
+        for ($y = 300; $y < $invitation->seating_height; $y += self::STARTING_SPACING) {
+            for ($x = 300; $x < $invitation->seating_width; $x += self::STARTING_SPACING) {
+                if ($tables->every(fn (SeatingTable $table): bool => hypot($table->x - $x, $table->y - $y) >= self::STARTING_SPACING - 50)) {
+                    return [$x, $y];
+                }
+            }
+        }
+
+        return [intdiv($invitation->seating_width, 2), intdiv($invitation->seating_height, 2)];
+    }
+
+    /**
+     * How a table_label or a table's label is compared: without case, spaces or a leading "Mesa".
+     */
+    private function tableKey(string $label): string
+    {
+        return mb_strtolower(preg_replace('/^mesa\s+/iu', '', trim($label)));
+    }
+
+    /**
+     * Each guest's id with all their seats, to attach them to a table.
+     *
+     * @param  Collection<int, Guest>  $guests
+     * @return array<int, array{seats: int}>
+     */
+    private function seatsOf(Collection $guests): array
+    {
+        return $guests->mapWithKeys(fn (Guest $guest): array => [$guest->id => ['seats' => $guest->seats]])->all();
     }
 
     /**

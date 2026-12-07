@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { invitationSections } from '@/lib/invitation-sections';
 import type { GuestImportRow, Invitation } from '@/types';
 
 type Preview = {
@@ -101,6 +102,8 @@ export default function GuestImportForm({
                         . Solo el nombre es obligatorio; sin lugares se cuenta
                         uno. Puedes guardarlo desde Excel o Google Sheets como
                         CSV.
+                        {invitationSections(invitation).seating &&
+                            ' Cada invitado con mesa se sienta en esa mesa del croquis, que se crea si no existe.'}
                     </p>
                 </form>
 

@@ -226,3 +226,41 @@ it('adds the seating chart to the Premium and Exclusivo plans and to the orders 
         ->and($premium->fresh()->description)->not->toContain('croquis')
         ->and($sold->fresh()->hasFeature(PlanFeature::Seating))->toBeFalse();
 });
+
+it('seats imported guests at the chart\'s table their row names, creating the tables it lacks', function () {
+    $invitation = invitationWithSeating();
+    $five = SeatingTable::factory()->for($invitation)->create(['label' => '5', 'x' => 300, 'y' => 300]);
+    $seated = Guest::factory()->for($invitation)->create(['name' => 'Abuelos', 'seats' => 2]);
+    $five->guests()->attach($seated, ['seats' => 2]);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.invitations.guests.import.store', $invitation), [
+            'rows' => [
+                ['name' => 'Familia Ruiz', 'seats' => 4, 'table_label' => 'Mesa 5'],
+                ['name' => 'Los primos', 'seats' => 3, 'table_label' => 'Primos'],
+                ['name' => 'Carlos', 'seats' => 1],
+            ],
+        ])
+        ->assertRedirect(route('admin.invitations.guests.index', $invitation));
+
+    $primos = $invitation->seatingTables()->where('label', 'Primos')->sole();
+
+    expect($five->guests()->pluck('name')->sort()->values()->all())->toBe(['Abuelos', 'Familia Ruiz'])
+        ->and($invitation->guests()->where('name', 'Familia Ruiz')->value('table_label'))->toBe('5')
+        ->and($primos->guests()->sole()->pivot->seats)->toBe(3)
+        ->and([$primos->x, $primos->y])->not->toBe([300, 300])
+        ->and($invitation->guests()->where('name', 'Carlos')->value('table_label'))->toBeNull()
+        ->and($seated->fresh()->table_label)->toBe('5');
+});
+
+it('leaves imported tables to the first opening of a chart without tables', function () {
+    $invitation = invitationWithSeating();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.invitations.guests.import.store', $invitation), [
+            'rows' => [['name' => 'Familia Ruiz', 'seats' => 4, 'table_label' => '7']],
+        ]);
+
+    expect($invitation->seatingTables()->count())->toBe(0)
+        ->and($invitation->guests()->sole()->table_label)->toBe('7');
+});
