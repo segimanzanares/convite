@@ -35,6 +35,7 @@ export default function GuestForm({
     submitLabel,
     defaultValues,
     maxSeats = MAX_SEATS,
+    hasSeatingChart = false,
     groupSuggestions = [],
 }: {
     formRequest: RouteFormDefinition<'post'>;
@@ -42,6 +43,8 @@ export default function GuestForm({
     defaultValues?: Guest;
     /** The plan's limit of seats per guest. */
     maxSeats?: number;
+    /** The table then comes from the seating chart, so it is not typed here. */
+    hasSeatingChart?: boolean;
     /** Groups offered as the guest's, after the kind of event; any other may be typed. */
     groupSuggestions?: string[];
 }) {
@@ -95,14 +98,31 @@ export default function GuestForm({
 
                             <div className="grid gap-2">
                                 <Label htmlFor="table_label">Mesa</Label>
-                                <Input
-                                    id="table_label"
-                                    name="table_label"
-                                    autoComplete="off"
-                                    defaultValue={
-                                        defaultValues?.table_label ?? undefined
-                                    }
-                                />
+                                {hasSeatingChart ? (
+                                    <>
+                                        <Input
+                                            id="table_label"
+                                            disabled
+                                            value={
+                                                defaultValues?.table_label ??
+                                                'Sin mesa'
+                                            }
+                                        />
+                                        <p className="text-muted-foreground text-xs">
+                                            Se asigna en el croquis de mesas.
+                                        </p>
+                                    </>
+                                ) : (
+                                    <Input
+                                        id="table_label"
+                                        name="table_label"
+                                        autoComplete="off"
+                                        defaultValue={
+                                            defaultValues?.table_label ??
+                                            undefined
+                                        }
+                                    />
+                                )}
                                 <InputError message={errors.table_label} />
                             </div>
                         </div>

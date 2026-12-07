@@ -1,0 +1,200 @@
+<?php
+
+use App\Enums\PlanFeature;
+use App\Enums\TableShape;
+use App\Models\Guest;
+use App\Models\Invitation;
+use App\Models\Order;
+use App\Models\Plan;
+use App\Models\Rsvp;
+use App\Models\SeatingTable;
+use App\Models\User;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * An invitation whose plan includes the guest list and the seating chart.
+ */
+function invitationWithSeating(): Invitation
+{
+    return Invitation::factory()
+        ->forOrder(Order::factory()->for(Plan::factory()->withFeatures(PlanFeature::GuestManagement, PlanFeature::Seating))->create())
+        ->create();
+}
+
+/**
+ * A table as the panel sends it.
+ *
+ * @return array<string, mixed>
+ */
+function tableRow(string $key, array $attributes = []): array
+{
+    return [
+        'key' => $key,
+        'label' => '1',
+        'shape' => 'round',
+        'capacity' => 10,
+        'x' => 400,
+        'y' => 400,
+        'rotation' => 0,
+        'options' => [],
+        ...$attributes,
+    ];
+}
+
+function saveChart(Invitation $invitation, array $tables, array $assignments = [], ?User $user = null): TestResponse
+{
+    return test()->actingAs($user ?? User::factory()->create())->putJson(route('admin.invitations.seating.update', $invitation), [
+        'room' => ['width' => 2400, 'height' => 1600],
+        'tables' => $tables,
+        'assignments' => $assignments,
+    ]);
+}
+
+it('shows the chart with the guests and their answers', function () {
+    $invitation = invitationWithSeating();
+    $guest = Guest::factory()->for($invitation)->create(['name' => 'Familia Pérez', 'seats' => 4, 'group_name' => 'Familia de la novia']);
+    Rsvp::factory()->forGuest($guest)->create(['attending' => true, 'seats_confirmed' => 3]);
+    $table = SeatingTable::factory()->for($invitation)->create(['label' => '5']);
+    $table->guests()->attach($guest, ['seats' => 3]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.invitations.seating.index', $invitation))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('seating/index')
+            ->where('seating.room', ['width' => 2400, 'height' => 1600])
+            ->where('seating.tables.0.label', '5')
+            ->where('seating.assignments.0', ['guest_id' => $guest->id, 'table_id' => $table->id, 'seats' => 3])
+            ->where('seating.guests.0.name', 'Familia Pérez')
+            ->where('seating.guests.0.group', 'Familia de la novia')
+            ->where('seating.guests.0.rsvp', ['attending' => true, 'seats_confirmed' => 3])
+            ->where('seating.groups.0', 'Familia de la novia')
+            ->has('seating.shapes', count(TableShape::cases())));
+});
+
+it('only exists when the plan includes the seating chart', function () {
+    $invitation = Invitation::factory()
+        ->forOrder(Order::factory()->for(Plan::factory()->withFeatures(PlanFeature::GuestManagement))->create())
+        ->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.invitations.seating.index', $invitation))
+        ->assertNotFound();
+});
+
+it('lets the client arrange their own chart, not another client\'s', function () {
+    $invitation = invitationWithSeating();
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->get(route('admin.invitations.seating.index', $invitation))
+        ->assertOk();
+
+    saveChart($invitation, [tableRow('new-1')], user: User::factory()->client()->create())->assertForbidden();
+    expect($invitation->seatingTables()->count())->toBe(0);
+});
+
+it('saves the tables and seats the guests, naming their table on the guest', function () {
+    $invitation = invitationWithSeating();
+    $family = Guest::factory()->for($invitation)->create(['seats' => 12]);
+    $couple = Guest::factory()->for($invitation)->create(['seats' => 2]);
+
+    $response = saveChart($invitation, [
+        tableRow('new-1', ['label' => '1']),
+        tableRow('new-2', ['label' => '2']),
+        tableRow('new-3', ['label' => 'Pista', 'shape' => 'dance_floor', 'capacity' => 0, 'options' => ['width' => 500, 'height' => 400]]),
+    ], [
+        ['guest_id' => $family->id, 'table_key' => 'new-1', 'seats' => 10],
+        ['guest_id' => $family->id, 'table_key' => 'new-2', 'seats' => 2],
+        ['guest_id' => $couple->id, 'table_key' => 'new-2', 'seats' => 2],
+    ])->assertOk();
+
+    $first = $invitation->seatingTables()->where('label', '1')->sole();
+    $floor = $invitation->seatingTables()->where('label', 'Pista')->sole();
+    $response->assertJsonPath('keys.new-1', $first->id)->assertJsonCount(3, 'chart.tables');
+
+    expect($floor)->shape->toBe(TableShape::DanceFloor)->options->toBe(['width' => 500, 'height' => 400])
+        ->and($first->guests()->sole()->pivot->seats)->toBe(10)
+        ->and($family->fresh()->table_label)->toBe('1, 2')
+        ->and($couple->fresh()->table_label)->toBe('2');
+});
+
+it('updates the tables it keeps and deletes the ones left out, with who sat there', function () {
+    $invitation = invitationWithSeating();
+    $guest = Guest::factory()->for($invitation)->create(['seats' => 2]);
+    $kept = SeatingTable::factory()->for($invitation)->create(['label' => '1']);
+    $removed = SeatingTable::factory()->for($invitation)->create(['label' => '2']);
+    $removed->guests()->attach($guest, ['seats' => 2]);
+    $guest->update(['table_label' => '2']);
+
+    saveChart($invitation, [
+        tableRow((string) $kept->id, ['label' => 'Novios', 'shape' => 'imperial', 'capacity' => 20, 'rotation' => 90, 'options' => ['one_sided' => true]]),
+    ])->assertOk();
+
+    $this->assertModelMissing($removed);
+    expect($kept->fresh())
+        ->label->toBe('Novios')
+        ->shape->toBe(TableShape::Imperial)
+        ->rotation->toBe(90)
+        ->options->toBe(['one_sided' => true])
+        ->and($guest->fresh()->table_label)->toBeNull();
+});
+
+it('does not seat more people than a guest\'s invitation has', function () {
+    $invitation = invitationWithSeating();
+    $guest = Guest::factory()->for($invitation)->create(['seats' => 3]);
+
+    saveChart($invitation, [tableRow('a'), tableRow('b', ['label' => '2'])], [
+        ['guest_id' => $guest->id, 'table_key' => 'a', 'seats' => 2],
+        ['guest_id' => $guest->id, 'table_key' => 'b', 'seats' => 2],
+    ])->assertJsonValidationErrorFor('assignments');
+
+    expect($invitation->seatingTables()->count())->toBe(0);
+});
+
+it('keeps each shape within its chairs and guests at tables with chairs', function () {
+    $invitation = invitationWithSeating();
+    $guest = Guest::factory()->for($invitation)->create(['seats' => 2]);
+
+    saveChart($invitation, [tableRow('a', ['capacity' => 20])])->assertJsonValidationErrorFor('tables.0.capacity');
+
+    saveChart($invitation, [tableRow('floor', ['shape' => 'dance_floor', 'capacity' => 0])], [
+        ['guest_id' => $guest->id, 'table_key' => 'floor', 'seats' => 2],
+    ])->assertJsonValidationErrorFor('assignments.0.table_key');
+});
+
+it('does not seat the guests of another invitation', function () {
+    $invitation = invitationWithSeating();
+    $stranger = Guest::factory()->for(invitationWithSeating())->create(['seats' => 2]);
+
+    saveChart($invitation, [tableRow('a')], [
+        ['guest_id' => $stranger->id, 'table_key' => 'a', 'seats' => 2],
+    ])->assertJsonValidationErrorFor('assignments.0.guest_id');
+});
+
+it('starts the chart with the tables the guest list already named', function () {
+    $invitation = invitationWithSeating();
+    $first = Guest::factory()->for($invitation)->create(['seats' => 4, 'table_label' => '3']);
+    $second = Guest::factory()->for($invitation)->create(['seats' => 2, 'table_label' => '3']);
+    Guest::factory()->for($invitation)->create(['table_label' => null]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.invitations.seating.index', $invitation))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('seating.tables', 1)
+            ->where('seating.tables.0.label', '3')
+            ->where('seating.tables.0.shape', 'round')
+            ->has('seating.assignments', 2));
+
+    expect($invitation->seatingTables()->sole()->guests()->pluck('guests.id')->sort()->values()->all())
+        ->toBe([$first->id, $second->id]);
+});
+
+it('requires the guest list for plans with the seating chart', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.plans.store'), [
+            ...Plan::factory()->make()->only(['name', 'slug', 'type', 'price', 'sort_order']),
+            'type' => 'web_invitation',
+            'features' => [PlanFeature::Seating->value],
+        ])
+        ->assertSessionHasErrors('features');
+});

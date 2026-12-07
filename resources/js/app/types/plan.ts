@@ -14,7 +14,8 @@ export type PlanFeature =
     | 'custom_design'
     | 'check_in'
     | 'live_gallery'
-    | 'wishes';
+    | 'wishes'
+    | 'seating';
 
 export type Plan = {
     id: number;

@@ -86,6 +86,7 @@ export default function GuestsIndex({
     const [search, setSearch] = useState('');
     const [copiedUrl, copy] = useClipboard();
     const showsRsvps = invitationSections(invitation).rsvps;
+    const hasSeatingChart = invitationSections(invitation).seating;
     const isFull = remaining === 0;
     // Guests can only open a published invitation, so drafts and archived ones are not sent
     const canSend = invitation.status === 'published';
@@ -329,6 +330,7 @@ export default function GuestsIndex({
                             formRequest={store.form(invitation.slug)}
                             submitLabel="Agregar invitado"
                             maxSeats={invitation.max_seats_per_guest}
+                            hasSeatingChart={hasSeatingChart}
                             groupSuggestions={groupSuggestions}
                         />
                     ) : content === 'import' ? (
@@ -343,6 +345,7 @@ export default function GuestsIndex({
                             submitLabel="Guardar"
                             defaultValues={content}
                             maxSeats={invitation.max_seats_per_guest}
+                            hasSeatingChart={hasSeatingChart}
                             groupSuggestions={groupSuggestions}
                         />
                     )

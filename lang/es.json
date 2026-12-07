@@ -128,5 +128,9 @@
     "File uploaded.": "Archivo subido.",
     "File deleted.": "Archivo eliminado.",
     "Order created. Capture the content of the video.": "Contratación creada. Captura el contenido del video.",
-    "Order created. Share the QR code of the gallery.": "Contratación creada. Comparte el código QR de la galería."
+    "Order created. Share the QR code of the gallery.": "Contratación creada. Comparte el código QR de la galería.",
+    "The seating chart requires the guest list.": "El croquis de mesas requiere la lista de invitados.",
+    "A :label table takes from :min to :max chairs.": "La mesa :label admite de :min a :max sillas.",
+    "Guests can only sit at a table of the chart.": "Los invitados solo pueden sentarse en una mesa del croquis.",
+    "A guest takes more seats than their invitation has.": "Un invitado ocupa más lugares de los que tiene su invitación."
 }

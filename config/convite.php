@@ -131,6 +131,7 @@ return [
     'extra_prices' => [
         'wishes' => (float) env('CONVITE_EXTRA_PRICE_WISHES', 300),
         'check_in' => (float) env('CONVITE_EXTRA_PRICE_CHECK_IN', 600),
+        'seating' => (float) env('CONVITE_EXTRA_PRICE_SEATING', 400),
     ],
 
     /*

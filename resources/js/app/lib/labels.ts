@@ -27,6 +27,7 @@ export const planFeatureLabels: Record<PlanFeature, string> = {
     check_in: 'Registro de llegadas',
     live_gallery: 'Galería en vivo',
     wishes: 'Libro de buenos deseos',
+    seating: 'Croquis de mesas',
 };
 
 export const orderStatusLabels: Record<OrderStatus, string> = {

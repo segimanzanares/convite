@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\RsvpController;
+use App\Http\Controllers\Admin\SeatingController;
 use App\Http\Controllers\Admin\WishController;
 use Illuminate\Support\Facades\Route;
 
@@ -82,6 +83,13 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
             Route::post('door-link', 'regenerateDoorLink')->name('door-link');
             Route::post('guests/{guest}/check-in', 'store')->name('guests.check-in.store');
             Route::delete('guests/{guest}/check-in', 'destroy')->name('guests.check-in.destroy');
+        });
+    });
+
+    Route::middleware('invitation.feature:seating')->scopeBindings()->group(function () {
+        Route::controller(SeatingController::class)->prefix('invitations/{invitation}/seating')->name('invitations.seating.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('/', 'update')->name('update');
         });
     });
 

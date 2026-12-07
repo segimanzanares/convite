@@ -6,7 +6,7 @@ import { index as videoIndex } from '@/actions/App/Http/Controllers/Admin/Invita
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/Admin/LiveGalleryController';
 import type { BreadcrumbItem, Invitation, UserRole } from '@/types';
 
-/** Whether the invitation's plan includes a guest list, online RSVPs, the live gallery and the wishes book. */
+/** Whether the invitation's plan includes a guest list, online RSVPs, the live gallery, the wishes book and the seating chart. */
 export function invitationSections(invitation: Invitation) {
     const features = invitation.features ?? [];
 
@@ -15,6 +15,7 @@ export function invitationSections(invitation: Invitation) {
         rsvps: features.includes('online_rsvp'),
         gallery: features.includes('live_gallery'),
         wishes: features.includes('wishes'),
+        seating: features.includes('seating'),
     };
 }
 

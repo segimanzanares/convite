@@ -28,6 +28,9 @@ enum PlanFeature: string
     /** Guests leave congratulations and good wishes from the invitation, and the panel downloads them in a PDF. */
     case Wishes = 'wishes';
 
+    /** A plan of the venue where the guests (families or groups) are seated at its tables. Requires the guest list. */
+    case Seating = 'seating';
+
     /**
      * Whether a plan with this feature gives the client an account for the panel: the guest list and RSVPs, and the
      * live gallery and wishes book, which the client moderates and downloads there.
@@ -42,16 +45,16 @@ enum PlanFeature: string
      */
     public function isExtra(): bool
     {
-        return in_array($this, [self::LiveGallery, self::Wishes, self::CheckIn], true);
+        return in_array($this, [self::LiveGallery, self::Wishes, self::CheckIn, self::Seating], true);
     }
 
     /**
-     * The feature the plan itself must include for this one to be sold as an extra: check-in scans the passes of the
-     * guest list.
+     * The feature the plan itself must include for this one to be sold as an extra or included in it: check-in scans
+     * the passes of the guest list, and the seating chart seats its guests.
      */
     public function requiredFeature(): ?self
     {
-        return $this === self::CheckIn ? self::GuestManagement : null;
+        return in_array($this, [self::CheckIn, self::Seating], true) ? self::GuestManagement : null;
     }
 
     /**

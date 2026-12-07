@@ -7,8 +7,9 @@ use App\Models\User;
 
 /**
  * Admins are allowed through Gate::before (see AppServiceProvider). Clients only see their own invitations and never
- * edit them, but they manage their guests, their live gallery and their wishes book, and see their RSVPs. Whether the plan includes those features is checked
- * apart from the policy (see EnsureInvitationHasFeature), so it applies to admins too.
+ * edit them, but they manage their guests, their live gallery, their seating chart and their wishes book, and see
+ * their RSVPs. Whether the plan includes those features is checked apart from the policy (see
+ * EnsureInvitationHasFeature), so it applies to admins too.
  */
 class InvitationPolicy
 {
@@ -71,6 +72,14 @@ class InvitationPolicy
     public function renderVideo(User $user, Invitation $invitation): bool
     {
         return false;
+    }
+
+    /**
+     * Lay out the venue's tables and seat the guests at them.
+     */
+    public function manageSeating(User $user, Invitation $invitation): bool
+    {
+        return $this->view($user, $invitation);
     }
 
     /**

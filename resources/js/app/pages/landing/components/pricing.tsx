@@ -18,6 +18,7 @@ const FEATURE_LABELS: Record<PlanFeature | 'catalog_design', string> = {
     check_in: 'Registro de llegadas escaneando el QR de cada pase',
     live_gallery: 'Galería en vivo: sus invitados suben fotos con un QR y se proyectan al momento',
     wishes: 'Libro de buenos deseos: sus invitados les escriben y ustedes lo descargan en PDF',
+    seating: 'Croquis de mesas: acomoden a sus invitados sobre el plano del salón',
 };
 
 /** Sections every template shows, whatever the plan. */

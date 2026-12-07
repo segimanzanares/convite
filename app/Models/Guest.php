@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -73,6 +74,16 @@ class Guest extends Model
     public function invitation(): BelongsTo
     {
         return $this->belongsTo(Invitation::class);
+    }
+
+    /**
+     * The tables of the seating chart the guest sits at, with how many of their seats at each one.
+     *
+     * @return BelongsToMany<SeatingTable, $this>
+     */
+    public function seatingTables(): BelongsToMany
+    {
+        return $this->belongsToMany(SeatingTable::class)->withPivot('seats');
     }
 
     /** @return HasOne<Rsvp, $this> */

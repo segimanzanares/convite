@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import {
+    ArmchairIcon,
     BookHeartIcon,
     ClipboardCheckIcon,
     ExternalLinkIcon,
@@ -24,6 +25,7 @@ import {
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/Admin/LiveGalleryController';
 import { index as videoIndex } from '@/actions/App/Http/Controllers/Admin/InvitationVideoController';
 import { index as rsvpsIndex } from '@/actions/App/Http/Controllers/Admin/RsvpController';
+import { index as seatingIndex } from '@/actions/App/Http/Controllers/Admin/SeatingController';
 import { index as wishesIndex } from '@/actions/App/Http/Controllers/Admin/WishController';
 import DataTable from '@/components/data-table';
 import Heading from '@/components/heading';
@@ -424,6 +426,14 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
                             <Link href={rsvpsIndex(invitation.slug)}>
                                 <ClipboardCheckIcon />
                                 Confirmaciones
+                            </Link>
+                        </DropdownMenuItem>
+                    )}
+                    {sections.seating && (
+                        <DropdownMenuItem asChild>
+                            <Link href={seatingIndex(invitation.slug)}>
+                                <ArmchairIcon />
+                                Croquis de mesas
                             </Link>
                         </DropdownMenuItem>
                     )}

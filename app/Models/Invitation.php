@@ -51,6 +51,8 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $video_template
  * @property VideoStatus|null $video_status
  * @property Carbon|null $video_rendered_at
+ * @property int $seating_width
+ * @property int $seating_height
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -113,6 +115,8 @@ class Invitation extends Model
             'wishes_enabled' => 'boolean',
             'wishes_public' => 'boolean',
             'wishes_moderated' => 'boolean',
+            'seating_width' => 'integer',
+            'seating_height' => 'integer',
             'reveal_shown_at' => 'datetime',
             'video_status' => VideoStatus::class,
             'video_rendered_at' => 'datetime',
@@ -158,6 +162,12 @@ class Invitation extends Model
     public function wishes(): HasMany
     {
         return $this->hasMany(Wish::class);
+    }
+
+    /** @return HasMany<SeatingTable, $this> */
+    public function seatingTables(): HasMany
+    {
+        return $this->hasMany(SeatingTable::class);
     }
 
     /**

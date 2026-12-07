@@ -31,9 +31,13 @@ trait PlanValidationRules
             'max_guests' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'max_seats_per_guest' => ['nullable', 'integer', 'min:1', 'max:'.Guest::MAX_SEATS],
             'features' => ['array', function (string $attribute, mixed $value, Closure $fail): void {
-                // Guests are checked in from the guest list
+                // Guests are checked in and seated from the guest list
                 if (is_array($value) && in_array(PlanFeature::CheckIn->value, $value, true) && ! in_array(PlanFeature::GuestManagement->value, $value, true)) {
                     $fail(__('Check-in at the door requires the guest list.'));
+                }
+
+                if (is_array($value) && in_array(PlanFeature::Seating->value, $value, true) && ! in_array(PlanFeature::GuestManagement->value, $value, true)) {
+                    $fail(__('The seating chart requires the guest list.'));
                 }
             }],
             'features.*' => ['distinct', Rule::enum(PlanFeature::class)],

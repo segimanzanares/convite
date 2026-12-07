@@ -8,6 +8,7 @@ export type * from './navigation';
 export type * from './order';
 export type * from './partner';
 export type * from './plan';
+export type * from './seating';
 export type * from './ui';
 export type * from './validation';
 export type * from './wishes';
