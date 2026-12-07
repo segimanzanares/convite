@@ -198,3 +198,31 @@ it('requires the guest list for plans with the seating chart', function () {
         ])
         ->assertSessionHasErrors('features');
 });
+
+it('adds the seating chart to the Premium and Exclusivo plans and to the orders already sold with them', function () {
+    $migration = require database_path('migrations/2026_12_07_125612_add_seating_feature_to_premium_plans.php');
+    $premium = Plan::factory()->withFeatures(PlanFeature::GuestManagement)->create([
+        'slug' => 'premium',
+        'description' => 'Todo lo del plan Estándar, más lista de invitados con enlaces personalizados, confirmaciones en línea y libro de buenos deseos descargable en PDF.',
+    ]);
+    $exclusivo = Plan::factory()->withFeatures(PlanFeature::GuestManagement)->create(['slug' => 'exclusivo', 'description' => 'Escrita en el panel']);
+    $basico = Plan::factory()->create(['slug' => 'basico']);
+    $sold = Order::factory()->for($premium)->create();
+    $basicOrder = Order::factory()->for($basico)->create();
+
+    $migration->up();
+
+    expect($premium->fresh()->features->all())->toContain(PlanFeature::Seating)
+        ->and($premium->fresh()->description)->toContain('croquis de mesas')
+        ->and($exclusivo->fresh()->features->all())->toContain(PlanFeature::Seating)
+        ->and($exclusivo->fresh()->description)->toBe('Escrita en el panel')
+        ->and($basico->fresh()->features->all())->not->toContain(PlanFeature::Seating)
+        ->and($sold->fresh()->hasFeature(PlanFeature::Seating))->toBeTrue()
+        ->and($basicOrder->fresh()->hasFeature(PlanFeature::Seating))->toBeFalse();
+
+    $migration->down();
+
+    expect($premium->fresh()->features->all())->not->toContain(PlanFeature::Seating)
+        ->and($premium->fresh()->description)->not->toContain('croquis')
+        ->and($sold->fresh()->hasFeature(PlanFeature::Seating))->toBeFalse();
+});
