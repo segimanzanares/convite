@@ -40,11 +40,13 @@ Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{g
     Route::get('muro', 'wall')->name('wall');
 });
 
-// The door and the live gallery of a demo, with sample guests and photos and storing nothing (see DemoShowcaseService)
+// The door, the live gallery and the seating chart of a demo, with sample guests and photos and storing nothing (see
+// DemoShowcaseService)
 Route::controller(DemoShowcaseController::class)->prefix('i/{invitation}/demo')->name('invitations.demo.')->middleware('invitation.visible')->group(function () {
     Route::get('puerta', 'door')->name('door');
     Route::get('fotos', 'gallery')->name('gallery');
     Route::get('fotos/muro', 'wall')->name('wall');
+    Route::get('mesas', 'seating')->name('seating');
 });
 
 Route::controller(InvitationController::class)->prefix('i/{invitation}')->name('invitations.')->middleware('invitation.visible')->group(function () {

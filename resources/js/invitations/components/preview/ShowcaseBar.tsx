@@ -9,13 +9,14 @@ interface Showcase {
   door_url: string | null;
   gallery_url: string | null;
   wall_url: string | null;
+  seating_url: string | null;
 }
 
 const showcaseOf = (props: Record<string, unknown>) => (props.showcase as Showcase | null | undefined) ?? null;
 
 /**
  * Names the plan a demo is showing and links to the printable card and passes (when the template has them) and to the
- * demo door and live gallery, as far as the plan includes them. Like PreviewBanner, it is rendered next to the Inertia
+ * demo door, live gallery and seating chart, as far as the plan includes them. Like PreviewBanner, it is rendered next to the Inertia
  * app, so every template shows it without changes.
  */
 export function ShowcaseBar({ initialProps }: { initialProps: Record<string, unknown> }) {
@@ -32,6 +33,7 @@ export function ShowcaseBar({ initialProps }: { initialProps: Record<string, unk
     { label: 'Registro en la puerta', url: showcase.door_url },
     { label: 'Galería en vivo', url: showcase.gallery_url },
     { label: 'Muro de fotos', url: showcase.wall_url },
+    { label: 'Croquis de mesas', url: showcase.seating_url },
   ].filter((link): link is { label: string; url: string } => link.url !== null);
 
   return (

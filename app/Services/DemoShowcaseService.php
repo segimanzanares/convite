@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\InvitationKind;
 use App\Enums\PlanFeature;
 use App\Enums\PlanType;
+use App\Enums\TableShape;
 use App\Models\Invitation;
 use App\Models\Plan;
 use Illuminate\Http\Request;
@@ -12,7 +13,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * Lets a demo (an invitation without an order) show what a plan includes: `/i/{slug}?plan=premium` turns on the online
- * RSVP and the wishes book of that plan, plus a bar linking to the demo door and live gallery when the plan has them
+ * RSVP and the wishes book of that plan, plus a bar linking to the demo door, live gallery and seating chart when the
+ * plan has them
  * (`/i/{slug}/demo/...`, see DemoShowcaseController). Nothing a visitor sends is stored: the props carry `demo: true`
  * and the pages only pretend to send it, while the routes that store answers, messages and photos keep refusing demos.
  */
@@ -167,7 +169,7 @@ class DemoShowcaseService
      * The bar of a demo showing the plan: its name and the pages of what it includes besides the invitation. The
      * printable card and passes only when the template ships them.
      *
-     * @return array{plan: string, print_card_url: string|null, guest_passes_url: string|null, door_url: string|null, gallery_url: string|null, wall_url: string|null}
+     * @return array{plan: string, print_card_url: string|null, guest_passes_url: string|null, door_url: string|null, gallery_url: string|null, wall_url: string|null, seating_url: string|null}
      */
     public function invitationBar(Invitation $invitation, Plan $plan): array
     {
@@ -181,6 +183,7 @@ class DemoShowcaseService
             'door_url' => $this->includes($plan, PlanFeature::CheckIn) ? route('invitations.demo.door', $invitation) : null,
             'gallery_url' => $hasGallery ? route('invitations.demo.gallery', $invitation) : null,
             'wall_url' => $hasGallery ? route('invitations.demo.wall', $invitation) : null,
+            'seating_url' => $this->includes($plan, PlanFeature::Seating) ? route('invitations.demo.seating', $invitation) : null,
         ];
     }
 
@@ -268,6 +271,59 @@ class DemoShowcaseService
             ],
             'photos' => $photos->all(),
             'meta' => ['title' => "Fotos (demo) — {$invitation->title}", 'robots' => 'noindex, nofollow'],
+        ];
+    }
+
+    /**
+     * The props of the demo seating chart: the door's sample guests, in the groups of the kind of event, with a head
+     * table, the dance floor and eight round tables, the first five of them already taken, so the visitor can seat the
+     * rest by hand or automatically. Its changes only stay on the screen.
+     *
+     * @return array{title: string, invitation_url: string, seating: array<string, mixed>, meta: array<string, string>}
+     */
+    public function seatingProps(Invitation $invitation): array
+    {
+        $kind = $invitation->kind() ?? InvitationKind::Wedding;
+        $groups = $kind->guestGroups();
+        $round = fn (int $id, int $x, int $y): array => [
+            'id' => $id, 'label' => (string) $id, 'shape' => TableShape::Round->value, 'capacity' => 10,
+            'x' => $x, 'y' => $y, 'rotation' => 0, 'options' => (object) [],
+        ];
+
+        $tables = [
+            $round(1, 350, 650), $round(2, 750, 650), $round(3, 350, 1150), $round(4, 750, 1150),
+            $round(5, 1650, 650), $round(6, 2050, 650), $round(7, 1650, 1150), $round(8, 2050, 1150),
+            ['id' => 9, 'label' => $kind === InvitationKind::Wedding ? 'Novios' : 'Honor', 'shape' => TableShape::Rectangular->value,
+                'capacity' => 8, 'x' => 1200, 'y' => 220, 'rotation' => 0, 'options' => (object) ['one_sided' => true]],
+            ['id' => 10, 'label' => 'Pista', 'shape' => TableShape::DanceFloor->value, 'capacity' => 0,
+                'x' => 1200, 'y' => 900, 'rotation' => 0, 'options' => (object) ['width' => 520, 'height' => 400]],
+        ];
+
+        $guests = collect(self::SAMPLE_GUESTS)->map(fn (array $guest, int $index): array => [
+            'id' => $index + 1,
+            'name' => $guest[0],
+            'seats' => $guest[1],
+            'group' => $groups[$index % count($groups)],
+            'rsvp' => $guest[3] === null ? null : ['attending' => $guest[3] > 0, 'seats_confirmed' => $guest[3]],
+            'table' => (int) $guest[2],
+        ]);
+
+        return [
+            'title' => $invitation->title,
+            'invitation_url' => route('invitations.show', $invitation),
+            'seating' => [
+                'room' => ['width' => 2400, 'height' => 1600],
+                'tables' => $tables,
+                'assignments' => $guests
+                    ->filter(fn (array $guest): bool => $guest['table'] <= 5)
+                    ->map(fn (array $guest): array => ['guest_id' => $guest['id'], 'table_id' => $guest['table'], 'seats' => $guest['seats']])
+                    ->values()
+                    ->all(),
+                'guests' => $guests->sortBy('name')->map(fn (array $guest): array => collect($guest)->except('table')->all())->values()->all(),
+                'groups' => $groups,
+                'shapes' => app(SeatingService::class)->shapes(),
+            ],
+            'meta' => ['title' => "Croquis de mesas (demo) — {$invitation->title}", 'robots' => 'noindex, nofollow'],
         ];
     }
 

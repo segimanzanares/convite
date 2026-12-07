@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\InvitationKind;
 use App\Enums\PlanFeature;
 use App\Models\Invitation;
 use App\Models\Order;
@@ -90,8 +91,8 @@ it('links the bar of a demo to the printable pages the plan includes', function 
         );
 });
 
-it('links the bar of a demo to the door and the live gallery when the plan includes them', function () {
-    Plan::factory()->withFeatures(PlanFeature::OnlineRsvp, PlanFeature::Wishes)->create(['slug' => 'premium', 'name' => 'Premium']);
+it('links the bar of a demo to the door, the live gallery and the seating chart when the plan includes them', function () {
+    Plan::factory()->withFeatures(PlanFeature::OnlineRsvp, PlanFeature::Wishes, PlanFeature::GuestManagement, PlanFeature::Seating)->create(['slug' => 'premium', 'name' => 'Premium']);
     Plan::factory()->withFeatures(PlanFeature::GuestManagement, PlanFeature::CheckIn, PlanFeature::LiveGallery)->create(['slug' => 'exclusivo', 'name' => 'Exclusivo']);
     $demo = Invitation::factory()->create();
 
@@ -101,6 +102,7 @@ it('links the bar of a demo to the door and the live gallery when the plan inclu
             ->where('showcase.door_url', route('invitations.demo.door', $demo))
             ->where('showcase.gallery_url', route('invitations.demo.gallery', $demo))
             ->where('showcase.wall_url', route('invitations.demo.wall', $demo))
+            ->where('showcase.seating_url', null)
         );
 
     $this->get(route('invitations.show', ['invitation' => $demo, 'plan' => 'premium']))
@@ -108,6 +110,7 @@ it('links the bar of a demo to the door and the live gallery when the plan inclu
             ->where('showcase.plan', 'Premium')
             ->where('showcase.door_url', null)
             ->where('showcase.gallery_url', null)
+            ->where('showcase.seating_url', route('invitations.demo.seating', $demo))
         );
 
     $this->get(route('invitations.show', $demo))
@@ -125,6 +128,23 @@ it('opens the demo door with sample guests', function () {
             ->where('door.demo', true)
             ->where('door.summary.guests', 16)
             ->has('guests', 16)
+        );
+});
+
+it('opens the demo seating chart with sample tables and guests, the first five tables taken', function () {
+    $demo = Invitation::factory()->create();
+
+    $this->get(route('invitations.demo.seating', $demo))
+        ->assertOk()
+        ->assertViewIs('app')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('seating/demo')
+            ->where('title', $demo->title)
+            ->has('seating.tables', 10)
+            ->has('seating.guests', 16)
+            ->where('seating.groups.0', 'Familia de la novia')
+            ->where('seating.guests.0.group', fn (string $group): bool => in_array($group, InvitationKind::Wedding->guestGroups(), true))
+            ->has('seating.assignments', 11)
         );
 });
 
@@ -148,8 +168,8 @@ it('shows the photos of the demo gallery on its upload page and wall', function 
     'wall' => ['invitations.demo.wall', 'live-gallery/wall'],
 ]);
 
-it('has no demo door or gallery for a client invitation', function (string $route) {
+it('has no demo door, gallery or seating chart for a client invitation', function (string $route) {
     $invitation = Invitation::factory()->forOrder(Order::factory()->create())->create();
 
     $this->get(route($route, $invitation))->assertNotFound();
-})->with(['invitations.demo.door', 'invitations.demo.gallery', 'invitations.demo.wall']);
+})->with(['invitations.demo.door', 'invitations.demo.gallery', 'invitations.demo.wall', 'invitations.demo.seating']);

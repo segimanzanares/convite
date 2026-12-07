@@ -62,14 +62,24 @@ class SeatingService
                 ] : null,
             ])->values()->all(),
             'groups' => app(GuestService::class)->groupSuggestions($invitation),
-            'shapes' => array_map(fn (TableShape $shape): array => [
-                'value' => $shape->value,
-                'has_seats' => $shape->hasSeats(),
-                'default' => $shape->defaultCapacity(),
-                'min' => $shape->minCapacity(),
-                'max' => $shape->maxCapacity(),
-            ], TableShape::cases()),
+            'shapes' => $this->shapes(),
         ];
+    }
+
+    /**
+     * The seats each shape allows, as the panel offers them and UpdateSeatingRequest checks them.
+     *
+     * @return list<array{value: string, has_seats: bool, default: int, min: int, max: int}>
+     */
+    public function shapes(): array
+    {
+        return array_map(fn (TableShape $shape): array => [
+            'value' => $shape->value,
+            'has_seats' => $shape->hasSeats(),
+            'default' => $shape->defaultCapacity(),
+            'min' => $shape->minCapacity(),
+            'max' => $shape->maxCapacity(),
+        ], TableShape::cases());
     }
 
     /**

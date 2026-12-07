@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 /**
- * Tells visitors of a demo's door or live gallery (`/i/{slug}/demo/...`) that they are trying it out with sample data
+ * Tells visitors of a demo's door, live gallery or seating chart (`/i/{slug}/demo/...`) that they are trying it out with sample data
  * and that nothing they do is stored.
  */
 export default function DemoNotice({ children }: { children: ReactNode }) {

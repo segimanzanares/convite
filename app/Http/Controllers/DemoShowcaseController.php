@@ -10,7 +10,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The door and the live gallery of a demo, linked from a demo showing a plan that includes them (see
+ * The door, the live gallery and the seating chart of a demo, linked from a demo showing a plan that includes them (see
  * DemoShowcaseService). They render the real pages with sample guests and photos, and store nothing.
  */
 class DemoShowcaseController extends Controller
@@ -45,6 +45,16 @@ class DemoShowcaseController extends Controller
         $this->ensureDemo($invitation);
 
         return Inertia::render(LiveGalleryService::PAGES.'wall', $this->showcase->galleryProps($invitation));
+    }
+
+    /**
+     * The panel's seating chart, outside the panel, with sample tables and guests to seat.
+     */
+    public function seating(Invitation $invitation): Response
+    {
+        $this->ensureDemo($invitation);
+
+        return Inertia::render('seating/demo', $this->showcase->seatingProps($invitation));
     }
 
     /**
