@@ -22,6 +22,8 @@ export interface InvitationGuest {
   name: string;
   seats: number;
   token: string;
+  /** Their tables on the seating chart, sent close to the event once the chart has them; null otherwise. */
+  tables?: string[] | null;
   /** Their current answer; only sent when the invitation stores answers. */
   rsvp?: RsvpAnswer | null;
 }

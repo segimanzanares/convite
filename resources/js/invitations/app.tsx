@@ -9,6 +9,7 @@ import { applyCustomColors } from './lib/customColors';
 import { CookieConsentBanner } from './components/cookie-consent/CookieConsentBanner';
 import { PreviewBanner } from './components/preview/PreviewBanner';
 import { ShowcaseBar } from './components/preview/ShowcaseBar';
+import { GuestTableNotice } from './components/guest-table/GuestTableNotice';
 
 // Only the invitations: each template's pages under ./templates/<template>,
 // plus the 404 and 410 pages under ./pages. The server names them by path,
@@ -35,6 +36,7 @@ createInertiaApp({
         <App {...props} />
         <PreviewBanner initialProps={props.initialPage.props} />
         <ShowcaseBar initialProps={props.initialPage.props} />
+        <GuestTableNotice initialProps={props.initialPage.props} />
         <CookieConsentBanner />
       </StrictMode>,
     );

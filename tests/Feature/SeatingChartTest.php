@@ -288,3 +288,31 @@ it('prints the chart and the "Encuentra tu mesa" board, counting as the chart di
     'board' => ['admin.invitations.seating.board', 'print/seating-board'],
 ]);
 
+it('names the guest\'s tables on their personalized link from a week before the event', function () {
+    $invitation = invitationWithSeating();
+    $invitation->update(['event_date' => today()->addDays(10)]);
+    $guest = Guest::factory()->for($invitation)->create(['seats' => 6]);
+    SeatingTable::factory()->for($invitation)->create(['label' => '4'])->guests()->attach($guest, ['seats' => 4]);
+    SeatingTable::factory()->for($invitation)->create(['label' => '5'])->guests()->attach($guest, ['seats' => 2]);
+
+    $this->get($guest->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', null));
+
+    $this->travelTo(today()->addDays(3));
+    $this->get($guest->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', ['4', '5']));
+});
+
+it('does not name a table on the link of a guest who will not come or a plan without the chart', function () {
+    $invitation = invitationWithSeating();
+    $invitation->update(['event_date' => today()->addDays(2)]);
+    $declined = Guest::factory()->for($invitation)->create();
+    Rsvp::factory()->forGuest($declined)->declined()->create();
+    SeatingTable::factory()->for($invitation)->create(['label' => '4'])->guests()->attach($declined, ['seats' => 1]);
+
+    $withoutChart = Invitation::factory()
+        ->forOrder(Order::factory()->for(Plan::factory()->withFeatures(PlanFeature::GuestManagement))->create())
+        ->create(['event_date' => today()->addDays(2)]);
+    $guest = Guest::factory()->for($withoutChart)->create(['table_label' => '4']);
+
+    $this->get($declined->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', null));
+    $this->get($guest->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', null));
+});

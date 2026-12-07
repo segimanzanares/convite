@@ -97,6 +97,34 @@ class SeatingService
     }
 
     /**
+     * The tables a guest's personalized link names ("4", or "4" and "5" when the group is split), or null while it
+     * names none: the plan does not include the chart, the guest has no table or said they would not come, or the
+     * event is more than convite.guest_table_days_before days away, since the chart may still change.
+     *
+     * @return list<string>|null
+     */
+    public function guestTables(Guest $guest): ?array
+    {
+        $invitation = $guest->invitation;
+
+        if (! $invitation->hasFeature(PlanFeature::Seating) || $invitation->event_date === null) {
+            return null;
+        }
+
+        $showsFrom = $invitation->event_date->toImmutable()
+            ->subDays(config('convite.guest_table_days_before'))
+            ->startOfDay();
+
+        if (now()->lt($showsFrom) || $guest->rsvp()->where('attending', false)->exists()) {
+            return null;
+        }
+
+        $labels = $guest->seatingTables()->orderBy('seating_tables.id')->pluck('label')->unique()->values()->all();
+
+        return $labels === [] ? null : $labels;
+    }
+
+    /**
      * Replace the chart with the one the panel sends: tables whose key is the id of one of the invitation's tables are
      * updated, the others are created, and the tables left out are deleted along with who sat at them. Returns the
      * saved chart and the id each new table got, by the key the panel gave it.

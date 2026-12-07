@@ -65,6 +65,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Seating Chart
+    |--------------------------------------------------------------------------
+    |
+    | A guest's personalized link names their table from the start of this
+    | many days before the event, once the chart is unlikely to change.
+    |
+    */
+
+    'guest_table_days_before' => (int) env('CONVITE_GUEST_TABLE_DAYS_BEFORE', 7),
+
+    /*
+    |--------------------------------------------------------------------------
     | Wishes Book
     |--------------------------------------------------------------------------
     |
