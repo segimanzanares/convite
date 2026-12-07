@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "php artisan wayfinder:generate --path=resources/js/app --with-form && tsc -b && vite build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:js": "node --test 'resources/js/**/*.test.ts'"
   },
   "dependencies": {
     "@inertiajs/react": "^3.11.0",

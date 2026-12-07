@@ -11,6 +11,7 @@ Convite: a site for custom digital invitations (weddings, XV años, birthdays). 
 - `composer dev`: run the Laravel server, queue, logs and Vite dev server together (`php artisan dev`)
 - `npm run build`: generate Wayfinder's route helpers (`php artisan wayfinder:generate`, so it needs `composer install` first), type-check via `tsc -b`, then production-build with Vite into `public/build`
 - `npm run lint`: ESLint over the frontend
+- `npm run test:js`: the frontend's unit tests (`resources/js/**/*.test.ts`, e.g. the seating chart's geometry and arrangement in `app/lib/seating.test.ts`), run by Node's own test runner on the TypeScript as it is; `tsconfig.test.json` type-checks them with Node's types
 - `php artisan test`: Pest test suite (runs against the `convite_testing` PostgreSQL database, see `phpunit.xml`)
 - `./vendor/bin/pint`: format PHP code
 - `php artisan migrate --seed`: create tables and seed the demo invitations (`InvitationSeeder` is idempotent and seeds one demo per template, at the template's own slug, e.g. `/i/boda-clasica`; their content lives in `database/seeders/data/invitations/<template>.php`. Client invitations are not: `php artisan db:seed --class=ClientInvitationSeeder`, run by hand once, brings the ones that predate the backend in from `database/seeders/data/clients/<slug>.php`, with their client and order, and skips a slug that already exists)
