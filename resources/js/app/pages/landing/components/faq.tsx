@@ -36,6 +36,11 @@ const FAQS: Question[] = [
             'Sí, con el libro de buenos deseos de los planes Premium y Exclusivo. Desde la invitación les escriben sus felicitaciones y cada mensaje queda en su propia hoja. Ustedes eligen si se muestran a todos o solo ustedes los leen, pueden revisarlos antes de publicarlos y al final descargan el libro completo en PDF.',
     },
     {
+        question: '¿Nos ayudan a acomodar a los invitados en las mesas?',
+        answer:
+            'Sí, con el croquis de mesas de los planes Premium y Exclusivo. En su panel dibujan el salón con sus mesas, la pista y la mesa de honor, y sientan a cada familia arrastrándola a su mesa, o dejan que se acomoden solas por grupo. Imprimen el croquis para el salón y el tablero «Encuentra tu mesa», y cada invitado ve su mesa en su enlace personal y en la puerta.',
+    },
+    {
         question: '¿Es solo para bodas?',
         answer:
             'No. Diseñamos invitaciones digitales para XV años, bautizos, baby showers, revelaciones de género, cumpleaños y cualquier evento que merezca una invitación tan especial como la ocasión.',
@@ -52,7 +57,7 @@ export function Faq({ plans }: { plans: OfferedPlan[] }) {
             : [
                   {
                       question: '¿Cuánto cuesta una invitación digital?',
-                      answer: `Desde ${formatPrice(lowestPrice)} pesos por invitación, con un diseño de nuestro catálogo. Los planes más completos suman lista de invitados, confirmaciones en línea, tarjeta y pases imprimibles, o un diseño exclusivo para su evento.`,
+                      answer: `Desde ${formatPrice(lowestPrice)} pesos por invitación, con un diseño de nuestro catálogo. Los planes más completos suman lista de invitados, confirmaciones en línea, tarjeta y pases imprimibles, croquis de mesas, o un diseño exclusivo para su evento.`,
                   },
               ]),
         ...FAQS,

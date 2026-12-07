@@ -40,7 +40,7 @@ class StructuredDataService
             '@id' => url('/#service'),
             'name' => 'Invitaciones digitales',
             'serviceType' => 'Diseño de invitaciones digitales',
-            'description' => 'Invitaciones digitales para bodas, XV años, bautizos, baby showers, revelaciones de género y cumpleaños, con diseño de catálogo o exclusivo, confirmación de asistencia, cuenta regresiva, ubicación con mapa, galería y música de fondo.',
+            'description' => 'Invitaciones digitales para bodas, XV años, bautizos, baby showers, revelaciones de género y cumpleaños, con diseño de catálogo o exclusivo, confirmación de asistencia, cuenta regresiva, ubicación con mapa, galería y música de fondo. Según el plan, suman lista de invitados con enlaces personalizados, confirmaciones en línea, pases con QR y registro de llegadas, croquis de mesas, galería de fotos en vivo y libro de buenos deseos.',
             'provider' => $organization,
             'areaServed' => ['@type' => 'Country', 'name' => 'México'],
             'audience' => ['@type' => 'Audience', 'audienceType' => 'Personas que organizan bodas, XV años, bautizos, baby showers, revelaciones de género y cumpleaños'],

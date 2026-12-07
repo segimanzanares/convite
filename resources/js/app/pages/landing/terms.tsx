@@ -26,8 +26,8 @@ export function TermsPage() {
                     <p>
                         Según el plan contratado, el servicio puede incluir: lista de invitados con enlaces personalizados,
                         confirmación de asistencia en línea, acceso a un panel para el Cliente, tarjeta y pases imprimibles,
-                        registro de llegada en la puerta con código QR, galería de fotos en vivo, libro de buenos deseos y diseño
-                        exclusivo. Las funciones de cada plan son las que se describen en la{' '}
+                        registro de llegada en la puerta con código QR, galería de fotos en vivo, libro de buenos deseos, croquis de
+                        mesas y diseño exclusivo. Las funciones de cada plan son las que se describen en la{' '}
                         <Link href={`${landing.url()}#planes`}>sección de planes</Link> al momento de contratar, y quedan fijas para
                         ese pedido aunque el plan cambie después.
                     </p>
@@ -299,7 +299,7 @@ export function TermsPage() {
         <LegalPage
             title="Términos y condiciones"
             eyebrow="Legal"
-            updatedAt="27 de noviembre de 2026"
+            updatedAt="7 de diciembre de 2026"
             intro={
                 <p>
                     Estos términos regulan la contratación y el uso de los servicios de <strong>Convite</strong>
