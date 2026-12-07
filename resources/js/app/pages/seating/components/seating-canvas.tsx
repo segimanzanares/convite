@@ -299,7 +299,7 @@ export default function SeatingCanvas({
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                role="img"
+                role="group"
                 aria-label="Croquis del salón"
             >
                 <RoomDrawing room={room}>
@@ -313,6 +313,9 @@ export default function SeatingCanvas({
                             dropTarget={dropKey === table.key}
                             highlightGuestId={highlightGuestId}
                             interactive
+                            onFocus={() =>
+                                selectedKey !== table.key && onSelect(table.key)
+                            }
                         />
                     ))}
                 </RoomDrawing>

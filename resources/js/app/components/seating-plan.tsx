@@ -210,6 +210,7 @@ export function TableDrawing({
     dropTarget = false,
     highlightGuestId = null,
     interactive = false,
+    onFocus,
 }: {
     table: SeatingTable;
     owners: ChairOwner[];
@@ -218,8 +219,9 @@ export function TableDrawing({
     selected?: boolean;
     dropTarget?: boolean;
     highlightGuestId?: number | null;
-    /** The editor's tables are dragged around. */
+    /** The editor's tables are dragged around, and reached with Tab to move them with the arrows. */
     interactive?: boolean;
+    onFocus?: () => void;
 }) {
     const geometry = tableGeometry(table);
     const seated = hasSeats(table.shape);
@@ -243,7 +245,16 @@ export function TableDrawing({
         <g
             data-table={interactive ? table.key : undefined}
             transform={`translate(${table.x} ${table.y})`}
-            className={cn(interactive && 'cursor-move')}
+            className={cn(interactive && 'cursor-move outline-none')}
+            {...(interactive && {
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': seated
+                    ? `${tableName(table.label)}, ${counted} de ${table.capacity} lugares`
+                    : table.label,
+                'aria-pressed': selected,
+                onFocus,
+            })}
             opacity={tone === 'muted' ? 0.45 : undefined}
         >
             <g transform={`rotate(${table.rotation})`}>

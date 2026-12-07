@@ -89,6 +89,12 @@ type Payload = {
 /** `conflict`: someone else changed the chart since it was opened, and the page asks what to do. */
 type SaveStatus = 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
 
+/** Moving a table with the arrows: 10 cm, or a metre with Shift. */
+const NUDGE_STEP = 10;
+const NUDGE_STEP_LARGE = 100;
+/** Arrow presses closer than this are one change to undo. */
+const NUDGE_UNDO_MS = 1000;
+
 /** How long the plan waits after the last change before saving it. */
 const SAVE_DELAY_MS = 800;
 const HISTORY_LIMIT = 60;
@@ -142,6 +148,7 @@ export default function SeatingEditor({
     const saving = useRef(false);
     const saveAgain = useRef(false);
     const revision = useRef(seating.revision);
+    const nudgedAt = useRef(0);
     const [conflict, setConflict] = useState<SeatingChart | null>(null);
     // No saving while the page asks what to do about someone else's changes
     const inConflict = useRef(false);
@@ -707,7 +714,7 @@ export default function SeatingEditor({
         updateTableRef.current = updateTable;
     });
 
-    // Keyboard: undo, deselect, delete and turn the selected table
+    // Keyboard: undo, deselect, and move, turn or delete the selected table (Tab reaches each table on the plan)
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
             const target = event.target as HTMLElement;
@@ -734,7 +741,41 @@ export default function SeatingEditor({
                 ? planRef.current.tables.find((candidate) => candidate.key === selectedKey)
                 : null;
 
-            if (!table || target.closest('[role="button"], button')) {
+            // Other buttons keep their keys; a table on the plan is a button too
+            if (
+                !table ||
+                (target.closest('[role="button"], button') && !target.closest('[data-table]'))
+            ) {
+                return;
+            }
+
+            const arrows: Record<string, [number, number]> = {
+                ArrowLeft: [-1, 0],
+                ArrowRight: [1, 0],
+                ArrowUp: [0, -1],
+                ArrowDown: [0, 1],
+            };
+
+            if (arrows[event.key]) {
+                event.preventDefault();
+                const [dx, dy] = arrows[event.key];
+                const step = event.shiftKey ? NUDGE_STEP_LARGE : NUDGE_STEP;
+                const { room } = planRef.current;
+
+                // A run of presses is one change to undo
+                const now = Date.now();
+                const record = now - nudgedAt.current > NUDGE_UNDO_MS;
+                nudgedAt.current = now;
+
+                updateTableRef.current(
+                    table.key,
+                    {
+                        x: Math.min(Math.max(table.x + dx * step, 0), room.width),
+                        y: Math.min(Math.max(table.y + dy * step, 0), room.height),
+                    },
+                    record,
+                );
+
                 return;
             }
 
@@ -960,6 +1001,11 @@ export default function SeatingEditor({
                                     Agrega mesas desde la barra y selecciona una
                                     para cambiar su forma, sus sillas y quién se
                                     sienta ahí.
+                                </p>
+                                <p className="text-muted-foreground text-xs">
+                                    Con el teclado: Tab llega a cada mesa, las
+                                    flechas la mueven (con Mayús, de metro en
+                                    metro), R la gira y Supr la borra.
                                 </p>
                                 <div className="grid grid-cols-2 gap-3">
                                     {(['width', 'height'] as const).map((dimension) => (
