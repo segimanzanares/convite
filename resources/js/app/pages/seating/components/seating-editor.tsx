@@ -1,4 +1,4 @@
-import { useHttp } from '@inertiajs/react';
+import { router, useHttp } from '@inertiajs/react';
 import {
     CheckIcon,
     CloudOffIcon,
@@ -41,6 +41,14 @@ import {
     tableName,
     tableShapes,
 } from '@/lib/seating';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type {
     SeatingAssignment,
@@ -72,12 +80,14 @@ type Props = {
 type Plan = SeatingLayout;
 
 type Payload = {
+    revision: number;
     room: SeatingRoom;
     tables: (Omit<SeatingTable, 'key'> & { key: string })[];
     assignments: SeatingAssignment[];
 };
 
-type SaveStatus = 'saved' | 'pending' | 'saving' | 'error';
+/** `conflict`: someone else changed the chart since it was opened, and the page asks what to do. */
+type SaveStatus = 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
 
 /** How long the plan waits after the last change before saving it. */
 const SAVE_DELAY_MS = 800;
@@ -104,7 +114,8 @@ function withSavedKeys(plan: Plan, keys: Record<string, number>): Plan {
 /**
  * The seating chart: a plan of the venue to lay out its tables (of every usual shape, plus the dance floor and the
  * stage) and seat each guest, as a whole family or group, by dragging them onto a table. Every change is saved on its
- * own a moment later. The panel's page and the demos' render it.
+ * own a moment later, based on the revision of the chart it started from: when someone else saved it meanwhile, the
+ * page asks whether to load theirs or save this one over it. The panel's page and the demos' render it.
  */
 export default function SeatingEditor({
     seating,
@@ -130,8 +141,13 @@ export default function SeatingEditor({
     const viewCenter = useRef<(() => { x: number; y: number }) | null>(null);
     const saving = useRef(false);
     const saveAgain = useRef(false);
+    const revision = useRef(seating.revision);
+    const [conflict, setConflict] = useState<SeatingChart | null>(null);
+    // No saving while the page asks what to do about someone else's changes
+    const inConflict = useRef(false);
 
     const http = useHttp<Payload, { chart: SeatingChart; keys: Record<string, number> }>({
+        revision: seating.revision,
         room: seating.room,
         tables: [],
         assignments: [],
@@ -162,7 +178,9 @@ export default function SeatingEditor({
 
             setPlan((current) => next(current));
             setVersion((current) => current + 1);
-            setStatus((current) => (current === 'saving' ? current : 'pending'));
+            setStatus((current) =>
+                current === 'saving' || current === 'conflict' ? current : 'pending',
+            );
         },
         [],
     );
@@ -185,7 +203,9 @@ export default function SeatingEditor({
 
         setPlan(previous);
         setVersion((current) => current + 1);
-        setStatus((current) => (current === 'saving' ? current : 'pending'));
+        setStatus((current) =>
+            current === 'saving' || current === 'conflict' ? current : 'pending',
+        );
         setSelectedKey((key) =>
             key && previous.tables.some((table) => table.key === key)
                 ? key
@@ -202,6 +222,10 @@ export default function SeatingEditor({
             return;
         }
 
+        if (inConflict.current) {
+            return;
+        }
+
         if (saving.current) {
             saveAgain.current = true;
 
@@ -210,6 +234,7 @@ export default function SeatingEditor({
 
         const current = planRef.current;
         const payload: Payload = {
+            revision: revision.current,
             room: current.room,
             tables: current.tables.map((table) => ({
                 ...table,
@@ -225,7 +250,13 @@ export default function SeatingEditor({
         saving.current = true;
         setStatus('saving');
         http.transform(() => payload);
+        let stale: SeatingChart | null = null;
         http.put(saveUrl, {
+            onHttpException: (response) => {
+                if (response.status === 409) {
+                    stale = (JSON.parse(String(response.data)) as { chart: SeatingChart }).chart;
+                }
+            },
             onError: (errors) => {
                 const message = Object.values(errors)[0];
                 toast.error(
@@ -242,6 +273,8 @@ export default function SeatingEditor({
 
                     return;
                 }
+
+                revision.current = response.chart.revision;
                 const remap = (saved: Plan) => withSavedKeys(saved, response.keys);
                 history.current = history.current.map(remap);
                 setPlan(remap);
@@ -252,7 +285,18 @@ export default function SeatingEditor({
                 );
                 setStatus(saveAgain.current ? 'pending' : 'saved');
             })
-            .catch(() => setStatus('error'))
+            .catch(() => {
+                if (stale) {
+                    saveAgain.current = false;
+                    inConflict.current = true;
+                    setConflict(stale);
+                    setStatus('conflict');
+
+                    return;
+                }
+
+                setStatus('error');
+            })
             .finally(() => {
                 saving.current = false;
 
@@ -263,6 +307,26 @@ export default function SeatingEditor({
                 }
             });
     }, [guests, http, saveUrl]);
+
+    /** Save this chart over the one someone else saved, based on theirs. */
+    const keepMine = () => {
+        if (conflict) {
+            revision.current = conflict.revision;
+        }
+
+        inConflict.current = false;
+        setConflict(null);
+        setStatus('pending');
+        setVersion((current) => current + 1);
+    };
+
+    /** Drop the changes made here and load the chart as it is saved now, with any guests added meanwhile. */
+    const loadTheirs = () => {
+        inConflict.current = false;
+        setConflict(null);
+        setStatus('saved');
+        router.reload({ only: ['seating'] });
+    };
 
     // Only a change (a new version) schedules a save. `save` itself changes on every render (useHttp returns a new
     // object each time), so the timer calls the latest one through a ref instead of depending on it
@@ -939,6 +1003,28 @@ export default function SeatingEditor({
                     </aside>
                 </div>
             </div>
+
+            <Dialog open={conflict !== null}>
+                <DialogContent
+                    // Only the two choices close it
+                    className="[&>button:last-child]:hidden"
+                    onEscapeKeyDown={(event) => event.preventDefault()} onPointerDownOutside={(event) => event.preventDefault()}>
+                    <DialogHeader>
+                        <DialogTitle>Alguien más cambió el croquis</DialogTitle>
+                        <DialogDescription>
+                            Desde que abriste esta página se guardaron otros cambios, por ejemplo de otra persona del
+                            panel o de una importación de invitados. Puedes cargar el croquis como está guardado, sin
+                            tus cambios de esta pestaña, o guardar el tuyo encima.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={keepMine}>
+                            Guardar el mío encima
+                        </Button>
+                        <Button onClick={loadTheirs}>Cargar el guardado</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
@@ -981,6 +1067,15 @@ function SaveIndicator({
                 <CloudOffIcon />
                 Sin guardar · reintentar
             </Button>
+        );
+    }
+
+    if (status === 'conflict') {
+        return (
+            <span className="text-destructive flex items-center gap-1.5 text-sm" role="status">
+                <CloudOffIcon className="size-4" />
+                Sin guardar
+            </span>
         );
     }
 

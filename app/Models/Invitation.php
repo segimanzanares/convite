@@ -53,6 +53,7 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $video_rendered_at
  * @property int $seating_width
  * @property int $seating_height
+ * @property int $seating_revision
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -117,6 +118,7 @@ class Invitation extends Model
             'wishes_moderated' => 'boolean',
             'seating_width' => 'integer',
             'seating_height' => 'integer',
+            'seating_revision' => 'integer',
             'reveal_shown_at' => 'datetime',
             'video_status' => VideoStatus::class,
             'video_rendered_at' => 'datetime',

@@ -32,7 +32,7 @@ class SeatingService
      * answers, and the seats each shape allows. The first time, the chart starts with a round table for each table
      * the guest list already named.
      *
-     * @return array{room: array{width: int, height: int}, tables: list<array<string, mixed>>, assignments: list<array{guest_id: int, table_id: int, seats: int}>, guests: list<array<string, mixed>>, groups: list<string>, shapes: list<array{value: string, has_seats: bool, default: int, min: int, max: int}>}
+     * @return array{revision: int, room: array{width: int, height: int}, tables: list<array<string, mixed>>, assignments: list<array{guest_id: int, table_id: int, seats: int}>, guests: list<array<string, mixed>>, groups: list<string>, shapes: list<array{value: string, has_seats: bool, default: int, min: int, max: int}>}
      */
     public function chart(Invitation $invitation): array
     {
@@ -44,6 +44,8 @@ class SeatingService
         $guests = $invitation->guests()->with('rsvp')->orderBy('name')->orderBy('id')->get();
 
         return [
+            // The revision the panel bases its next save on (see save)
+            'revision' => $invitation->seating_revision,
             'room' => ['width' => $invitation->seating_width, 'height' => $invitation->seating_height],
             'tables' => $tables->map($this->tableData(...))->values()->all(),
             'assignments' => $tables->flatMap(fn (SeatingTable $table): Collection => $table->guests->map(fn (Guest $guest): array => [
@@ -137,20 +139,29 @@ class SeatingService
     /**
      * Replace the chart with the one the panel sends: tables whose key is the id of one of the invitation's tables are
      * updated, the others are created, and the tables left out are deleted along with who sat at them. Returns the
-     * saved chart and the id each new table got, by the key the panel gave it.
+     * saved chart and the id each new table got, by the key the panel gave it, or null when the chart changed since the
+     * revision the panel based it on (someone else saved it, or an import seated guests), so it is not overwritten
+     * unawares: the panel then offers to load the current chart or to save its own over it, based on the new revision.
      *
-     * @param  array{room: array{width: int, height: int}, tables: list<array{key: string, label: string, shape: string, capacity: int, x: int, y: int, rotation: int, options?: array<string, mixed>|null}>, assignments: list<array{guest_id: int, table_key: string, seats: int}>}  $data
-     * @return array{chart: array<string, mixed>, keys: array<string, int>}
+     * @param  array{revision: int, room: array{width: int, height: int}, tables: list<array{key: string, label: string, shape: string, capacity: int, x: int, y: int, rotation: int, options?: array<string, mixed>|null}>, assignments: list<array{guest_id: int, table_key: string, seats: int}>}  $data
+     * @return array{chart: array<string, mixed>, keys: array<string, int>}|null
      */
-    public function save(Invitation $invitation, array $data): array
+    public function save(Invitation $invitation, array $data): ?array
     {
-        $keys = DB::transaction(function () use ($invitation, $data): array {
-            // Two panel users saving at once: the last one wins, whole
-            Invitation::query()->whereKey($invitation->id)->lockForUpdate()->first();
+        $keys = DB::transaction(function () use ($invitation, $data): ?array {
+            $revision = (int) Invitation::query()->whereKey($invitation->id)->lockForUpdate()->value('seating_revision');
+
+            if ($revision !== (int) $data['revision']) {
+                return null;
+            }
 
             $width = $data['room']['width'];
             $height = $data['room']['height'];
-            $invitation->forceFill(['seating_width' => $width, 'seating_height' => $height])->save();
+            $invitation->forceFill([
+                'seating_width' => $width,
+                'seating_height' => $height,
+                'seating_revision' => $revision + 1,
+            ])->save();
 
             $existing = $invitation->seatingTables()->get()->keyBy('id');
             $keys = [];
@@ -198,7 +209,7 @@ class SeatingService
             return $keys;
         });
 
-        return ['chart' => $this->chart($invitation->refresh()), 'keys' => $keys];
+        return $keys === null ? null : ['chart' => $this->chart($invitation->refresh()), 'keys' => $keys];
     }
 
     /**
@@ -295,6 +306,7 @@ class SeatingService
                 $table->guests()->syncWithoutDetaching($this->seatsOf($guests));
             }
 
+            $invitation->increment('seating_revision');
             $this->syncTableLabels($invitation);
         });
     }

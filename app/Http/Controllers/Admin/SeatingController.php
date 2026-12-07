@@ -48,11 +48,16 @@ class SeatingController extends Controller
     }
 
     /**
-     * Save the whole chart and answer with it as saved, plus the id each new table got.
+     * Save the whole chart and answer with it as saved, plus the id each new table got. When the chart changed since
+     * the revision the page based it on, answer 409 with the current chart instead, so the page can show it.
      */
     public function update(UpdateSeatingRequest $request, Invitation $invitation): JsonResponse
     {
-        return response()->json($this->seating->save($invitation, $request->validated()));
+        $saved = $this->seating->save($invitation, $request->validated());
+
+        return $saved === null
+            ? response()->json(['chart' => $this->seating->chart($invitation->refresh())], 409)
+            : response()->json($saved);
     }
 
     /**

@@ -312,6 +312,7 @@ class DemoShowcaseService
             'title' => $invitation->title,
             'invitation_url' => route('invitations.show', $invitation),
             'seating' => [
+                'revision' => 0,
                 'room' => ['width' => 2400, 'height' => 1600],
                 'tables' => $tables,
                 'assignments' => $guests

@@ -15,13 +15,15 @@ type Props = {
 };
 
 /**
- * The invitation's seating chart in the panel, saved as it changes.
+ * The invitation's seating chart in the panel, saved as it changes. Loading the saved chart after a conflict reloads
+ * it with a new revision, which mounts the editor afresh.
  */
 export default function SeatingIndex({ invitation, seating }: Props) {
     return (
         <>
             <Head title={`Croquis de mesas · ${invitation.title}`} />
             <SeatingEditor
+                key={seating.revision}
                 seating={seating}
                 title={invitation.title}
                 saveUrl={update.url(invitation.slug)}

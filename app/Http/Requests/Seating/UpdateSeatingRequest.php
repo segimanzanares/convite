@@ -31,6 +31,7 @@ class UpdateSeatingRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'revision' => ['required', 'integer', 'min:0'],
             'room' => ['required', 'array'],
             'room.width' => ['required', 'integer', 'min:500', 'max:10000'],
             'room.height' => ['required', 'integer', 'min:500', 'max:10000'],

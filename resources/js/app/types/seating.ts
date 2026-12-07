@@ -59,6 +59,8 @@ export type SeatingRoom = { width: number; height: number };
 
 /** The chart as SeatingService::chart sends it. */
 export type SeatingChart = {
+    /** Goes up with every saved change; a save based on an older one is turned down. */
+    revision: number;
     room: SeatingRoom;
     tables: (Omit<SeatingTable, 'key' | 'options'> & {
         id: number;

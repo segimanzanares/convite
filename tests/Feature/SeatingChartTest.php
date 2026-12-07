@@ -9,6 +9,7 @@ use App\Models\Plan;
 use App\Models\Rsvp;
 use App\Models\SeatingTable;
 use App\Models\User;
+use App\Services\SeatingService;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -42,9 +43,13 @@ function tableRow(string $key, array $attributes = []): array
     ];
 }
 
-function saveChart(Invitation $invitation, array $tables, array $assignments = [], ?User $user = null): TestResponse
+/**
+ * Save the chart as the panel does, based on the invitation's current revision unless another is given.
+ */
+function saveChart(Invitation $invitation, array $tables, array $assignments = [], ?User $user = null, ?int $revision = null): TestResponse
 {
     return test()->actingAs($user ?? User::factory()->create())->putJson(route('admin.invitations.seating.update', $invitation), [
+        'revision' => $revision ?? $invitation->fresh()->seating_revision,
         'room' => ['width' => 2400, 'height' => 1600],
         'tables' => $tables,
         'assignments' => $assignments,
@@ -315,4 +320,36 @@ it('does not name a table on the link of a guest who will not come or a plan wit
 
     $this->get($declined->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', null));
     $this->get($guest->url())->assertInertia(fn (Assert $page) => $page->where('guest.tables', null));
+});
+
+it('turns down a save based on a chart that changed since, answering with the current one', function () {
+    $invitation = invitationWithSeating();
+
+    saveChart($invitation, [tableRow('new-1', ['label' => '1'])], revision: 0)
+        ->assertOk()
+        ->assertJsonPath('chart.revision', 1);
+
+    // Someone who opened the chart before that save
+    saveChart($invitation, [tableRow('new-1', ['label' => '9'])], revision: 0)
+        ->assertConflict()
+        ->assertJsonPath('chart.revision', 1)
+        ->assertJsonPath('chart.tables.0.label', '1');
+
+    expect($invitation->seatingTables()->pluck('label')->all())->toBe(['1']);
+
+    // Saving theirs over it, based on the revision the conflict answered with
+    saveChart($invitation, [tableRow('new-1', ['label' => '9'])], revision: 1)->assertOk();
+
+    expect($invitation->seatingTables()->pluck('label')->all())->toBe(['9'])
+        ->and($invitation->fresh()->seating_revision)->toBe(2);
+});
+
+it('counts the guests an import seats as a change to the chart', function () {
+    $invitation = invitationWithSeating();
+    SeatingTable::factory()->for($invitation)->create(['label' => '1']);
+    $guest = Guest::factory()->for($invitation)->create(['table_label' => '1']);
+
+    app(SeatingService::class)->seatByTableLabel($invitation, [$guest]);
+
+    expect($invitation->fresh()->seating_revision)->toBe(1);
 });
