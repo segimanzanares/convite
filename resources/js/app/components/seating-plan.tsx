@@ -236,6 +236,8 @@ export function TableDrawing({
         table.shape === 'stage' ? 'fill-muted' : 'fill-card',
         full && 'stroke-emerald-600 stroke-[4] dark:stroke-emerald-400',
         over && 'stroke-destructive stroke-[5]',
+        // Reserved from the automatic arrangement
+        table.options.reserved && seated && '[stroke-dasharray:10_7]',
         selected && 'stroke-primary stroke-[6]',
         dropTarget && 'fill-primary/15 stroke-primary stroke-[7]',
         highlighted && 'fill-primary stroke-primary stroke-[6]',

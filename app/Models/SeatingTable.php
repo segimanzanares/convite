@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int $x
  * @property int $y
  * @property int $rotation
- * @property array{one_sided?: bool, inner_seats?: bool, width?: int, height?: int}|null $options
+ * @property array{one_sided?: bool, inner_seats?: bool, reserved?: bool, width?: int, height?: int}|null $options
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

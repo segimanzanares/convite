@@ -46,6 +46,7 @@ class UpdateSeatingRequest extends FormRequest
             'tables.*.options' => ['nullable', 'array'],
             'tables.*.options.one_sided' => ['sometimes', 'boolean'],
             'tables.*.options.inner_seats' => ['sometimes', 'boolean'],
+            'tables.*.options.reserved' => ['sometimes', 'boolean'],
             'tables.*.options.width' => ['sometimes', 'integer', 'min:100', 'max:2000'],
             'tables.*.options.height' => ['sometimes', 'integer', 'min:100', 'max:2000'],
             'assignments' => ['present', 'array'],

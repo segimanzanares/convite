@@ -276,6 +276,30 @@ export default function TableInspector({
                     Sillas también por dentro de la herradura
                 </label>
             )}
+            {seated &&
+                (table.options.one_sided ? (
+                    <p className="text-muted-foreground text-xs">
+                        El acomodo automático no usa la mesa de honor: sus
+                        invitados se sientan a mano.
+                    </p>
+                ) : (
+                    <label className="flex items-start gap-2 text-sm">
+                        <Checkbox
+                            className="mt-0.5"
+                            checked={table.options.reserved === true}
+                            onCheckedChange={(checked) =>
+                                setOption({ reserved: checked === true })
+                            }
+                        />
+                        <span>
+                            Reservada
+                            <span className="text-muted-foreground block text-xs">
+                                El acomodo automático no la usa; sus invitados
+                                se sientan a mano.
+                            </span>
+                        </span>
+                    </label>
+                ))}
 
             <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">Giro</span>

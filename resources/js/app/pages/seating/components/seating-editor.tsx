@@ -4,6 +4,7 @@ import {
     CloudOffIcon,
     LoaderIcon,
     PrinterIcon,
+    ChevronDownIcon,
     SparklesIcon,
     Undo2Icon,
 } from 'lucide-react';
@@ -22,15 +23,19 @@ import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuCheckboxItem,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { SeatingLayout, SeatingMode } from '@/lib/seating';
+import type { ArrangeOptions, SeatingLayout, SeatingMode } from '@/lib/seating';
 import {
     autoArrange,
+    defaultArrangeOptions,
     layoutFromChart,
     fixtureSizes,
     groupColors,
@@ -88,6 +93,20 @@ type Payload = {
 
 /** `conflict`: someone else changed the chart since it was opened, and the page asks what to do. */
 type SaveStatus = 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
+
+/** Where the browser remembers the options of the automatic arrangement. */
+const ARRANGE_OPTIONS_KEY = 'convite.seating.arrange';
+
+function storedArrangeOptions(): ArrangeOptions {
+    try {
+        return {
+            ...defaultArrangeOptions,
+            ...(JSON.parse(localStorage.getItem(ARRANGE_OPTIONS_KEY) ?? '{}') as Partial<ArrangeOptions>),
+        };
+    } catch {
+        return defaultArrangeOptions;
+    }
+}
 
 /** Moving a table with the arrows: 10 cm, or a metre with Shift. */
 const NUDGE_STEP = 10;
@@ -150,6 +169,7 @@ export default function SeatingEditor({
     const revision = useRef(seating.revision);
     const nudgedAt = useRef(0);
     const [conflict, setConflict] = useState<SeatingChart | null>(null);
+    const [arrangeOptions, setArrangeOptions] = useState(storedArrangeOptions);
     // No saving while the page asks what to do about someone else's changes
     const inConflict = useRef(false);
 
@@ -575,14 +595,32 @@ export default function SeatingEditor({
         }));
     };
 
+    const changeArrangeOptions = (changes: Partial<ArrangeOptions>) =>
+        setArrangeOptions((current) => {
+            const next = { ...current, ...changes };
+            localStorage.setItem(ARRANGE_OPTIONS_KEY, JSON.stringify(next));
+
+            return next;
+        });
+
     const arrange = () => {
-        const result = autoArrange(plan.tables, plan.assignments, guests, mode);
+        const result = autoArrange(
+            plan.tables,
+            plan.assignments,
+            guests,
+            mode,
+            arrangeOptions,
+        );
+        // Families left out because they fit at no table whole: the option to split them may help
+        const splitHint = arrangeOptions.splitLarge
+            ? ''
+            : ' Para sentarlos en varias mesas, activa «Dividir familias que no caben en una mesa» en las opciones del acomodo.';
 
         if (result.placed === 0) {
             toast(
                 withoutTable === 0
                     ? 'Todos los invitados tienen mesa.'
-                    : 'No hay una mesa con lugar para los invitados que faltan.',
+                    : `No hay una mesa libre con lugar para los invitados que faltan.${result.skipped ? splitHint : ''}`,
             );
 
             return;
@@ -590,7 +628,7 @@ export default function SeatingEditor({
 
         change((current) => ({ ...current, assignments: result.assignments }));
         toast.success(
-            `Se sentaron ${result.placed} invitados${result.skipped ? `; ${result.skipped} no caben completos en ninguna mesa` : ''}.`,
+            `Se sentaron ${result.placed} invitados${result.skipped ? `; ${result.skipped} no caben completos en ninguna mesa libre.${splitHint}` : '.'}`,
             { action: { label: 'Deshacer', onClick: undo } },
         );
     };
@@ -858,10 +896,54 @@ export default function SeatingEditor({
                                 Según invitación
                             </ToggleGroupItem>
                         </ToggleGroup>
-                        <Button onClick={arrange} disabled={seatedTables.length === 0}>
-                            <SparklesIcon />
-                            Acomodar automáticamente
-                        </Button>
+                        <div className="flex">
+                            <Button
+                                onClick={arrange}
+                                disabled={seatedTables.length === 0}
+                                className="rounded-r-none"
+                            >
+                                <SparklesIcon />
+                                Acomodar automáticamente
+                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        size="icon"
+                                        className="border-primary-foreground/20 rounded-l-none border-l"
+                                        aria-label="Opciones del acomodo"
+                                    >
+                                        <ChevronDownIcon />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-72">
+                                    <DropdownMenuLabel>Al acomodar</DropdownMenuLabel>
+                                    <DropdownMenuCheckboxItem
+                                        checked={arrangeOptions.keepGroups}
+                                        onCheckedChange={(checked) =>
+                                            changeArrangeOptions({ keepGroups: checked })
+                                        }
+                                        onSelect={(event) => event.preventDefault()}
+                                    >
+                                        Juntar a cada grupo en las mismas mesas
+                                    </DropdownMenuCheckboxItem>
+                                    <DropdownMenuCheckboxItem
+                                        checked={arrangeOptions.splitLarge}
+                                        onCheckedChange={(checked) =>
+                                            changeArrangeOptions({ splitLarge: checked })
+                                        }
+                                        onSelect={(event) => event.preventDefault()}
+                                    >
+                                        Dividir familias que no caben en una mesa
+                                    </DropdownMenuCheckboxItem>
+                                    <DropdownMenuSeparator />
+                                    <p className="text-muted-foreground px-2 py-1.5 text-xs">
+                                        La mesa de honor y las mesas reservadas
+                                        (se marcan al seleccionarlas) se quedan
+                                        como están.
+                                    </p>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                         <Button variant="outline" onClick={undo}>
                             <Undo2Icon />
                             Deshacer
@@ -965,6 +1047,9 @@ export default function SeatingEditor({
                             ))}
                             {mode === 'rsvp' && <li>Tenue: sin respuesta</li>}
                             <li>Contorno: silla libre</li>
+                            {plan.tables.some((table) => table.options.reserved) && (
+                                <li>Punteada: mesa reservada</li>
+                            )}
                         </ul>
                     </div>
 

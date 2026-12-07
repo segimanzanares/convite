@@ -156,6 +156,24 @@ it('does not seat more people than a guest\'s invitation has', function () {
     expect($invitation->seatingTables()->count())->toBe(0);
 });
 
+it('keeps a table reserved from the automatic arrangement, only when it has chairs', function () {
+    $invitation = invitationWithSeating();
+
+    saveChart($invitation, [
+        tableRow('round', ['options' => ['reserved' => true]]),
+        tableRow('head', ['label' => 'Novios', 'shape' => 'rectangular', 'capacity' => 8, 'options' => ['one_sided' => true, 'reserved' => true]]),
+        tableRow('free', ['label' => '2', 'options' => ['reserved' => false]]),
+        tableRow('stage', ['label' => 'Escenario', 'shape' => 'stage', 'capacity' => 0, 'options' => ['reserved' => true]]),
+    ])->assertOk();
+
+    expect($invitation->seatingTables()->orderBy('id')->pluck('options')->all())->toEqual([
+        ['reserved' => true],
+        ['one_sided' => true, 'reserved' => true],
+        null,
+        null,
+    ]);
+});
+
 it('keeps each shape within its chairs and guests at tables with chairs', function () {
     $invitation = invitationWithSeating();
     $guest = Guest::factory()->for($invitation)->create(['seats' => 2]);

@@ -11,6 +11,8 @@ export type TableShape =
 export type SeatingTableOptions = {
     /** Long tables: chairs on one side only, e.g. the couple's table. */
     one_sided?: boolean;
+    /** Tables with chairs: the automatic arrangement leaves it alone, e.g. for the family of the couple. */
+    reserved?: boolean;
     /** Horseshoe: chairs inside the U too. */
     inner_seats?: boolean;
     /** Dance floor and stage: their size, in centimetres. */

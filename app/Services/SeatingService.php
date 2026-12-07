@@ -391,7 +391,8 @@ class SeatingService
 
     /**
      * Keep only the options the shape uses: chairs on one side for the long tables, inside the U for the horseshoe,
-     * and the size of the parts of the venue without chairs.
+     * the size of the parts of the venue without chairs, and whether a table with chairs is reserved (the automatic
+     * arrangement leaves it alone).
      *
      * @param  array<string, mixed>  $options
      * @return array<string, bool|int>|null
@@ -401,12 +402,16 @@ class SeatingService
         $kept = match ($shape) {
             TableShape::Rectangular, TableShape::Imperial => ['one_sided' => (bool) ($options['one_sided'] ?? false)],
             TableShape::UShape => ['inner_seats' => (bool) ($options['inner_seats'] ?? true)],
+            TableShape::Round, TableShape::Square => [],
             TableShape::DanceFloor, TableShape::Stage => array_filter([
                 'width' => isset($options['width']) ? (int) $options['width'] : null,
                 'height' => isset($options['height']) ? (int) $options['height'] : null,
             ], fn (?int $value): bool => $value !== null),
-            default => [],
         };
+
+        if ($shape->hasSeats() && ($options['reserved'] ?? false)) {
+            $kept['reserved'] = true;
+        }
 
         return $kept === [] ? null : $kept;
     }

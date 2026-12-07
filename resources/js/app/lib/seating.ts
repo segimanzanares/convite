@@ -324,21 +324,41 @@ export function normalizeAssignments(
         .filter((assignment) => assignment.seats > 0);
 }
 
+/** How the automatic arrangement seats the guests still without a table. */
+export type ArrangeOptions = {
+    /** Seat each guest at a table where people of their group already sit, when one has room. */
+    keepGroups: boolean;
+    /** Split a family that fits at no table whole across the tables with most room, instead of leaving it out. */
+    splitLarge: boolean;
+};
+
+export const defaultArrangeOptions: ArrangeOptions = {
+    keepGroups: true,
+    splitLarge: false,
+};
+
+/** Whether the automatic arrangement leaves the table alone: one with chairs on one side only (the couple's), or one the user reserved. */
+export function isKeptOutOfArranging(table: SeatingTable): boolean {
+    return table.options.one_sided === true || table.options.reserved === true;
+}
+
 /**
  * Seat everyone who still needs a table, group by group and the largest families first. Each one goes to a table
- * where people of their group already sit, if one has room, and otherwise to the table that leaves the fewest seats
- * free after it (so large tables stay for large families). Tables with chairs on one side only (the couple's) are
- * left alone, and so are guests who fit at no table whole.
+ * where people of their group already sit, if one has room (unless `keepGroups` is off), and otherwise to the table
+ * that leaves the fewest seats free after it (so large tables stay for large families). Tables with chairs on one side
+ * only (the couple's) and reserved ones are left alone. A guest who fits at no table whole is left out too, or, with
+ * `splitLarge`, split across the tables with most room (their group's first) when together they have enough.
  */
 export function autoArrange(
     tables: SeatingTable[],
     assignments: SeatingAssignment[],
     guests: SeatingGuest[],
     mode: SeatingMode,
+    options: ArrangeOptions = defaultArrangeOptions,
 ): { assignments: SeatingAssignment[]; placed: number; skipped: number } {
     const next = assignments.map((assignment) => ({ ...assignment }));
     const candidates = tables.filter(
-        (table) => hasSeats(table.shape) && !table.options.one_sided,
+        (table) => hasSeats(table.shape) && !isKeptOutOfArranging(table),
     );
     const start = occupancy(next, guests, mode);
     const waiting = guests
@@ -353,6 +373,19 @@ export function autoArrange(
     let placed = 0;
     let skipped = 0;
 
+    const seat = (guestId: number, tableKey: string, seats: number) => {
+        const existing = next.find(
+            (assignment) =>
+                assignment.guest_id === guestId && assignment.table_key === tableKey,
+        );
+
+        if (existing) {
+            existing.seats += seats;
+        } else {
+            next.push({ guest_id: guestId, table_key: tableKey, seats });
+        }
+    };
+
     for (const guest of waiting) {
         const now = occupancy(next, guests, mode);
         const needed = now.remaining[guest.id];
@@ -360,6 +393,7 @@ export function autoArrange(
             table.capacity - (now.occupied[table.key] ?? 0);
         // 0 when people of the guest's group already sit at the table
         const apart = (table: SeatingTable) =>
+            options.keepGroups &&
             guest.group !== null &&
             next.some(
                 (assignment, position) =>
@@ -373,21 +407,32 @@ export function autoArrange(
             .filter((table) => free(table) >= needed)
             .sort((a, b) => apart(a) - apart(b) || free(a) - free(b))[0];
 
-        if (!best) {
+        if (best) {
+            seat(guest.id, best.key, needed);
+            placed++;
+            continue;
+        }
+
+        const roomy = candidates
+            .filter((table) => free(table) > 0)
+            .sort((a, b) => apart(a) - apart(b) || free(b) - free(a));
+        const room = roomy.reduce((sum, table) => sum + free(table), 0);
+
+        if (!options.splitLarge || room < needed) {
             skipped++;
             continue;
         }
 
-        const existing = next.find(
-            (assignment) =>
-                assignment.guest_id === guest.id &&
-                assignment.table_key === best.key,
-        );
+        let left = needed;
 
-        if (existing) {
-            existing.seats += needed;
-        } else {
-            next.push({ guest_id: guest.id, table_key: best.key, seats: needed });
+        for (const table of roomy) {
+            const seats = Math.min(left, free(table));
+            seat(guest.id, table.key, seats);
+            left -= seats;
+
+            if (left === 0) {
+                break;
+            }
         }
 
         placed++;
