@@ -59,7 +59,7 @@ class InvitationController extends Controller
             HandleInertiaRequests::servePages($request, HandleInertiaRequests::PUBLIC_PAGES);
 
             return Inertia::render(CheckInService::PAGES.'guest', [
-                'guest' => $guest ? CheckInGuestResource::make($guest->load('rsvp')) : null,
+                'guest' => $guest ? CheckInGuestResource::make($guest->load(['rsvp', 'seatingTables:id'])) : null,
                 ...$this->checkIn->doorPageProps($invitation),
             ]);
         }

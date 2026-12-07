@@ -25,6 +25,8 @@ class CheckInService
     /** Folder of the door's Inertia pages, under resources/js/app/pages (see HandleInertiaRequests::PUBLIC_PAGES). */
     public const string PAGES = 'check-in/';
 
+    public function __construct(private readonly SeatingService $seating) {}
+
     /**
      * Give the invitation a new door link, which replaces the previous one.
      */
@@ -154,9 +156,10 @@ class CheckInService
     }
 
     /**
-     * The props every door page shares: the check-in window, the arrivals so far and the page meta tags.
+     * The props every door page shares: the check-in window, the arrivals so far, the seating chart's tables to point
+     * out each guest's (null without a chart) and the page meta tags.
      *
-     * @return array{door: array<string, mixed>, meta: array<string, string>}
+     * @return array{door: array<string, mixed>, seating: array<string, mixed>|null, meta: array<string, string>}
      */
     public function doorPageProps(Invitation $invitation): array
     {
@@ -169,6 +172,7 @@ class CheckInService
                 'url' => route('invitations.door.show', $invitation),
                 'summary' => $this->summary($invitation),
             ],
+            'seating' => $this->seating->plan($invitation),
             'meta' => [
                 'title' => "Registro de llegadas — {$invitation->title}",
                 'robots' => 'noindex, nofollow',

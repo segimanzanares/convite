@@ -43,7 +43,7 @@ class CheckInController extends Controller
     public function show(Invitation $invitation): Response
     {
         return $this->render($invitation, 'door', [
-            'guests' => CheckInGuestResource::collection($this->guests->list($invitation)),
+            'guests' => CheckInGuestResource::collection($this->guests->list($invitation)->load('seatingTables:id')),
         ]);
     }
 

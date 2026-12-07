@@ -6,6 +6,7 @@ use App\Models\Invitation;
 use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Rsvp;
+use App\Models\SeatingTable;
 use App\Models\User;
 use App\Services\CheckInService;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -107,6 +108,38 @@ it('shows the check-in screen when the door scans a pass, and the invitation to 
             ->where('guest.check_in_url', route('invitations.check-in.store', [$invitation, $guest])));
 
     expect($guest->fresh()->first_opened_at)->toBeNull();
+});
+
+it('points out the guest\'s tables on the seating chart at the door', function () {
+    $invitation = invitationAtTheDoor(PlanFeature::Seating);
+    $guest = Guest::factory()->for($invitation)->create(['seats' => 4]);
+    $table = SeatingTable::factory()->for($invitation)->create(['label' => '7']);
+    SeatingTable::factory()->for($invitation)->create(['label' => '8']);
+    $table->guests()->attach($guest, ['seats' => 4]);
+
+    $this->withCookies(doorCookie($invitation))
+        ->get($guest->url())
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('check-in/guest')
+            ->where('guest.table_ids', [$table->id])
+            ->where('seating.room', ['width' => 2400, 'height' => 1600])
+            ->has('seating.tables', 2)
+            ->missing('seating.assignments'));
+
+    $this->withCookies(doorCookie($invitation))
+        ->get(route('invitations.door.show', $invitation))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('guests.0.table_ids', [$table->id])
+            ->has('seating.tables', 2));
+});
+
+it('has no map at the door without a seating chart', function () {
+    $invitation = invitationAtTheDoor();
+    $guest = Guest::factory()->for($invitation)->create();
+
+    $this->withCookies(doorCookie($invitation))
+        ->get($guest->url())
+        ->assertInertia(fn (Assert $page) => $page->where('seating', null));
 });
 
 it('keeps the door in the same app when it opens a pass from the door page', function () {

@@ -45,16 +45,7 @@ class SeatingService
 
         return [
             'room' => ['width' => $invitation->seating_width, 'height' => $invitation->seating_height],
-            'tables' => $tables->map(fn (SeatingTable $table): array => [
-                'id' => $table->id,
-                'label' => $table->label,
-                'shape' => $table->shape->value,
-                'capacity' => $table->capacity,
-                'x' => $table->x,
-                'y' => $table->y,
-                'rotation' => $table->rotation,
-                'options' => (object) ($table->options ?? []),
-            ])->values()->all(),
+            'tables' => $tables->map($this->tableData(...))->values()->all(),
             'assignments' => $tables->flatMap(fn (SeatingTable $table): Collection => $table->guests->map(fn (Guest $guest): array => [
                 'guest_id' => $guest->id,
                 'table_id' => $table->id,
@@ -78,6 +69,30 @@ class SeatingService
                 'min' => $shape->minCapacity(),
                 'max' => $shape->maxCapacity(),
             ], TableShape::cases()),
+        ];
+    }
+
+    /**
+     * The venue and its tables, without who sits where, as the door's map draws them; null when the plan does not
+     * include the chart or it has no tables.
+     *
+     * @return array{room: array{width: int, height: int}, tables: list<array<string, mixed>>}|null
+     */
+    public function plan(Invitation $invitation): ?array
+    {
+        if (! $invitation->hasFeature(PlanFeature::Seating)) {
+            return null;
+        }
+
+        $tables = $invitation->seatingTables()->orderBy('id')->get();
+
+        if ($tables->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'room' => ['width' => $invitation->seating_width, 'height' => $invitation->seating_height],
+            'tables' => $tables->map($this->tableData(...))->values()->all(),
         ];
     }
 
@@ -303,6 +318,25 @@ class SeatingService
     private function seatsOf(Collection $guests): array
     {
         return $guests->mapWithKeys(fn (Guest $guest): array => [$guest->id => ['seats' => $guest->seats]])->all();
+    }
+
+    /**
+     * A table as the panel and the door draw it.
+     *
+     * @return array<string, mixed>
+     */
+    private function tableData(SeatingTable $table): array
+    {
+        return [
+            'id' => $table->id,
+            'label' => $table->label,
+            'shape' => $table->shape->value,
+            'capacity' => $table->capacity,
+            'x' => $table->x,
+            'y' => $table->y,
+            'rotation' => $table->rotation,
+            'options' => (object) ($table->options ?? []),
+        ];
     }
 
     /**

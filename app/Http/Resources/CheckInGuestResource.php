@@ -26,6 +26,8 @@ class CheckInGuestResource extends JsonResource
             'name' => $this->name,
             'seats' => $this->seats,
             'table_label' => $this->table_label,
+            // The tables of the seating chart the door's map points out
+            'table_ids' => $this->whenLoaded('seatingTables', fn () => $this->seatingTables->pluck('id')->all()),
             'checked_in_at' => $this->checked_in_at,
             'checked_in_seats' => $this->checked_in_seats,
             // Without online RSVPs the answers went through WhatsApp, so there is nothing to show

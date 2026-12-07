@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { CircleAlertIcon, ClockIcon, MinusIcon, PlusIcon, Undo2Icon } from 'lucide-react';
 import ConfirmDialog from '@/components/confirm-dialog';
+import { SeatingPlan } from '@/components/seating-plan';
 import InputError from '@/components/input-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import type { CheckInGuest } from '@/types/check-in';
+import type { CheckInGuest, DoorSeating } from '@/types/check-in';
 import { formatArrivalTime, peopleLabel } from '@/lib/check-in';
 
 /** How a demo door checks guests in, on the screen only. */
@@ -21,7 +22,7 @@ export interface DemoCheckIn {
   * which takes the check-ins instead of the server.
   */
 export function CheckInCard({ guest, demo }: { guest: CheckInGuest; demo?: DemoCheckIn }) {
-    const errors = usePage().props.errors as Record<string, string | undefined>;
+    const { errors, seating } = usePage<{ errors: Record<string, string | undefined>; seating?: DoorSeating | null }>().props;
     const [seats, setSeats] = useState(defaultSeats(guest));
     const [processing, setProcessing] = useState(false);
     const isCheckedIn = guest.checked_in_at !== null;
@@ -76,6 +77,10 @@ export function CheckInCard({ guest, demo }: { guest: CheckInGuest; demo?: DemoC
                         </>
                     )}
                 </dl>
+
+                {seating && guest.table_ids && guest.table_ids.length > 0 && (
+                    <TableMap seating={seating} tableIds={guest.table_ids} tableLabel={guest.table_label} />
+                )}
 
                 {isCheckedIn && (
                     <Alert role="status" variant={isComplete ? 'destructive' : 'default'} className={isComplete ? 'border-destructive/30 bg-destructive/5' : 'bg-muted/50'}>
@@ -161,4 +166,24 @@ function defaultSeats(guest: CheckInGuest) {
     }
 
     return guest.seats;
+}
+
+/** The venue with the guest's tables pointed out, so the staff can show them the way. */
+function TableMap({ seating, tableIds, tableLabel }: { seating: DoorSeating; tableIds: number[]; tableLabel: string | null }) {
+    const tables = useMemo(
+        () => seating.tables.map(({ id, ...table }) => ({ ...table, key: String(id), options: table.options ?? {} })),
+        [seating.tables],
+    );
+
+    return (
+        <SeatingPlan
+            room={seating.room}
+            tables={tables}
+            highlight={tableIds.map(String)}
+            caption={false}
+            crop
+            className="block h-auto max-h-72 w-full rounded-md border bg-background"
+            label={tableLabel ? `Ubicación de la mesa ${tableLabel} en el salón` : 'Ubicación de su mesa en el salón'}
+        />
+    );
 }

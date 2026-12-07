@@ -1,3 +1,5 @@
+import type { SeatingChart } from './seating';
+
 /** How many guests and people have arrived, out of the whole guest list. */
 export interface CheckInSummary {
     guests: number;
@@ -26,6 +28,8 @@ export interface CheckInGuest {
     name: string;
     seats: number;
     table_label: string | null;
+    /** The seating chart's tables the guest sits at, which the door's map points out; only sent at the event's door. */
+    table_ids?: number[];
     checked_in_at: string | null;
     /** People of the group who have arrived, 0 before check-in. */
     checked_in_seats: number;
@@ -34,8 +38,13 @@ export interface CheckInGuest {
     check_in_url: string;
 }
 
+/** The venue and its tables, without who sits where, so the door can point out a guest's table. */
+export type DoorSeating = Pick<SeatingChart, 'room' | 'tables'>;
+
 export interface DoorPageProps {
     door: Door;
+    /** Null when the plan has no seating chart or it has no tables; a demo door has none. */
+    seating?: DoorSeating | null;
     /** Null outside the check-in window. */
     guests: CheckInGuest[] | null;
     [key: string]: unknown;
@@ -43,6 +52,7 @@ export interface DoorPageProps {
 
 export interface CheckInPageProps {
     door: Door;
+    seating?: DoorSeating | null;
     /** Null when the scanned code is not a pass of this invitation. */
     guest: CheckInGuest | null;
     [key: string]: unknown;
