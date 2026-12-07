@@ -1,4 +1,4 @@
-import { CheckCheck, Download, Heart, PenLine, Send, UserCheck } from 'lucide-react';
+import { Armchair, CheckCheck, Download, Heart, PenLine, Send, UserCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import convitePetal from '@/assets/images/convite-icon.png';
 import { cn } from '@/lib/utils';
@@ -257,6 +257,123 @@ export function CheckInIllustration() {
                     </span>
                 </div>
             </div>
+        </div>
+    );
+}
+
+const GROUP_FILLS = ['var(--color-rose)', 'var(--color-teal)', 'var(--color-gold)', 'var(--color-terracotta)'];
+
+/** The round tables of the sample plan: centre, number and the group of each of its eight chairs (null: free). */
+const SAMPLE_TABLES: { x: number; y: number; label: string; chairs: (number | null)[] }[] = [
+    { x: 45, y: 50, label: '1', chairs: [0, 0, 0, 0, 0, 0, 0, null] },
+    { x: 102, y: 52, label: '2', chairs: [1, 1, 1, 1, 1, null, null, null] },
+    { x: 45, y: 115, label: '3', chairs: [2, 2, 2, 2, 2, 2, 2, 2] },
+    { x: 102, y: 118, label: '4', chairs: [0, 0, 0, null, null, null, null, null] },
+    { x: 238, y: 52, label: '5', chairs: [3, 3, 3, 3, 3, 3, null, null] },
+    { x: 295, y: 50, label: '6', chairs: [1, 1, 1, 1, 0, 0, 0, 0] },
+    { x: 238, y: 118, label: '7', chairs: [2, 2, 2, 2, null, null, null, null] },
+    { x: 295, y: 115, label: '8', chairs: [3, 3, 3, 1, 1, 1, null, null] },
+];
+
+/** The seating chart: the venue with its head table, dance floor and round tables, each family's chairs in the colour of its group, a family being seated and the "Encuentra tu mesa" board. */
+export function SeatingIllustration() {
+    return (
+        <div className="relative flex h-full items-center justify-center gap-6 px-4 sm:gap-10">
+            <div className="relative w-[88%] max-w-[380px] rounded-xl bg-white p-2 shadow-2xl ring-1 ring-gold/20 sm:w-[54%]">
+                <svg viewBox="0 0 340 150" className="block w-full">
+                    <defs>
+                        <pattern id="landing-seating-grid" width="17" height="17" patternUnits="userSpaceOnUse">
+                            <path d="M17 0H0V17" fill="none" stroke="var(--color-ink)" strokeOpacity="0.06" />
+                        </pattern>
+                        <pattern id="landing-seating-floor" width="10" height="10" patternUnits="userSpaceOnUse">
+                            <rect width="10" height="10" fill="var(--color-ivory)" />
+                            <rect width="5" height="5" fill="var(--color-rose-light)" fillOpacity="0.35" />
+                            <rect x="5" y="5" width="5" height="5" fill="var(--color-rose-light)" fillOpacity="0.35" />
+                        </pattern>
+                    </defs>
+                    <rect width="340" height="150" rx="6" fill="var(--color-ivory)" />
+                    <rect width="340" height="150" rx="6" fill="url(#landing-seating-grid)" />
+                    <rect x="3" y="3" width="334" height="144" rx="4" fill="none" stroke="var(--color-ink)" strokeOpacity="0.55" strokeWidth="1.5" />
+
+                    {/* The head table, with chairs on one side */}
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                        <rect key={index} x={131 + index * 14} y="10" width="8" height="6" rx="2" fill={GROUP_FILLS[index < 3 ? 0 : 1]} />
+                    ))}
+                    <rect x="125" y="18" width="90" height="12" rx="2" fill="white" stroke="var(--color-ink)" strokeOpacity="0.5" />
+                    <text x="170" y="26.5" textAnchor="middle" fontSize="7" fontWeight="600" fill="var(--color-ink)">
+                        Novios
+                    </text>
+
+                    <rect x="142" y="62" width="56" height="44" fill="url(#landing-seating-floor)" stroke="var(--color-ink)" strokeOpacity="0.3" />
+                    <text x="170" y="87" textAnchor="middle" fontSize="8" fill="var(--color-ink)" fillOpacity="0.5">
+                        Pista
+                    </text>
+
+                    {SAMPLE_TABLES.map((table) => {
+                        const found = table.label === '4';
+
+                        return (
+                            <g key={table.label} transform={`translate(${table.x} ${table.y})`}>
+                                {found && (
+                                    <circle r="25" fill="none" stroke="var(--color-gold)" strokeWidth="2" className="motion-safe:animate-pulse" />
+                                )}
+                                {table.chairs.map((group, index) => {
+                                    const angle = ((-90 + index * 45) * Math.PI) / 180;
+
+                                    return (
+                                        <circle
+                                            key={index}
+                                            cx={Math.cos(angle) * 17}
+                                            cy={Math.sin(angle) * 17}
+                                            r="3.2"
+                                            fill={group === null ? 'white' : GROUP_FILLS[group]}
+                                            stroke="var(--color-ink)"
+                                            strokeOpacity={group === null ? 0.35 : 0.15}
+                                        />
+                                    );
+                                })}
+                                <circle r="11" fill="white" stroke={found ? 'var(--color-gold)' : 'var(--color-ink)'} strokeOpacity={found ? 1 : 0.5} strokeWidth={found ? 2 : 1} />
+                                <text y="3" textAnchor="middle" fontSize="8" fontWeight="600" fill="var(--color-ink)">
+                                    {table.label}
+                                </text>
+                            </g>
+                        );
+                    })}
+                </svg>
+
+                <div
+                    className="absolute bottom-[18%] left-[6%] flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[10px] whitespace-nowrap text-white shadow-lg motion-safe:animate-fly"
+                    style={{ animationDuration: '4.5s' }}
+                >
+                    <span className="size-2 rounded-full bg-rose" />
+                    Familia Pérez · 3
+                </div>
+            </div>
+
+            <div className="hidden w-28 shrink-0 rotate-3 rounded-xl bg-ivory p-3 shadow-xl ring-1 ring-gold/20 sm:block">
+                <p className="text-center font-script text-base leading-tight text-primary">Encuentra tu mesa</p>
+                <div className="mx-auto mt-1 mb-2 h-px w-8 bg-gold/60" />
+                {[
+                    ['Abuelos Ruiz', '1'],
+                    ['Ana y Diego', '2'],
+                    ['Familia Pérez', '4'],
+                    ['Tía Lupita', '6'],
+                ].map(([name, table]) => (
+                    <p key={name} className="flex items-baseline gap-1 font-serif text-[8px] leading-relaxed text-ink">
+                        <span className="whitespace-nowrap">{name}</span>
+                        <span className="flex-1 border-b border-dotted border-ink/30" />
+                        <span className="font-semibold">{table}</span>
+                    </p>
+                ))}
+            </div>
+
+            <div
+                className="absolute top-[10%] right-[8%] flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium shadow-md motion-safe:animate-bubble sm:right-[12%]"
+                style={{ animationDuration: '6s' }}
+            >
+                <Armchair className="size-3.5 text-teal" /> Tu mesa: 4
+            </div>
+            <Sparkle className="absolute bottom-[14%] left-[12%] w-4 text-gold" />
         </div>
     );
 }

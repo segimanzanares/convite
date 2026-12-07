@@ -7,6 +7,7 @@ import {
     LiveGalleryIllustration,
     MusicIllustration,
     RsvpIllustration,
+    SeatingIllustration,
     ShareIllustration,
     SpeedIllustration,
     WishesIllustration,
@@ -76,6 +77,14 @@ const FEATURES: Feature[] = [
         badge: 'Plan Exclusivo',
     },
     {
+        title: 'Croquis de mesas',
+        body: 'Dibujen su salón con mesas redondas, imperiales o de herradura, la pista y la mesa de honor, y sienten a cada familia arrastrándola a su mesa o dejen que se acomoden solas por grupo. Impriman el croquis para el salón y el tablero «Encuentra tu mesa», y cada invitado ve su mesa en su enlace y en la puerta.',
+        illustration: SeatingIllustration,
+        tint: 'bg-linear-to-br from-teal-light/35 via-cream to-gold-pale',
+        full: true,
+        badge: 'Planes Premium y Exclusivo',
+    },
+    {
         title: 'Libro de buenos deseos',
         body: 'Sus invitados les escriben desde la invitación y cada mensaje queda en su propia hoja de un libro de firmas. Ustedes deciden si se muestran en la invitación y, al final, lo descargan en PDF de recuerdo.',
         illustration: WishesIllustration,
@@ -103,7 +112,7 @@ export function Features() {
                                 Todo lo que su invitación <Highlight>necesita</Highlight>
                             </>
                         }
-                        description="Más que una tarjeta bonita: una invitación que se mueve, suena, les ayuda a organizar a sus invitados y reúne las fotos y los buenos deseos de su fiesta."
+                        description="Más que una tarjeta bonita: una invitación que se mueve, suena, les ayuda a organizar a sus invitados y sus mesas, y reúne las fotos y los buenos deseos de su fiesta."
                     />
                 </Reveal>
                 <div className="mt-14 grid gap-5 md:grid-flow-row-dense md:grid-cols-2 lg:grid-cols-3">
