@@ -28,6 +28,7 @@ trait RendersGuestPage
             'invitation' => InvitationResource::make($invitation->loadMissing('order')),
             'guests' => GuestResource::collection($guests->list($invitation)),
             'remaining' => $guests->remainingSlots($invitation),
+            'group_suggestions' => $guests->groupSuggestions($invitation),
             'check_in' => app(CheckInService::class)->panelSettings($invitation),
             'modal' => $modal,
             'guest' => $guest ? GuestResource::make($guest) : null,

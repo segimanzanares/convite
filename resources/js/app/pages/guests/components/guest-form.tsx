@@ -26,6 +26,7 @@ function guestSchema(maxSeats: number): ValidationSchema {
         phone: [maxLength(30)],
         email: [email(), maxLength(255)],
         table_label: [maxLength(50)],
+        group_name: [maxLength(40)],
     };
 }
 
@@ -34,12 +35,15 @@ export default function GuestForm({
     submitLabel,
     defaultValues,
     maxSeats = MAX_SEATS,
+    groupSuggestions = [],
 }: {
     formRequest: RouteFormDefinition<'post'>;
     submitLabel: string;
     defaultValues?: Guest;
     /** The plan's limit of seats per guest. */
     maxSeats?: number;
+    /** Groups offered as the guest's, after the kind of event; any other may be typed. */
+    groupSuggestions?: string[];
 }) {
     const { formRef, onBefore, onChange } = useInertiaFormValidation(
         guestSchema(maxSeats),
@@ -101,6 +105,36 @@ export default function GuestForm({
                                 />
                                 <InputError message={errors.table_label} />
                             </div>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="group_name">
+                                Grupo{' '}
+                                <span className="text-muted-foreground font-normal">
+                                    (opcional)
+                                </span>
+                            </Label>
+                            <Input
+                                id="group_name"
+                                name="group_name"
+                                list="guest-group-suggestions"
+                                autoComplete="off"
+                                maxLength={40}
+                                placeholder={groupSuggestions[0]}
+                                defaultValue={
+                                    defaultValues?.group_name ?? undefined
+                                }
+                            />
+                            <datalist id="guest-group-suggestions">
+                                {groupSuggestions.map((group) => (
+                                    <option key={group} value={group} />
+                                ))}
+                            </datalist>
+                            <p className="text-muted-foreground text-xs">
+                                Por quién viene. Colorea el croquis de mesas y
+                                ayuda a sentar juntos a los del mismo grupo.
+                            </p>
+                            <InputError message={errors.group_name} />
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">

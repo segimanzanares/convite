@@ -10,7 +10,7 @@ use Illuminate\Http\UploadedFile;
 it('previews a CSV file with each row and its errors without saving anything', function () {
     $invitation = Invitation::factory()->forOrder(Order::factory()->withPanel(10)->create())->create();
     // Saved by a spreadsheet in Spanish: semicolons, Windows-1252 and a header row
-    $contents = mb_convert_encoding("Nombre;Lugares;Mesa\nFamilia Hernández;4;3\n\nCarlos;;5;;carlos@\n;2;1\n", 'Windows-1252', 'UTF-8');
+    $contents = mb_convert_encoding("Nombre;Lugares;Mesa\nFamilia Hernández;4;3;;;Familia de la novia\n\nCarlos;;5;;carlos@\n;2;1\n", 'Windows-1252', 'UTF-8');
 
     $this->actingAs(User::factory()->client($invitation->client)->create())
         ->post(route('admin.invitations.guests.import.preview', $invitation), [
@@ -20,7 +20,7 @@ it('previews a CSV file with each row and its errors without saving anything', f
         ->assertJson([
             'remaining' => 10,
             'rows' => [
-                ['line' => 2, 'name' => 'Familia Hernández', 'seats' => 4, 'table_label' => '3', 'email' => null, 'errors' => []],
+                ['line' => 2, 'name' => 'Familia Hernández', 'seats' => 4, 'table_label' => '3', 'email' => null, 'group_name' => 'Familia de la novia', 'errors' => []],
                 ['line' => 4, 'name' => 'Carlos', 'seats' => 1, 'table_label' => '5', 'email' => 'carlos@', 'errors' => [
                     'El campo correo electrónico debe ser un correo electrónico válido.',
                 ]],
@@ -38,14 +38,15 @@ it('imports the reviewed rows', function () {
     $this->actingAs(User::factory()->client($invitation->client)->create())
         ->post(route('admin.invitations.guests.import.store', $invitation), [
             'rows' => [
-                ['name' => 'Familia Hernández', 'seats' => 4, 'table_label' => '3'],
+                ['name' => 'Familia Hernández', 'seats' => 4, 'table_label' => '3', 'group_name' => 'Trabajo'],
                 ['name' => 'Carlos', 'seats' => 1],
             ],
         ])
         ->assertRedirect(route('admin.invitations.guests.index', $invitation))
         ->assertInertiaFlash('toast.message', 'Se importaron 2 invitados.');
 
-    expect($invitation->guests()->pluck('seats', 'name')->all())->toBe(['Familia Hernández' => 4, 'Carlos' => 1]);
+    expect($invitation->guests()->pluck('seats', 'name')->all())->toBe(['Familia Hernández' => 4, 'Carlos' => 1])
+        ->and($invitation->guests()->where('name', 'Familia Hernández')->value('group_name'))->toBe('Trabajo');
 });
 
 it('imports nothing when the rows do not fit in the plan', function () {

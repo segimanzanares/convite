@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
  * @property string|null $phone
  * @property string|null $email
  * @property string|null $table_label
+ * @property string|null $group_name
  * @property string $token
  * @property Carbon|null $sent_at
  * @property Carbon|null $first_opened_at
@@ -30,7 +31,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'seats', 'phone', 'email', 'table_label'])]
+#[Fillable(['name', 'seats', 'phone', 'email', 'table_label', 'group_name'])]
 class Guest extends Model
 {
     /** @use HasFactory<GuestFactory> */

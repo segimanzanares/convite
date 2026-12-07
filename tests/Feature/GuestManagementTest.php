@@ -18,6 +18,7 @@ it('lets a client user add a guest with a personalized link to their invitation'
             'name' => 'Familia Pérez',
             'seats' => '4',
             'table_label' => '3',
+            'group_name' => 'Familia del novio',
         ])
         ->assertRedirect(route('admin.invitations.guests.index', $invitation))
         ->assertSessionHasNoErrors();
@@ -28,6 +29,7 @@ it('lets a client user add a guest with a personalized link to their invitation'
         ->and($guest->name)->toBe('Familia Pérez')
         ->and($guest->seats)->toBe(4)
         ->and($guest->table_label)->toBe('3')
+        ->and($guest->group_name)->toBe('Familia del novio')
         ->and($guest->token)->toHaveLength(Guest::TOKEN_LENGTH);
 });
 
@@ -42,6 +44,22 @@ it('lists the guests with their links and the slots left in the plan', function 
             ->component('guests/index')
             ->where('remaining', 9)
             ->where('guests.0.url', route('invitations.guest', [$invitation, $guest->token])));
+});
+
+it('suggests the groups of the kind of event, then the ones the guests already have', function () {
+    $wedding = Invitation::factory()->forOrder(Order::factory()->withPanel(10)->create())->create();
+    Guest::factory()->for($wedding)->create(['group_name' => 'Padrinos']);
+    Guest::factory()->for($wedding)->create(['group_name' => 'trabajo']);
+    $xv = Invitation::factory()->forOrder(Order::factory()->withPanel(10)->create())->create(['template' => 'xv-jardin']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.invitations.guests.index', $wedding))
+        ->assertInertia(fn (Assert $page) => $page->where('group_suggestions', [
+            'Familia de la novia', 'Familia del novio', 'Amigos de la novia', 'Amigos del novio', 'Trabajo', 'Padrinos',
+        ]));
+
+    $this->get(route('admin.invitations.guests.index', $xv))
+        ->assertInertia(fn (Assert $page) => $page->where('group_suggestions.0', 'Familia materna'));
 });
 
 it('does not add guests beyond the limit of the plan', function () {

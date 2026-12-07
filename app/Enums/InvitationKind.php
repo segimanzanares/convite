@@ -49,6 +49,23 @@ enum InvitationKind: string
     }
 
     /**
+     * The groups the guest list suggests for this kind of event, to tell apart who each guest comes through. The
+     * panel may type any other.
+     *
+     * @return list<string>
+     */
+    public function guestGroups(): array
+    {
+        return match ($this) {
+            self::Wedding => ['Familia de la novia', 'Familia del novio', 'Amigos de la novia', 'Amigos del novio', 'Trabajo'],
+            self::Xv => ['Familia materna', 'Familia paterna', 'Padrinos', 'Amigos', 'Escuela'],
+            self::Baptism => ['Familia materna', 'Familia paterna', 'Padrinos', 'Amigos'],
+            self::Birthday => ['Familia', 'Amigos', 'Escuela', 'Trabajo'],
+            self::GenderReveal, self::BabyShower => ['Familia de mamá', 'Familia de papá', 'Amigos', 'Trabajo'],
+        };
+    }
+
+    /**
      * Whether the content has the chapters of a XV: monogram, portrait, story, parents and godparents.
      */
     public function hasChapters(): bool

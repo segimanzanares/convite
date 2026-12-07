@@ -67,6 +67,8 @@ type Props = {
     guest: Guest | null;
     /** Null when the plan does not include check-in at the door. */
     check_in: GuestCheckIn | null;
+    /** Groups the guest form offers: those of the kind of event, then the ones already used. */
+    group_suggestions: string[];
 };
 
 /** How often the list refreshes while guests are arriving, since the door checks them in from other phones. */
@@ -79,6 +81,7 @@ export default function GuestsIndex({
     modal,
     guest,
     check_in: checkInSettings,
+    group_suggestions: groupSuggestions,
 }: Props) {
     const [search, setSearch] = useState('');
     const [copiedUrl, copy] = useClipboard();
@@ -99,7 +102,10 @@ export default function GuestsIndex({
 
         return term
             ? guests.filter((guest) =>
-                  guest.name.toLocaleLowerCase('es').includes(term),
+                  [guest.name, guest.group_name ?? '']
+                      .join(' ')
+                      .toLocaleLowerCase('es')
+                      .includes(term),
               )
             : guests;
     }, [guests, search]);
@@ -258,7 +264,7 @@ export default function GuestsIndex({
                     <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                     <Input
                         type="search"
-                        placeholder="Buscar por nombre"
+                        placeholder="Buscar por nombre o grupo"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         className="pl-9"
@@ -323,6 +329,7 @@ export default function GuestsIndex({
                             formRequest={store.form(invitation.slug)}
                             submitLabel="Agregar invitado"
                             maxSeats={invitation.max_seats_per_guest}
+                            groupSuggestions={groupSuggestions}
                         />
                     ) : content === 'import' ? (
                         <GuestImportForm invitation={invitation} />
@@ -336,6 +343,7 @@ export default function GuestsIndex({
                             submitLabel="Guardar"
                             defaultValues={content}
                             maxSeats={invitation.max_seats_per_guest}
+                            groupSuggestions={groupSuggestions}
                         />
                     )
                 }
@@ -383,6 +391,7 @@ function GuestRow({
     const canEmail = canSend && guest.email !== null;
 
     const seatsAndTable = [
+        guest.group_name,
         `${guest.seats} ${guest.seats === 1 ? 'lugar' : 'lugares'}`,
         guest.table_label && `Mesa ${guest.table_label}`,
     ].filter(Boolean);
@@ -391,6 +400,11 @@ function GuestRow({
         <tr>
             <td className="px-2 py-3 font-medium md:px-4">
                 {guest.name}
+                {guest.group_name && (
+                    <div className="text-muted-foreground hidden text-xs font-normal md:block">
+                        {guest.group_name}
+                    </div>
+                )}
                 {(guest.phone || guest.email) && (
                     <div className="text-muted-foreground text-xs font-normal break-all">
                         {[guest.phone, guest.email].filter(Boolean).join(' · ')}

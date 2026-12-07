@@ -28,6 +28,7 @@ class GuestResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'table_label' => $this->table_label,
+            'group_name' => $this->group_name,
             'url' => $this->url(),
             'whatsapp_url' => app(GuestDeliveryService::class)->whatsappUrl($this->resource),
             'sent_at' => $this->sent_at,

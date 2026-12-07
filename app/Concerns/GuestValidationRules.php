@@ -21,6 +21,7 @@ trait GuestValidationRules
             "{$prefix}phone" => ['nullable', 'string', 'max:30'],
             "{$prefix}email" => ['nullable', 'string', 'email', 'max:255'],
             "{$prefix}table_label" => ['nullable', 'string', 'max:50'],
+            "{$prefix}group_name" => ['nullable', 'string', 'max:40'],
         ];
     }
 }

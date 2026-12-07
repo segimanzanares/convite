@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 /**
- * Reads a guest list from a CSV file, one guest per line: name, seats, table and, optionally, phone and email. It is
+ * Reads a guest list from a CSV file, one guest per line: name, seats, table and, optionally, phone, email and group. It is
  * the format the printable passes already used, and what Excel or Google Sheets save as CSV (with commas or, in
  * Spanish locales, semicolons).
  */
@@ -21,13 +21,13 @@ class GuestImportService
     public const int MAX_ROWS = 1000;
 
     /** @var list<string> */
-    private const array COLUMNS = ['name', 'seats', 'table_label', 'phone', 'email'];
+    private const array COLUMNS = ['name', 'seats', 'table_label', 'phone', 'email', 'group_name'];
 
     /**
      * Parse a file into rows ready to review, each with its line number and validation errors. Rows with more seats
      * than the given limit are flagged.
      *
-     * @return list<array{line: int, name: string, seats: int|string, table_label: string|null, phone: string|null, email: string|null, errors: list<string>}>
+     * @return list<array{line: int, name: string, seats: int|string, table_label: string|null, phone: string|null, email: string|null, group_name: string|null, errors: list<string>}>
      */
     public function preview(UploadedFile $file, int $seatLimit = Guest::MAX_SEATS): array
     {
@@ -92,7 +92,7 @@ class GuestImportService
      * Map the cells of a line to guest attributes. Empty cells become null, and an empty seats cell means one seat.
      *
      * @param  array<int, string|null>  $cells
-     * @return array{name: string, seats: int|string, table_label: string|null, phone: string|null, email: string|null}
+     * @return array{name: string, seats: int|string, table_label: string|null, phone: string|null, email: string|null, group_name: string|null}
      */
     private function row(array $cells): array
     {
@@ -111,6 +111,7 @@ class GuestImportService
             'table_label' => $values['table_label'],
             'phone' => $values['phone'],
             'email' => $values['email'],
+            'group_name' => $values['group_name'],
         ];
     }
 

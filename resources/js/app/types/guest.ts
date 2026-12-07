@@ -20,6 +20,8 @@ export type Guest = {
     phone: string | null;
     email: string | null;
     table_label: string | null;
+    /** Who the guest comes through ("Familia de la novia", "Trabajo"...). */
+    group_name: string | null;
     /** The guest's personalized link to the invitation. */
     url: string;
     /** Opens WhatsApp with the invitation message ready to send to the guest. */
@@ -55,6 +57,7 @@ export type GuestImportRow = {
     table_label: string | null;
     phone: string | null;
     email: string | null;
+    group_name: string | null;
     errors: string[];
 };
 

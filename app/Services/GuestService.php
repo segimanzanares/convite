@@ -63,6 +63,23 @@ class GuestService
     }
 
     /**
+     * The groups the guest form suggests: those of the invitation's kind of event, then the ones its guests already
+     * have.
+     *
+     * @return list<string>
+     */
+    public function groupSuggestions(Invitation $invitation): array
+    {
+        $used = $invitation->guests()->whereNotNull('group_name')->distinct()->orderBy('group_name')->pluck('group_name');
+
+        return collect($invitation->kind()?->guestGroups() ?? [])
+            ->concat($used)
+            ->unique(fn (string $group): string => mb_strtolower($group))
+            ->values()
+            ->all();
+    }
+
+    /**
      * How many more guests the invitation may have, or null when its plan sets no limit.
      */
     public function remainingSlots(Invitation $invitation): ?int

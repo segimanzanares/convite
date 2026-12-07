@@ -54,6 +54,7 @@ export default function GuestImportForm({
                     table_label: row.table_label,
                     phone: row.phone,
                     email: row.email,
+                    group_name: row.group_name,
                 })),
             },
             {
@@ -95,7 +96,7 @@ export default function GuestImportForm({
                     <p className="text-muted-foreground text-sm">
                         Un invitado por renglón:{' '}
                         <code className="text-foreground">
-                            nombre, lugares, mesa, teléfono, correo
+                            nombre, lugares, mesa, teléfono, correo, grupo
                         </code>
                         . Solo el nombre es obligatorio; sin lugares se cuenta
                         uno. Puedes guardarlo desde Excel o Google Sheets como
@@ -140,6 +141,9 @@ export default function GuestImportForm({
                                         <th className="px-3 py-2 font-medium">
                                             Mesa
                                         </th>
+                                        <th className="px-3 py-2 font-medium">
+                                            Grupo
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
@@ -170,6 +174,9 @@ export default function GuestImportForm({
                                             </td>
                                             <td className="px-3 py-2">
                                                 {row.table_label ?? '—'}
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                {row.group_name ?? '—'}
                                             </td>
                                         </tr>
                                     ))}
