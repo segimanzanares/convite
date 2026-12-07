@@ -90,6 +90,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::controller(SeatingController::class)->prefix('invitations/{invitation}/seating')->name('invitations.seating.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::put('/', 'update')->name('update');
+            Route::get('print', 'print')->name('print');
+            Route::get('board', 'board')->name('board');
         });
     });
 

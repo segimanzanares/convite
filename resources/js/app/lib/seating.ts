@@ -1,6 +1,8 @@
 import type {
     SeatingAssignment,
+    SeatingChart,
     SeatingGuest,
+    SeatingRoom,
     SeatingTable,
     TableShape,
 } from '@/types';
@@ -425,4 +427,98 @@ export function groupColors(groups: string[]): (group: string | null) => string 
 
     return (group) =>
         group === null ? UNGROUPED_COLOR : (colors.get(group) ?? UNGROUPED_COLOR);
+}
+
+/** The chart as the page edits it: tables keyed by their id as a string, or a made-up key until they are saved. */
+export type SeatingLayout = {
+    room: SeatingRoom;
+    tables: SeatingTable[];
+    assignments: SeatingAssignment[];
+};
+
+export function layoutFromChart(chart: SeatingChart): SeatingLayout {
+    return {
+        room: chart.room,
+        tables: chart.tables.map(({ id, ...table }) => ({
+            ...table,
+            key: String(id),
+            options: table.options ?? {},
+        })),
+        assignments: chart.assignments.map((assignment) => ({
+            guest_id: assignment.guest_id,
+            table_key: String(assignment.table_id),
+            seats: assignment.seats,
+        })),
+    };
+}
+
+/** Who sits in each chair of a table, in order: a colour and whether it is faded (a guest who has not answered). */
+export type ChairOwner = { guestId: number; color: string; faded: boolean };
+
+/** A guest at a table, with the seats they take there. */
+export type SeatedGuest = { guest: SeatingGuest; seats: number };
+
+export type SeatingPlacement = Occupancy & {
+    /** Who sits in each chair, by table key. */
+    owners: Record<string, ChairOwner[]>;
+    /** The guests at each table, in the order they were seated, by table key. */
+    seated: Record<string, SeatedGuest[]>;
+    /** The keys of the tables each guest sits at, by guest id. */
+    tablesOf: Record<number, string[]>;
+};
+
+/**
+ * Where everyone sits, counting seats as `mode` says: the chairs of each table coloured by group, the guests at each
+ * table and the tables of each guest. Guests who take no seat (they will not come) are left out.
+ */
+export function placement(
+    layout: SeatingLayout,
+    guests: SeatingGuest[],
+    mode: SeatingMode,
+    colorOf: (group: string | null) => string,
+): SeatingPlacement {
+    const counted = occupancy(layout.assignments, guests, mode);
+    const guestById = new Map(guests.map((guest) => [guest.id, guest]));
+    const tableKeys = new Set(layout.tables.map((table) => table.key));
+    const owners: Record<string, ChairOwner[]> = {};
+    const seated: Record<string, SeatedGuest[]> = {};
+    const tablesOf: Record<number, string[]> = {};
+
+    layout.assignments.forEach((assignment, position) => {
+        const seats = counted.effective[position];
+        const guest = guestById.get(assignment.guest_id);
+
+        if (!guest || !tableKeys.has(assignment.table_key) || seats === 0) {
+            return;
+        }
+
+        const chairs = (owners[assignment.table_key] ??= []);
+
+        for (let seat = 0; seat < seats; seat++) {
+            chairs.push({
+                guestId: guest.id,
+                color: colorOf(guest.group),
+                faded: mode === 'rsvp' && guest.rsvp === null,
+            });
+        }
+
+        (seated[assignment.table_key] ??= []).push({ guest, seats });
+        (tablesOf[guest.id] ??= []).push(assignment.table_key);
+    });
+
+    return { ...counted, owners, seated, tablesOf };
+}
+
+/** "Mesa 4", or "Mesas 4 y 5" for a group split across tables; labels that are not numbers stay as they are. */
+export function tablesName(labels: string[]): string {
+    if (labels.length <= 1) {
+        return labels.length ? tableName(labels[0]) : '';
+    }
+
+    const list = (items: string[]) =>
+        `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+
+    return labels.every((label) => /^\d+$/.test(label))
+        ? `Mesas ${list(labels)}`
+        : list(labels.map(tableName));
 }

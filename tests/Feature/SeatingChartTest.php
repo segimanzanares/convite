@@ -264,3 +264,27 @@ it('leaves imported tables to the first opening of a chart without tables', func
     expect($invitation->seatingTables()->count())->toBe(0)
         ->and($invitation->guests()->sole()->table_label)->toBe('7');
 });
+
+it('prints the chart and the "Encuentra tu mesa" board, counting as the chart did', function (string $route, string $component) {
+    $invitation = invitationWithSeating();
+    SeatingTable::factory()->for($invitation)->create(['label' => '5']);
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->get(route($route, [$invitation, 'mode' => 'invited']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component($component)
+            ->where('mode', 'invited')
+            ->where('seating.tables.0.label', '5'));
+
+    $this->get(route($route, [$invitation, 'mode' => 'other']))
+        ->assertInertia(fn (Assert $page) => $page->where('mode', 'rsvp'));
+
+    $this->actingAs(User::factory()->client()->create())
+        ->get(route($route, $invitation))
+        ->assertForbidden();
+})->with([
+    'chart' => ['admin.invitations.seating.print', 'print/seating-chart'],
+    'board' => ['admin.invitations.seating.board', 'print/seating-board'],
+]);
+

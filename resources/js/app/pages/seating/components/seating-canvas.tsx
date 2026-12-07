@@ -1,14 +1,11 @@
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import { RoomDrawing, TableDrawing } from '@/components/seating-plan';
 import { Button } from '@/components/ui/button';
-import type { Seat, TableBody } from '@/lib/seating';
-import { hasSeats, tableGeometry, tableName } from '@/lib/seating';
+import type { ChairOwner } from '@/lib/seating';
 import { cn } from '@/lib/utils';
 import type { SeatingRoom, SeatingTable } from '@/types';
-
-/** Who sits in each chair of a table, in order: a colour and whether it is faded (a guest who has not answered). */
-export type ChairOwner = { guestId: number; color: string; faded: boolean };
 
 type Props = {
     room: SeatingRoom;
@@ -305,76 +302,20 @@ export default function SeatingCanvas({
                 role="img"
                 aria-label="Croquis del salón"
             >
-                <defs>
-                    <pattern
-                        id="seating-grid"
-                        width="100"
-                        height="100"
-                        patternUnits="userSpaceOnUse"
-                    >
-                        <path
-                            d="M100 0H0V100"
-                            fill="none"
-                            className="stroke-border"
-                            strokeWidth="2"
+                <RoomDrawing room={room}>
+                    {tables.map((table) => (
+                        <TableDrawing
+                            key={table.key}
+                            table={table}
+                            owners={owners[table.key] ?? []}
+                            occupied={occupied[table.key] ?? 0}
+                            selected={selectedKey === table.key}
+                            dropTarget={dropKey === table.key}
+                            highlightGuestId={highlightGuestId}
+                            interactive
                         />
-                    </pattern>
-                    <pattern
-                        id="seating-floor"
-                        width="100"
-                        height="100"
-                        patternUnits="userSpaceOnUse"
-                    >
-                        <rect width="100" height="100" className="fill-muted" />
-                        <rect width="50" height="50" className="fill-primary/15" />
-                        <rect
-                            x="50"
-                            y="50"
-                            width="50"
-                            height="50"
-                            className="fill-primary/15"
-                        />
-                    </pattern>
-                </defs>
-
-                <rect
-                    width={room.width}
-                    height={room.height}
-                    className="fill-background"
-                />
-                <rect
-                    width={room.width}
-                    height={room.height}
-                    fill="url(#seating-grid)"
-                />
-                <rect
-                    width={room.width}
-                    height={room.height}
-                    fill="none"
-                    className="stroke-primary"
-                    strokeWidth="10"
-                />
-                <text
-                    x={room.width}
-                    y={room.height + 50}
-                    textAnchor="end"
-                    className="fill-muted-foreground text-[26px]"
-                >
-                    {formatMeters(room.width)} × {formatMeters(room.height)} m ·
-                    cuadrícula de 1 m
-                </text>
-
-                {tables.map((table) => (
-                    <TableShapeGroup
-                        key={table.key}
-                        table={table}
-                        owners={owners[table.key] ?? []}
-                        occupied={occupied[table.key] ?? 0}
-                        selected={selectedKey === table.key}
-                        dropTarget={dropKey === table.key}
-                        highlightGuestId={highlightGuestId}
-                    />
-                ))}
+                    ))}
+                </RoomDrawing>
             </svg>
 
             <div className="absolute right-3 bottom-3 flex gap-1">
@@ -408,182 +349,5 @@ export default function SeatingCanvas({
                 </Button>
             </div>
         </div>
-    );
-}
-
-function formatMeters(centimetres: number): string {
-    return (centimetres / 100).toLocaleString('es-MX', {
-        maximumFractionDigits: 1,
-    });
-}
-
-function TableShapeGroup({
-    table,
-    owners,
-    occupied,
-    selected,
-    dropTarget,
-    highlightGuestId,
-}: {
-    table: SeatingTable;
-    owners: ChairOwner[];
-    occupied: number;
-    selected: boolean;
-    dropTarget: boolean;
-    highlightGuestId: number | null;
-}) {
-    const geometry = tableGeometry(table);
-    const seated = hasSeats(table.shape);
-    const full = seated && occupied > 0 && occupied === table.capacity;
-    const over = seated && occupied > table.capacity;
-    const isU = table.shape === 'u_shape';
-
-    const bodyClass = cn(
-        'stroke-[2.5] stroke-foreground/70',
-        table.shape === 'stage' ? 'fill-muted' : 'fill-card',
-        full && 'stroke-emerald-600 stroke-[4] dark:stroke-emerald-400',
-        over && 'stroke-destructive stroke-[5]',
-        selected && 'stroke-primary stroke-[6]',
-        dropTarget && 'fill-primary/15 stroke-primary stroke-[7]',
-    );
-
-    return (
-        <g
-            data-table={table.key}
-            transform={`translate(${table.x} ${table.y})`}
-            className="cursor-move"
-        >
-            <g transform={`rotate(${table.rotation})`}>
-                {geometry.seats.map((seat, index) => (
-                    <Chair
-                        key={index}
-                        seat={seat}
-                        owner={owners[index]}
-                        highlighted={
-                            highlightGuestId !== null &&
-                            owners[index]?.guestId === highlightGuestId
-                        }
-                    />
-                ))}
-                <Body
-                    body={geometry.body}
-                    className={bodyClass}
-                    floor={table.shape === 'dance_floor'}
-                />
-            </g>
-            {seated ? (
-                <>
-                    <text
-                        y={isU ? 30 : -4}
-                        textAnchor="middle"
-                        className="fill-foreground pointer-events-none text-[34px] font-semibold"
-                    >
-                        {tableName(table.label)}
-                    </text>
-                    <text
-                        y={isU ? 62 : 26}
-                        textAnchor="middle"
-                        className={cn(
-                            'pointer-events-none text-[26px] tabular-nums',
-                            over
-                                ? 'fill-destructive font-semibold'
-                                : full
-                                  ? 'fill-emerald-600 dark:fill-emerald-400'
-                                  : 'fill-muted-foreground',
-                        )}
-                    >
-                        {occupied}/{table.capacity}
-                    </text>
-                </>
-            ) : (
-                <text
-                    y={12}
-                    textAnchor="middle"
-                    className="fill-muted-foreground pointer-events-none text-[38px] font-semibold"
-                >
-                    {table.label}
-                </text>
-            )}
-        </g>
-    );
-}
-
-function Body({
-    body,
-    className,
-    floor,
-}: {
-    body: TableBody;
-    className: string;
-    floor: boolean;
-}) {
-    const fill = floor ? { fill: 'url(#seating-floor)' } : {};
-
-    if (body.kind === 'circle') {
-        return <circle r={body.r} className={className} />;
-    }
-
-    if (body.kind === 'path') {
-        return (
-            <path d={body.d} strokeLinejoin="round" className={className} />
-        );
-    }
-
-    return (
-        <rect
-            x={body.x}
-            y={body.y}
-            width={body.width}
-            height={body.height}
-            rx={floor ? 0 : 6}
-            className={className}
-            style={fill}
-        />
-    );
-}
-
-/** A chair seen from above, its back away from the table. */
-function Chair({
-    seat,
-    owner,
-    highlighted,
-}: {
-    seat: Seat;
-    owner: ChairOwner | undefined;
-    highlighted: boolean;
-}) {
-    const style = owner
-        ? { fill: owner.color, fillOpacity: owner.faded ? 0.4 : 1 }
-        : undefined;
-    const className = cn(
-        owner
-            ? 'stroke-foreground/70 stroke-2'
-            : 'fill-card stroke-foreground/35 stroke-2',
-        highlighted && 'stroke-foreground stroke-[5]',
-    );
-
-    return (
-        <g
-            transform={`translate(${seat.x.toFixed(1)} ${seat.y.toFixed(1)}) rotate(${seat.angle - 90})`}
-        >
-            <rect
-                x="-18"
-                y="-18"
-                width="36"
-                height="31"
-                rx="7"
-                className={className}
-                style={style}
-            />
-            <rect
-                x="-18"
-                y="11"
-                width="36"
-                height="9"
-                rx="4"
-                className={className}
-                style={style}
-            />
-        </g>
     );
 }

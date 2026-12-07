@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import PrintLayout from '@/layouts/print-layout';
 import PublicLayout from '@/layouts/public-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import './app.css';
@@ -35,6 +36,8 @@ void createInertiaApp({
                 name.startsWith('check-in/') ||
                 name.startsWith('live-gallery/'):
                 return PublicLayout;
+            case name.startsWith('print/'):
+                return PrintLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

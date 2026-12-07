@@ -3,6 +3,7 @@ import {
     CheckIcon,
     CloudOffIcon,
     LoaderIcon,
+    PrinterIcon,
     SparklesIcon,
     Undo2Icon,
 } from 'lucide-react';
@@ -17,24 +18,33 @@ import {
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { toast } from 'sonner';
 import {
+    board as printBoard,
     index,
+    print as printChart,
     update,
 } from '@/actions/App/Http/Controllers/Admin/SeatingController';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { invitationBreadcrumbs } from '@/lib/invitation-sections';
-import type { SeatingMode } from '@/lib/seating';
+import type { SeatingLayout, SeatingMode } from '@/lib/seating';
 import {
     autoArrange,
+    layoutFromChart,
     fixtureSizes,
     groupColors,
     hasSeats,
     nextTableNumber,
     normalizeAssignments,
-    occupancy,
+    placement,
     tableName,
     tableShapes,
 } from '@/lib/seating';
@@ -48,7 +58,6 @@ import type {
     TableShape,
 } from '@/types';
 import GuestPanel from './components/guest-panel';
-import type { ChairOwner } from './components/seating-canvas';
 import SeatingCanvas from './components/seating-canvas';
 import ShapeRail from './components/shape-rail';
 import type { SeatedRow } from './components/table-inspector';
@@ -59,11 +68,7 @@ type Props = {
     seating: SeatingChart;
 };
 
-type Plan = {
-    room: SeatingRoom;
-    tables: SeatingTable[];
-    assignments: SeatingAssignment[];
-};
+type Plan = SeatingLayout;
 
 type Payload = {
     room: SeatingRoom;
@@ -76,22 +81,6 @@ type SaveStatus = 'saved' | 'pending' | 'saving' | 'error';
 /** How long the plan waits after the last change before saving it. */
 const SAVE_DELAY_MS = 800;
 const HISTORY_LIMIT = 60;
-
-function planFromChart(chart: SeatingChart): Plan {
-    return {
-        room: chart.room,
-        tables: chart.tables.map(({ id, ...table }) => ({
-            ...table,
-            key: String(id),
-            options: table.options ?? {},
-        })),
-        assignments: chart.assignments.map((assignment) => ({
-            guest_id: assignment.guest_id,
-            table_key: String(assignment.table_id),
-            seats: assignment.seats,
-        })),
-    };
-}
 
 /** Rename the keys of the tables the server just created to their ids. */
 function withSavedKeys(plan: Plan, keys: Record<string, number>): Plan {
@@ -118,7 +107,7 @@ function withSavedKeys(plan: Plan, keys: Record<string, number>): Plan {
  */
 export default function SeatingIndex({ invitation, seating }: Props) {
     const guests = seating.guests;
-    const [plan, setPlan] = useState<Plan>(() => planFromChart(seating));
+    const [plan, setPlan] = useState<Plan>(() => layoutFromChart(seating));
     const [mode, setMode] = useState<SeatingMode>('rsvp');
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const [pickedId, setPickedId] = useState<number | null>(null);
@@ -284,32 +273,15 @@ export default function SeatingIndex({ invitation, seating }: Props) {
         return () => window.removeEventListener('beforeunload', warn);
     }, [status]);
 
-    const seated = occupancy(plan.assignments, guests, mode);
+    const seated = placement(plan, guests, mode, colorOf);
     const tableByKey = new Map(plan.tables.map((table) => [table.key, table]));
-
-    const owners: Record<string, ChairOwner[]> = {};
-    const tablesByGuest: Record<number, string[]> = {};
-    plan.assignments.forEach((assignment, position) => {
-        const seats = seated.effective[position];
-        const guest = guestById.get(assignment.guest_id);
-        const table = tableByKey.get(assignment.table_key);
-
-        if (!guest || !table || seats === 0) {
-            return;
-        }
-
-        const chairs = (owners[assignment.table_key] ??= []);
-
-        for (let seat = 0; seat < seats; seat++) {
-            chairs.push({
-                guestId: guest.id,
-                color: colorOf(guest.group),
-                faded: mode === 'rsvp' && guest.rsvp === null,
-            });
-        }
-
-        (tablesByGuest[guest.id] ??= []).push(tableName(table.label));
-    });
+    const owners = seated.owners;
+    const tablesByGuest: Record<number, string[]> = Object.fromEntries(
+        Object.entries(seated.tablesOf).map(([guestId, keys]) => [
+            guestId,
+            keys.map((key) => tableName(tableByKey.get(key)!.label)),
+        ]),
+    );
 
     const seatedTables = plan.tables.filter((table) => hasSeats(table.shape));
     const capacity = seatedTables.reduce((sum, table) => sum + table.capacity, 0);
@@ -767,6 +739,42 @@ export default function SeatingIndex({ invitation, seating }: Props) {
                             <Undo2Icon />
                             Deshacer
                         </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    disabled={status === 'pending' || status === 'saving'}
+                                    title={
+                                        status === 'saved'
+                                            ? undefined
+                                            : 'Se puede imprimir en cuanto se guarden los cambios'
+                                    }
+                                >
+                                    <PrinterIcon />
+                                    Imprimir
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                    <a
+                                        href={printChart.url(invitation.slug, { query: { mode } })}
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Croquis y lista por mesa
+                                    </a>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <a
+                                        href={printBoard.url(invitation.slug, { query: { mode } })}
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Tablero «Encuentra tu mesa»
+                                    </a>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </div>
 
