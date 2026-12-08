@@ -157,15 +157,16 @@ if [[ "$QUIERO" == pasos ]]; then
   rm -rf frames-pasos stills salida/sfx-pasos.wav
 fi
 
-# Videos con efectos y music2.mp3 de fondo: $1 página, $2 salida sin extensión, $3 volumen de la música
+# Videos con efectos y música de fondo: $1 página, $2 salida sin extensión, $3 música, $4 segundo de la música
+# en que empieza, $5 volumen de la música
 efectos_y_musica() {
   local frames="frames-$(basename "$1" .html)"
   PAGE="$1" FRAMES="$frames" node render.mjs
   PAGE="$1" node sfx.mjs salida/sfx-tmp.wav
   local dur
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 salida/sfx-tmp.wav)
-  ffmpeg -v error -y -framerate 30 -i "$frames/f%05d.jpg" -i salida/sfx-tmp.wav -ss 0.52 -i assets/music2.mp3 -filter_complex "
-[2:a]atrim=0:$dur,asetpts=PTS-STARTPTS,volume=$3,afade=t=in:d=0.2,afade=t=out:st=$(echo "$dur - 1.2" | bc):d=1.2[mus];
+  ffmpeg -v error -y -framerate 30 -i "$frames/f%05d.jpg" -i salida/sfx-tmp.wav -ss "$4" -i "$3" -filter_complex "
+[2:a]atrim=0:$dur,asetpts=PTS-STARTPTS,volume=$5,afade=t=in:d=0.05,afade=t=out:st=$(echo "$dur - 1.2" | bc):d=1.2[mus];
 [1:a]volume=-3dB[fx];
 [fx][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$dur" "salida/$2.mp4"
@@ -173,13 +174,15 @@ efectos_y_musica() {
 }
 
 if [[ "$QUIERO" == confirmaciones ]]; then
-  # Video 4, "Mira cómo suben las confirmaciones": el panel del cliente dibujado con datos de demostración
-  efectos_y_musica confirmaciones.html "04 - confirmaciones" -6dB
+  # Video 4, "Mira cómo suben las confirmaciones": el panel del cliente dibujado con datos de demostración.
+  # happy-rock.mp3 entra en 11.73 s, para que la banda completa (13.28 s) llegue con el panel (segundo 1.55 del video).
+  efectos_y_musica confirmaciones.html "04 - confirmaciones" assets/happy-rock.mp3 11.73 -7dB
 fi
 
 if [[ "$QUIERO" == playlist ]]; then
-  # Video 6, "Elige tu XV por tu playlist": las 8 plantillas de XV años (capturas de shots/)
-  efectos_y_musica playlist-xv.html "06 - playlist-xv" -6dB
+  # Video 6, "Elige tu XV por tu playlist": las 8 plantillas de XV años (capturas de shots/).
+  # pop-rock-commercial.mp3 entra en 1.03 s, para que su primer golpe caiga en el segundo 0, con los audífonos.
+  efectos_y_musica playlist-xv.html "06 - playlist-xv" assets/pop-rock-commercial.mp3 1.03 -2dB
 fi
 
 if [[ "$QUIERO" == oaxaca ]]; then
