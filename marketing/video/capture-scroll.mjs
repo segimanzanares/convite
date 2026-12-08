@@ -16,6 +16,12 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-MX' });
 // Consentimiento ya rechazado: el aviso de cookies no aparece en la grabación
 await ctx.addInitScript(() => localStorage.setItem('cookie_consent', 'denied'));
+// Sin el botón flotante de WhatsApp de las demos ("¿Te gusta? Pídela"), que taparía la invitación
+await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+  const style = document.createElement('style');
+  style.textContent = 'a[aria-label="Pide tu invitación por WhatsApp"] { display: none !important; }';
+  document.head.append(style);
+}));
 const page = await ctx.newPage();
 await page.goto(`${BASE}/i/${slug}`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);

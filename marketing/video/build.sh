@@ -24,6 +24,10 @@
 #                          antes: node capture-scroll.mjs infantil-dino
 #   ./build.sh luz      -> como el video 3, con bautizo-luz y su propia música (03 - scroll-luz.mp4);
 #                          antes: node capture-scroll.mjs bautizo-luz
+#   ./build.sh jardin   -> como el video 3, con xv-jardin y su propia música (03 - scroll-jardin.mp4);
+#                          antes: node capture-scroll.mjs xv-jardin
+#   ./build.sh deco     -> como el video 3, con boda-deco y su propia música (03 - scroll-deco.mp4);
+#                          antes: node capture-scroll.mjs boda-deco
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -265,6 +269,42 @@ if [[ "$QUIERO" == luz ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-luz.mp4"
   rm -rf frames-luz stills salida/sfx-luz.wav
+fi
+
+if [[ "$QUIERO" == jardin ]]; then
+  # La canción de la demo (public/invitations/xv-jardin/music.mp3) es una pieza suave que crece hacia el final: entra en
+  # 377.35 s, para que el golpe de 378.3 s caiga en el toque a la portada (segundo 0.95 del video), y sube 9 dB.
+  PAGE=scroll-jardin.html FRAMES=frames-jardin node render.mjs
+  PAGE=scroll-jardin.html node sfx.mjs salida/sfx-jardin.wav
+  DUR=$(PAGE=scroll-jardin.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-jardin/f%05d.jpg -ss 377.35 -i ../../public/invitations/xv-jardin/music.mp3 -i salida/sfx-jardin.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=9dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-jardin.mp4"
+  rm -rf frames-jardin stills salida/sfx-jardin.wav
+fi
+
+if [[ "$QUIERO" == deco ]]; then
+  # La canción de la demo (public/invitations/boda-deco/music.mp3) entra en 12.65 s, para que el golpe de 13.6 s, tras un
+  # corte, caiga en el toque a "Abrir las puertas" (segundo 0.95 del video). Es fuerte: baja 3 dB.
+  PAGE=scroll-deco.html FRAMES=frames-deco node render.mjs
+  PAGE=scroll-deco.html node sfx.mjs salida/sfx-deco.wav
+  DUR=$(PAGE=scroll-deco.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-deco/f%05d.jpg -ss 12.65 -i ../../public/invitations/boda-deco/music.mp3 -i salida/sfx-deco.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-3dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-deco.mp4"
+  rm -rf frames-deco stills salida/sfx-deco.wav
 fi
 
 ls -la salida
