@@ -1,6 +1,6 @@
 import { Armchair, CheckCheck, Download, Heart, PenLine, Send, UserCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import convitePetal from '@/assets/images/convite-icon.png';
+import convitePetal from '@/assets/images/convite-icon.webp';
 import { cn } from '@/lib/utils';
 import { pad, useCountdown } from '../use-countdown';
 import { Petal, Sparkle } from './decorations';

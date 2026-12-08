@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { google } from 'laravel-vite-plugin/fonts';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
@@ -16,16 +16,23 @@ export default defineConfig({
       refresh: true,
       // Main app fonts, loaded by @fonts in resources/views/app.blade.php:
       // the panel's, also the text of the landing page and the door, plus the
-      // landing's subtitles (serif) and script titles
+      // landing's subtitles (serif) and script titles. Downloaded at build time
+      // and served from public/build. Google, not Bunny: Bunny's CSS lists a
+      // WOFF fallback the plugin turns into a second @font-face, which makes
+      // browsers download both. Only the text above the landing's fold is
+      // preloaded.
       fonts: [
-        bunny('Geist', {
-          weights: [300, 400, 500, 600],
+        google('Geist', {
+          weights: [400, 500, 600],
+          preload: [{ weight: 400 }, { weight: 600 }],
         }),
-        bunny('Cormorant Garamond', {
+        google('Cormorant Garamond', {
           weights: [500, 600],
+          preload: false,
         }),
-        bunny('Great Vibes', {
+        google('Great Vibes', {
           weights: [400],
+          preload: false,
         }),
       ],
     }),

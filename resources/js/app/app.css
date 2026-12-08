@@ -79,6 +79,8 @@
     /* Accents from the icon's petals, for a livelier palette than the gold-only tokens. */
     --color-terracotta: #d97a4e;
     --color-terracotta-light: #eaab86;
+    /* Terracotta behind small white text (4.8:1) */
+    --color-terracotta-deep: #b4572d;
     --color-rose: #b84c74;
     --color-rose-light: #dd93ac;
     --color-teal: #4b93a4;

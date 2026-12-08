@@ -1,13 +1,9 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { GoogleAnalytics } from '@/components/google-analytics';
 import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import type { ComponentType } from 'react';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
-import AuthLayout from '@/layouts/auth-layout';
-import PrintLayout from '@/layouts/print-layout';
 import PublicLayout from '@/layouts/public-layout';
-import SettingsLayout from '@/layouts/settings/layout';
 import './app.css';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Convite';
@@ -19,6 +15,46 @@ const appName = import.meta.env.VITE_APP_NAME || 'Convite';
 // (see PublicLayout). It is one SPA: navigating between them is a visit.
 const pages = import.meta.glob('./pages/**/*.tsx');
 
+// The panel's layouts load with the first page that uses them, so the landing
+// page (PublicLayout) does not download the sidebar and the auth screens.
+// resolve() waits for them, and layout() then reads them already loaded.
+const layoutModules = {
+    app: () => import('@/layouts/app-layout'),
+    auth: () => import('@/layouts/auth-layout'),
+    print: () => import('@/layouts/print-layout'),
+    settings: () => import('@/layouts/settings/layout'),
+};
+
+type LayoutKey = keyof typeof layoutModules;
+
+const loadedLayouts: Partial<Record<LayoutKey, ComponentType>> = {};
+
+function layoutKeys(name: string): LayoutKey[] {
+    switch (true) {
+        case name.startsWith('landing/') ||
+            name.startsWith('check-in/') ||
+            name.startsWith('live-gallery/') ||
+            name === 'seating/demo':
+            return [];
+        case name.startsWith('print/'):
+            return ['print'];
+        case name.startsWith('auth/'):
+            return ['auth'];
+        case name.startsWith('settings/'):
+            return ['app', 'settings'];
+        default:
+            return ['app'];
+    }
+}
+
+async function loadLayouts(name: string): Promise<void> {
+    await Promise.all(
+        layoutKeys(name).map(async (key) => {
+            loadedLayouts[key] ??= (await layoutModules[key]()).default as ComponentType;
+        }),
+    );
+}
+
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: async (name) => {
@@ -28,33 +64,27 @@ void createInertiaApp({
             throw new Error(`Inertia page not found: ${name}`);
         }
 
-        return ((await page()) as { default: never }).default;
+        const [module] = await Promise.all([page(), loadLayouts(name)]);
+
+        return (module as { default: never }).default;
     },
     layout: (name) => {
-        switch (true) {
-            case name.startsWith('landing/') ||
-                name.startsWith('check-in/') ||
-                name.startsWith('live-gallery/') ||
-                name === 'seating/demo':
-                return PublicLayout;
-            case name.startsWith('print/'):
-                return PrintLayout;
-            case name.startsWith('auth/'):
-                return AuthLayout;
-            case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
-            default:
-                return AppLayout;
+        const layouts = layoutKeys(name).map((key) => loadedLayouts[key]!);
+
+        if (layouts.length === 0) {
+            return PublicLayout;
         }
+
+        return layouts.length === 1 ? layouts[0] : layouts;
     },
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
+            <>
                 {app}
                 <Toaster />
                 <GoogleAnalytics />
-            </TooltipProvider>
+            </>
         );
     },
     progress: {

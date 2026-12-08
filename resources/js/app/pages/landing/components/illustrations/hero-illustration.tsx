@@ -1,5 +1,5 @@
 import { CalendarHeart, CheckCheck, MapPin, Music2 } from 'lucide-react';
-import convitePetal from '@/assets/images/convite-icon.png';
+import convitePetal from '@/assets/images/convite-icon.webp';
 import { pad, useCountdown } from '../use-countdown';
 import { Petal, Sparkle } from './decorations';
 
@@ -105,8 +105,8 @@ export function HeroIllustration({ href }: { href: string | null }) {
                                 </span>
                             </div>
 
-                            <span className="relative inline-flex items-center justify-center rounded-full bg-terracotta px-4 py-2 text-[10px] font-medium text-white">
-                                <span className="absolute inset-0 rounded-full bg-terracotta motion-safe:animate-ping motion-safe:[animation-duration:2.4s]" />
+                            <span className="relative inline-flex items-center justify-center rounded-full bg-terracotta-deep px-4 py-2 text-[10px] font-medium text-white">
+                                <span className="absolute inset-0 rounded-full bg-terracotta-deep motion-safe:animate-ping motion-safe:[animation-duration:2.4s]" />
                                 <span className="relative">Confirmar asistencia</span>
                             </span>
                         </div>

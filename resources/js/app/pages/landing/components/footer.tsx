@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { MessageCircle } from 'lucide-react';
-import logoNegativo from '@/assets/images/logo-negativo.png';
+import logoNegativo from '@/assets/images/logo-negativo.webp';
 import { dashboard, services } from '@/routes';
 import { privacy, terms } from '@/routes/legal';
 import { useWhatsappLink } from '../use-whatsapp-link';
@@ -24,7 +24,7 @@ export function Footer() {
         <footer className="bg-primary-dark text-white">
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
                 <div>
-                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" className="h-9" />
+                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={470} height={144} className="h-9 w-auto" />
                     <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
                         Invitaciones digitales para bodas, XV años, bautizos, baby showers, revelaciones de género y cumpleaños, hechas a la medida de su evento.
                     </p>
@@ -76,7 +76,7 @@ export function Footer() {
                 </div>
             </div>
             <div className="border-t border-white/10">
-                <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-white/45 sm:flex-row sm:px-6">
+                <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-white/55 sm:flex-row sm:px-6">
                     <p>© {new Date().getFullYear()} Convite · Invitaciones digitales para cada evento</p>
                     <nav aria-label="Legal" className="flex gap-5">
                         <Link href={terms()} className="transition-colors hover:text-white">

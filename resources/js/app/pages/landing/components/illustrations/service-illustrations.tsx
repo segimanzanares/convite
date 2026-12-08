@@ -1,7 +1,7 @@
 import { Camera, Heart, Music2, Play, Volume2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { ComponentType } from 'react';
-import convitePetal from '@/assets/images/convite-icon.png';
+import convitePetal from '@/assets/images/convite-icon.webp';
 import { cn } from '@/lib/utils';
 import { Petal, Sparkle } from './decorations';
 
