@@ -82,6 +82,14 @@ export function initAnalytics() {
   gtag('config', GA_ID, analyticsPage());
 }
 
+/** Sends Google Analytics an event; dropped until the visitor accepts the cookies (Consent Mode). */
+export function trackEvent(name: string, params: Record<string, unknown> = {}) {
+  if (!import.meta.env.PROD || !GA_ID) return;
+
+  window.dataLayer = window.dataLayer || [];
+  gtag('event', name, params);
+}
+
 export function updateAnalyticsConsent(choice: ConsentChoice) {
   localStorage.setItem(CONSENT_STORAGE_KEY, choice);
   window.dataLayer = window.dataLayer || [];

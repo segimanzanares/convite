@@ -4,9 +4,12 @@ use App\Enums\InvitationKind;
 use App\Enums\PlanFeature;
 use App\Models\Invitation;
 use App\Models\Order;
+use App\Models\Partner;
 use App\Models\Plan;
 use App\Models\Rsvp;
+use App\Models\User;
 use App\Models\Wish;
+use App\Services\PartnerService;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('shows the online RSVP and the wishes book of the plan a demo is asked to show', function () {
@@ -173,3 +176,24 @@ it('has no demo door, gallery or seating chart for a client invitation', functio
 
     $this->get(route($route, $invitation))->assertNotFound();
 })->with(['invitations.demo.door', 'invitations.demo.gallery', 'invitations.demo.wall', 'invitations.demo.seating']);
+
+it('gives a demo the WhatsApp button, naming its template, plan and the visitor\'s partner code', function () {
+    Plan::factory()->create(['slug' => 'premium', 'name' => 'Premium']);
+    Partner::factory()->create(['code' => 'ANA10']);
+    $demo = Invitation::factory()->create(['template' => 'boda-clasica']);
+
+    $this->withCookie(PartnerService::COOKIE, 'ANA10')
+        ->get(route('invitations.show', ['invitation' => $demo, 'plan' => 'premium']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('demoContact', ['template' => Invitation::templates()['boda-clasica']['label'], 'plan' => 'Premium', 'code' => 'ANA10'])
+        );
+});
+
+it('gives no WhatsApp button to client invitations or unpublished ones', function (Invitation $invitation) {
+    $this->actingAs(User::factory()->create())
+        ->get(route('invitations.show', $invitation))
+        ->assertInertia(fn (Assert $page) => $page->where('demoContact', null));
+})->with([
+    'client invitation' => fn () => Invitation::factory()->forOrder(Order::factory()->create())->create(),
+    'draft demo' => fn () => Invitation::factory()->draft()->create(),
+]);

@@ -97,6 +97,11 @@ class DemoShowcaseService
         ['Sofía', '¡Los queremos!'],
     ];
 
+    public function __construct(
+        private readonly PartnerService $partners,
+        private readonly ReferralService $referrals,
+    ) {}
+
     /**
      * The offered plan the visitor asked the demo to show (`?plan=<slug>`), or null when the invitation is not a demo
      * or the slug names no active plan of web invitations.
@@ -112,6 +117,28 @@ class DemoShowcaseService
         $plan = Plan::query()->where('is_active', true)->where('slug', $slug)->first();
 
         return $plan?->type === PlanType::WebInvitation ? $plan : null;
+    }
+
+    /**
+     * What the floating WhatsApp button of a published demo says: the template the visitor is looking at, the plan it
+     * shows (if any) and, as on the landing page's links, the code of the partner or client who sent the visitor, so
+     * the order can record the referral. Null for client invitations, which have no such button.
+     *
+     * @return array{template: string, plan: string|null, code: string|null}|null
+     */
+    public function contactProps(Request $request, Invitation $invitation, ?Plan $plan): ?array
+    {
+        if ($invitation->order_id !== null || ! $invitation->isPublished()) {
+            return null;
+        }
+
+        $discount = $this->partners->landingProps($request) ?? $this->referrals->landingProps($request);
+
+        return [
+            'template' => Invitation::templates()[$invitation->template]['label'] ?? $invitation->template,
+            'plan' => $plan?->name,
+            'code' => $discount['code'] ?? null,
+        ];
     }
 
     /**

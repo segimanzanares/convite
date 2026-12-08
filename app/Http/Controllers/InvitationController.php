@@ -43,6 +43,7 @@ class InvitationController extends Controller
             'wishes' => $plan ? $this->showcase->wishesProps($invitation, $plan) : $this->wishes->invitationProps($invitation),
             'guest' => null,
             'showcase' => $plan ? $this->showcase->invitationBar($invitation, $plan) : null,
+            'demoContact' => $this->showcase->contactProps($request, $invitation, $plan),
         ]);
     }
 
