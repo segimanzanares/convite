@@ -1,7 +1,7 @@
 // Línea de tiempo de los videos "Scroll satisfactorio" (≈15 s) con la grabación de una demo (capture-scroll.mjs):
 // scroll-xv.html (xv-disco), scroll-oaxaca.html (boda-oaxaquena), scroll-osito.html (baby-shower-osito),
 // scroll-estrellas.html (revelacion-estrellas), scroll-dino.html (infantil-dino), scroll-luz.html (bautizo-luz),
-// scroll-jardin.html (xv-jardin) y scroll-deco.html (boda-deco).
+// scroll-jardin.html (xv-jardin), scroll-deco.html (boda-deco) y scroll-floral.html (cumpleanos-floral).
 // La grabación va a 1x hasta el toque, a 3x mientras se abre y a 2x durante el scroll.
 // Cada página da su window.REC (scroll/<slug>/frames.js) y su window.SCROLL_THEME:
 //   beams  reflectores [x, color] (sin #beams en la página no se dibujan), colors  colores de los destellos,

@@ -28,6 +28,8 @@
 #                          antes: node capture-scroll.mjs xv-jardin
 #   ./build.sh deco     -> como el video 3, con boda-deco y su propia música (03 - scroll-deco.mp4);
 #                          antes: node capture-scroll.mjs boda-deco
+#   ./build.sh floral   -> como el video 3, con cumpleanos-floral y su propia música (03 - scroll-floral.mp4);
+#                          antes: node capture-scroll.mjs cumpleanos-floral
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -305,6 +307,24 @@ if [[ "$QUIERO" == deco ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-deco.mp4"
   rm -rf frames-deco stills salida/sfx-deco.wav
+fi
+
+if [[ "$QUIERO" == floral ]]; then
+  # La canción de la demo (public/invitations/cumpleanos-floral/music.mp3) entra en 40.35 s, para que el golpe de 41.3 s,
+  # tras un breve descanso, caiga en el toque al sobre (segundo 0.95 del video). Sube 1 dB.
+  PAGE=scroll-floral.html FRAMES=frames-floral node render.mjs
+  PAGE=scroll-floral.html node sfx.mjs salida/sfx-floral.wav
+  DUR=$(PAGE=scroll-floral.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-floral/f%05d.jpg -ss 40.35 -i ../../public/invitations/cumpleanos-floral/music.mp3 -i salida/sfx-floral.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=1dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-floral.mp4"
+  rm -rf frames-floral stills salida/sfx-floral.wav
 fi
 
 ls -la salida
