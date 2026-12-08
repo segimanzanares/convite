@@ -42,7 +42,7 @@ const idle = async (ms) => {
 };
 await idle(1200);
 const marks = { tap: frames.at(-1)?.t ?? 0 };
-const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|despert|ver |empie[zc]/i }).first();
+const open = page.getByRole('button', { name: /abrir|r[oó]mp|toca|entrar|descubr|despeg|despert|encend|ver |empie[zc]/i }).first();
 // Dónde se toca, en px CSS de la pantalla, para que el video dibuje el toque ahí
 const box = (await open.count()) ? await open.boundingBox() : null;
 marks.tapAt = box ? [box.x + box.width / 2, box.y + box.height / 2] : [195, 480];

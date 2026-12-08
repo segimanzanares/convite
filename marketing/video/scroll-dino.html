@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Infantil dinosaurios</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo infantil-dino y su propia música (≈15 s):
+     una selva jurásica de día, con hojas que se mecen y destellos en los colores de la plantilla */
+  :root { --verde: #1d8b3d; --verde2: #5fb548; --naranja: #f2a33a; --cielo: #7cc6e8; --amarillo: #f7d046; --tinta: #1f2a1c; }
+  .sc.selva { background: radial-gradient(120% 70% at 50% 20%, #fffbe6 0%, #fbefb8 45%, #d8ecb0 80%, #a9d98a 100%); color: var(--tinta); }
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px 3px var(--c); opacity: 0; }
+
+  /* Hojas que cuelgan del borde de arriba y de los lados */
+  .hojas { inset: 0; }
+  .hojas i { display: block; position: absolute; width: var(--w); height: calc(var(--w) * 0.42); border-radius: 0 100%; background: var(--c);
+    border: 5px solid var(--tinta); transform-origin: var(--o); }
+  .hojas i::after { content: ''; position: absolute; left: 8%; right: 8%; top: 50%; height: 4px; margin-top: -2px; background: #1f2a1c55; border-radius: 9px; }
+
+  #hook { top: 150px; }
+  .hk { font-size: 92px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; color: var(--verde); margin-bottom: 16px; }
+  .hk .emo { font-size: 84px; }
+
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; background: var(--tinta);
+    box-shadow: 0 0 0 5px var(--tinta), 14px 14px 0 5px var(--verde), 0 60px 120px #1f2a1c55; }
+  .phone.rec .screen { border-radius: 76px; background: #fbf7e7; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: var(--naranja); background: #f2a33a55; }
+
+  .speed { top: 396px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px;
+    font-size: 54px; background: var(--amarillo); color: var(--tinta); border: 5px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta); }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 12px; height: 1050px; border-radius: 99px; background: #1f2a1c22; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(var(--amarillo), var(--verde)); transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -36px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 78px; opacity: 0; }
+
+  /* Cierre */
+  .sc.selva2 { background: radial-gradient(120% 80% at 50% 30%, #fffbe6 0%, #fbefb8 55%, #e9df9a 100%); }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; color: var(--tinta); }
+  #e0 .script { font-size: 124px; color: var(--verde); letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; color: #4d5a48; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 30px 72px; border-radius: 999px; background: var(--verde); color: #fff;
+    border: 5px solid var(--tinta); box-shadow: 8px 8px 0 var(--tinta); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc selva" id="sc1">
+    <div class="dots" id="dots"></div>
+    <div class="hojas"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Una fiesta<br>jurásica <span class="emo">🦖</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">🥚</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc selva2" id="sc2">
+    <div class="hojas"></div>
+    <div class="h" id="e0">Etiqueta a quien<br><span class="script">ama los dinos</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">y síguenos para más</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Hojas en las esquinas: [lado, top, ancho, giro, color]; las de la derecha son el espejo de las de la izquierda
+  const HOJAS = [
+    ['l', 10, 280, 20, '#5fb548'], ['l', -40, 220, 58, '#1d8b3d'], ['l', 160, 200, -6, '#1d8b3d'],
+    ['r', 10, 280, 20, '#5fb548'], ['r', -40, 220, 58, '#1d8b3d'], ['r', 170, 190, -4, '#5fb548'],
+    ['l', 1790, 260, -18, '#1d8b3d'], ['r', 1800, 250, -22, '#5fb548'],
+  ];
+  document.querySelectorAll('.hojas').forEach((row) => {
+    HOJAS.forEach(([side, y, w, r, c]) => {
+      const leaf = document.createElement('i');
+      const holder = document.createElement('div');
+      const flip = side === 'r' ? 'scaleX(-1) ' : '';
+      holder.style.cssText = `position:absolute;width:${w}px;height:${Math.round(w * 0.42)}px;${side === 'r' ? 'right' : 'left'}:-40px;top:${y}px;transform-origin:50% 0;transform:${flip}rotate(${r}deg)`;
+      leaf.className = 'sway';
+      leaf.style.cssText = `--w:${w}px;--c:${c};--o:0 50%`;
+      holder.append(leaf);
+      row.append(holder);
+    });
+  });
+  window.SCROLL_THEME = {
+    colors: ['#f7d046', '#5fb548', '#f2a33a', '#7cc6e8'],
+    notes: ['🦖', '🦕', '🥚', '🌋'],
+  };
+</script>
+<script src="scroll/infantil-dino/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

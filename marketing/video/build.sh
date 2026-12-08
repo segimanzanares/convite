@@ -18,6 +18,12 @@
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 #   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
 #                          antes: node capture-scroll.mjs baby-shower-osito
+#   ./build.sh estrellas -> como el video 3, con revelacion-estrellas y su propia música (03 - scroll-estrellas.mp4);
+#                          antes: node capture-scroll.mjs revelacion-estrellas
+#   ./build.sh dino     -> como el video 3, con infantil-dino y su propia música (03 - scroll-dino.mp4);
+#                          antes: node capture-scroll.mjs infantil-dino
+#   ./build.sh luz      -> como el video 3, con bautizo-luz y su propia música (03 - scroll-luz.mp4);
+#                          antes: node capture-scroll.mjs bautizo-luz
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -205,6 +211,60 @@ if [[ "$QUIERO" == osito ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-osito.mp4"
   rm -rf frames-osito stills salida/sfx-osito.wav
+fi
+
+if [[ "$QUIERO" == estrellas ]]; then
+  # La canción de la demo (public/invitations/revelacion-estrellas/music.mp3) va desde el principio: su entrada, en 0.85 s,
+  # coincide con el toque a "Abrir el mensaje" (segundo 0.95 del video). Sube 2 dB para quedar al nivel de los otros videos.
+  PAGE=scroll-estrellas.html FRAMES=frames-estrellas node render.mjs
+  PAGE=scroll-estrellas.html node sfx.mjs salida/sfx-estrellas.wav
+  DUR=$(PAGE=scroll-estrellas.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-estrellas/f%05d.jpg -ss 0 -i ../../public/invitations/revelacion-estrellas/music.mp3 -i salida/sfx-estrellas.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=2dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-estrellas.mp4"
+  rm -rf frames-estrellas stills salida/sfx-estrellas.wav
+fi
+
+if [[ "$QUIERO" == dino ]]; then
+  # La canción de la demo (public/invitations/infantil-dino/music.mp3) marca un golpe cada 4 s; entra en 7.15 s para que
+  # el de 8.1 s caiga en el toque al huevo (segundo 0.95 del video). Es algo suave: sube 2 dB.
+  PAGE=scroll-dino.html FRAMES=frames-dino node render.mjs
+  PAGE=scroll-dino.html node sfx.mjs salida/sfx-dino.wav
+  DUR=$(PAGE=scroll-dino.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-dino/f%05d.jpg -ss 7.15 -i ../../public/invitations/infantil-dino/music.mp3 -i salida/sfx-dino.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=2dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-dino.mp4"
+  rm -rf frames-dino stills salida/sfx-dino.wav
+fi
+
+if [[ "$QUIERO" == luz ]]; then
+  # La canción de la demo (public/invitations/bautizo-luz/music.mp3) entra en 19.35 s, para que el golpe de 20.3 s, tras
+  # una pausa, caiga en el toque a "Encender la vela" (segundo 0.95 del video). Es fuerte: baja 2 dB.
+  PAGE=scroll-luz.html FRAMES=frames-luz node render.mjs
+  PAGE=scroll-luz.html node sfx.mjs salida/sfx-luz.wav
+  DUR=$(PAGE=scroll-luz.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-luz/f%05d.jpg -ss 19.35 -i ../../public/invitations/bautizo-luz/music.mp3 -i salida/sfx-luz.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-luz.mp4"
+  rm -rf frames-luz stills salida/sfx-luz.wav
 fi
 
 ls -la salida
