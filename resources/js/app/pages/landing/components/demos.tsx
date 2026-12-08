@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { invitationKindLabels } from '@/lib/labels';
 import { cn } from '@/lib/utils';
@@ -29,9 +30,71 @@ const KIND_BADGES: Record<InvitationKind, string> = {
 /** How many designs show before "Ver todos". */
 const INITIAL_COUNT = 8;
 
+const SECTION_ID = 'disenos';
+
+/**
+ * The kind a shared link names, as in `#disenos?kind=wedding`. The filter
+ * lives in the hash so the link still lands on the section and needs no visit.
+ */
+function kindFromHash(hash: string): InvitationKind | null | undefined {
+    const [anchor, query = ''] = hash.replace(/^#/, '').split('?');
+
+    if (anchor !== SECTION_ID) {
+        return undefined;
+    }
+
+    const kind = new URLSearchParams(query).get('kind');
+
+    return KIND_FILTERS.find((filter) => filter.kind === kind)?.kind ?? null;
+}
+
+/** The kind of a shared link, if some demo has it. */
+function sharedKind(demos: DemoInvitation[]): InvitationKind | null {
+    const kind = kindFromHash(window.location.hash);
+
+    return kind && demos.some((demo) => demo.kind === kind) ? kind : null;
+}
+
+/**
+ * A shared link's hash (`disenos?kind=wedding`) names no element, so Inertia, which scrolls to the element whose id is
+ * the whole hash on loading the page and on a hash change, would scroll to the top: the section carries an anchor with
+ * that id.
+ */
+function sharedAnchorId(): string | null {
+    const hash = window.location.hash.slice(1);
+
+    return kindFromHash(window.location.hash) !== undefined && hash !== SECTION_ID ? hash : null;
+}
+
+/** Puts the selected kind in the URL, keeping Inertia's history state. */
+function writeKindToHash(kind: InvitationKind | null): void {
+    const hash = kind ? `#${SECTION_ID}?kind=${kind}` : `#${SECTION_ID}`;
+
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+}
+
 export function Demos({ demos }: { demos: DemoInvitation[] }) {
-    const [selectedKind, setSelectedKind] = useState<InvitationKind | null>(null);
+    const [selectedKind, setSelectedKind] = useState<InvitationKind | null>(() => sharedKind(demos));
     const [showAll, setShowAll] = useState(false);
+    const [anchorId, setAnchorId] = useState<string | null>(sharedAnchorId);
+
+    // A link pasted while the page is open selects its kind too
+    useEffect(() => {
+        const applyHash = (): void => {
+            flushSync(() => setAnchorId(sharedAnchorId()));
+
+            const kind = sharedKind(demos);
+
+            if (kind) {
+                setSelectedKind(kind);
+                setShowAll(false);
+            }
+        };
+
+        window.addEventListener('hashchange', applyHash);
+
+        return () => window.removeEventListener('hashchange', applyHash);
+    }, [demos]);
 
     if (demos.length === 0) {
         return null;
@@ -43,7 +106,8 @@ export function Demos({ demos }: { demos: DemoInvitation[] }) {
     const visibleDemos = showAll ? filteredDemos : filteredDemos.slice(0, INITIAL_COUNT);
 
     return (
-        <section id="disenos" className="relative mx-auto max-w-6xl scroll-mt-28 px-4 py-24 sm:px-6 md:py-32">
+        <section id={SECTION_ID} className="relative mx-auto max-w-6xl scroll-mt-28 px-4 py-24 sm:px-6 md:py-32">
+            {anchorId && <span id={anchorId} aria-hidden className="absolute top-0 scroll-mt-28" />}
             <Reveal>
                 <SectionHeading
                     eyebrow="Nuestros diseños"
@@ -72,6 +136,7 @@ export function Demos({ demos }: { demos: DemoInvitation[] }) {
                                 onClick={() => {
                                     setSelectedKind(kind);
                                     setShowAll(false);
+                                    writeKindToHash(kind);
                                 }}
                                 className={cn(
                                     'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
