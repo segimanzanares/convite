@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import {
     ArmchairIcon,
     BookHeartIcon,
+    ClipboardPenLineIcon,
     ClipboardCheckIcon,
     ExternalLinkIcon,
     FileTextIcon,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { show as showClient } from '@/actions/App/Http/Controllers/Admin/ClientController';
 import { index as guestsIndex } from '@/actions/App/Http/Controllers/Admin/GuestController';
+import { index as briefIndex } from '@/actions/App/Http/Controllers/Admin/InvitationBriefController';
 import { edit as editContent } from '@/actions/App/Http/Controllers/Admin/InvitationContentController';
 import {
     create,
@@ -371,6 +373,21 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
                             </Link>
                         </Button>
                     )}
+                    {hasContent && (
+                        <Button variant="outline" size="icon" asChild>
+                            <Link
+                                href={briefIndex(invitation.slug)}
+                                aria-label={`Datos del cliente de ${invitation.title}`}
+                                title="Datos del cliente"
+                                className="relative"
+                            >
+                                <ClipboardPenLineIcon />
+                                {invitation.brief_submitted_at && (
+                                    <span className="bg-primary absolute -top-0.5 -right-0.5 size-2 rounded-full" />
+                                )}
+                            </Link>
+                        </Button>
+                    )}
                     <InvitationSectionLinks invitation={invitation} />
                     {hasVideo && (
                         <Button variant="outline" size="sm" asChild>
@@ -410,6 +427,14 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
                             <Link href={editContent(invitation.slug)}>
                                 <FileTextIcon />
                                 Contenido
+                            </Link>
+                        </DropdownMenuItem>
+                    )}
+                    {hasContent && (
+                        <DropdownMenuItem asChild>
+                            <Link href={briefIndex(invitation.slug)}>
+                                <ClipboardPenLineIcon />
+                                Datos del cliente
                             </Link>
                         </DropdownMenuItem>
                     )}

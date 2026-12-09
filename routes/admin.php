@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\GenderRevealController;
 use App\Http\Controllers\Admin\GuestController;
 use App\Http\Controllers\Admin\GuestDeliveryController;
 use App\Http\Controllers\Admin\GuestImportController;
+use App\Http\Controllers\Admin\InvitationBriefController;
 use App\Http\Controllers\Admin\InvitationContentController;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\InvitationMediaController;
@@ -53,6 +54,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('invitations/{invitation}/content', [InvitationContentController::class, 'edit'])->name('invitations.content.edit');
     Route::put('invitations/{invitation}/content', [InvitationContentController::class, 'update'])->name('invitations.content.update');
     Route::post('invitations/{invitation}/media', [InvitationMediaController::class, 'store'])->name('invitations.media.store');
+    Route::get('invitations/{invitation}/brief', [InvitationBriefController::class, 'index'])->name('invitations.brief.index');
+    Route::post('invitations/{invitation}/brief/link', [InvitationBriefController::class, 'regenerateLink'])->name('invitations.brief.link');
     Route::put('invitations/{invitation}/reveal', [GenderRevealController::class, 'update'])->name('invitations.reveal.update');
 
     // Guest lists and RSVPs only exist when the invitation's plan includes them, for admins too

@@ -34,6 +34,7 @@ function layoutKeys(name: string): LayoutKey[] {
         case name.startsWith('landing/') ||
             name.startsWith('check-in/') ||
             name.startsWith('live-gallery/') ||
+            name.startsWith('brief/') ||
             name === 'seating/demo':
             return [];
         case name.startsWith('print/'):

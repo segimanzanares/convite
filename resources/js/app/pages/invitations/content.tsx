@@ -1,10 +1,16 @@
-import { Head, router, useHttp } from "@inertiajs/react";
-import { ExternalLinkIcon, ImagePlusIcon, SaveIcon } from "lucide-react";
+import { Head, Link, router, useHttp } from "@inertiajs/react";
+import {
+    ClipboardPenLineIcon,
+    ExternalLinkIcon,
+    ImagePlusIcon,
+    SaveIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import {
     edit,
     update,
 } from "@/actions/App/Http/Controllers/Admin/InvitationContentController";
+import { index as briefIndex } from "@/actions/App/Http/Controllers/Admin/InvitationBriefController";
 import { store as storeMedia } from "@/actions/App/Http/Controllers/Admin/InvitationMediaController";
 import AlertError from "@/components/alert-error";
 import Heading from "@/components/heading";
@@ -284,6 +290,18 @@ export default function InvitationContent({
                             description={`${invitation.title} · ${invitationKindLabels[kind]}`}
                         />
                         <div className="flex flex-wrap gap-2">
+                            <Button variant="outline" asChild>
+                                <Link href={briefIndex(invitation.slug)}>
+                                    <ClipboardPenLineIcon />
+                                    Datos del cliente
+                                    {invitation.brief_submitted_at && (
+                                        <span
+                                            className="bg-primary size-2 rounded-full"
+                                            aria-label="(recibidos)"
+                                        />
+                                    )}
+                                </Link>
+                            </Button>
                             {!videoOnly && (
                                 <Button variant="outline" asChild>
                                     <a

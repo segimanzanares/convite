@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\DemoShowcaseController;
+use App\Http\Controllers\InvitationBriefController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
@@ -19,6 +20,14 @@ Route::get('terminos', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('privacidad', [LegalController::class, 'privacy'])->name('legal.privacy');
 // A partner's short link, which lands on the landing page with their code (see App\Services\PartnerService)
 Route::get('a/{code}', PartnerLinkController::class)->where('code', '[A-Za-z0-9]+')->name('partners.link');
+
+// The form where a client sends the information of their invitation, from the private link the admin sends them (see
+// App\Services\InvitationBriefService). The link works while the invitation is a draft, so it is not under /i/{slug}
+Route::controller(InvitationBriefController::class)->prefix('datos/{invitation:brief_token}')->name('brief.')->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/', 'store')->middleware('throttle:brief')->name('store');
+    Route::post('fotos', 'storePhoto')->middleware('throttle:brief')->name('photos.store');
+});
 
 // The door of the event, for the staff checking guests in (scanning a pass opens the guest's link, see
 // InvitationController::guest). Declared before the personalized links so "puerta" is not read as a token

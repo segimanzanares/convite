@@ -40,6 +40,9 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $uploads_purged_at
  * @property string|null $door_token
  * @property string|null $gallery_token
+ * @property string|null $brief_token
+ * @property array<string, mixed>|null $brief
+ * @property Carbon|null $brief_submitted_at
  * @property bool $gallery_moderated
  * @property int $gallery_opens_days_before
  * @property int $gallery_closes_days_after
@@ -120,6 +123,8 @@ class Invitation extends Model
             'seating_height' => 'integer',
             'seating_revision' => 'integer',
             'reveal_shown_at' => 'datetime',
+            'brief' => 'array',
+            'brief_submitted_at' => 'datetime',
             'video_status' => VideoStatus::class,
             'video_rendered_at' => 'datetime',
         ];

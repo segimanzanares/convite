@@ -64,7 +64,8 @@ export async function uploadPhoto(
     }
 }
 
-function uploadErrorMessage(error: unknown): string {
+/** The message for a photo that failed to upload: no connection, too many at once, or the server's validation error. */
+export function uploadErrorMessage(error: unknown): string {
     const response = (error as { response?: { status: number; data: string } }).response;
 
     if (!response) {

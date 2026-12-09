@@ -37,6 +37,8 @@ class InvitationResource extends JsonResource
             'og_image' => $this->og_image,
             'guests_purged_at' => $this->guests_purged_at,
             'uploads_purged_at' => $this->uploads_purged_at,
+            // When the client last sent their brief (see InvitationBriefService)
+            'brief_submitted_at' => $this->brief_submitted_at,
             // Never the result itself: the parents-to-be may not know it yet
             'reveal' => $this->kind() === InvitationKind::GenderReveal ? [
                 'captured' => filled($this->content['reveal'] ?? null),

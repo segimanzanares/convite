@@ -89,6 +89,8 @@ class AppServiceProvider extends ServiceProvider
         // Guests at the venue often share one public IP (its Wi-Fi, or the carrier's NAT), so this only stops a flood
         RateLimiter::for('gallery', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('wishes', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
+        // The client's brief: its photos upload one after the other
+        RateLimiter::for('brief', fn (Request $request): Limit => Limit::perMinute(40)->by($request->ip()));
     }
 
     /**

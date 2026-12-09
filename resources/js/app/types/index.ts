@@ -12,3 +12,4 @@ export type * from './seating';
 export type * from './ui';
 export type * from './validation';
 export type * from './wishes';
+export type * from './brief';

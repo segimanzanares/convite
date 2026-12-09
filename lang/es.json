@@ -132,5 +132,11 @@
     "The seating chart requires the guest list.": "El croquis de mesas requiere la lista de invitados.",
     "A :label table takes from :min to :max chairs.": "La mesa :label admite de :min a :max sillas.",
     "Guests can only sit at a table of the chart.": "Los invitados solo pueden sentarse en una mesa del croquis.",
-    "A guest takes more seats than their invitation has.": "Un invitado ocupa más lugares de los que tiene su invitación."
+    "A guest takes more seats than their invitation has.": "Un invitado ocupa más lugares de los que tiene su invitación.",
+    "You cannot add more photos.": "Ya no puedes agregar más fotos.",
+    "New link ready. The previous one no longer works.": "Nuevo enlace listo. El anterior ya no funciona.",
+    "Link ready. Send it to the client.": "Enlace listo. Envíalo al cliente.",
+    ":name sent the information of :title": ":name envió los datos de :title",
+    "The client sent the information of their invitation from the form you shared with them.": "El cliente envió los datos de su invitación desde el formulario que le compartiste.",
+    "See the information": "Ver los datos"
 }
