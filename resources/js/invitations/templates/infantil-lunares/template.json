@@ -1,0 +1,34 @@
+{
+  "kind": "birthday",
+  "label": "Infantil lunares y moños",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "gifts"
+  ],
+  "fonts": [
+    "Titan One",
+    "Fredoka:wght@400;500;600;700",
+    "Nunito:wght@400;600;700;800"
+  ],
+  "colors": {
+    "primary": "#D62839",
+    "background": "#FFFCFA",
+    "suggestions": [
+      {
+        "label": "Rosa chicle",
+        "primary": "#D6407E"
+      },
+      {
+        "label": "Lila",
+        "primary": "#8E5CC9"
+      },
+      {
+        "label": "Azul marino",
+        "primary": "#2D4F8B"
+      }
+    ]
+  }
+}

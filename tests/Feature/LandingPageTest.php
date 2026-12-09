@@ -60,7 +60,7 @@ it('shows the published demo of each template', function () {
 
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('demos', fn ($demos) => collect($demos)->pluck('slug')->all() === ['baby-shower-lluvia', 'baby-shower-osito', 'baby-shower-patito', 'baby-shower-safari', 'baby-shower-tendedero', 'bautizo-celeste', 'bautizo-luz', 'bautizo-nube', 'bautizo-olivo', 'boda-atardecer', 'boda-botanica', 'boda-clasica', 'boda-deco', 'boda-floral', 'boda-mediterranea', 'boda-moderna', 'boda-oaxaquena', 'boda-playa', 'boda-serena', 'cumpleanos-confeti', 'cumpleanos-floral', 'cumpleanos-grafito', 'cumpleanos-reserva', 'infantil-dino', 'infantil-dulce', 'infantil-espacial', 'infantil-unicornio', 'revelacion-dulce', 'revelacion-estrellas', 'revelacion-globos', 'revelacion-osito', 'xv-aurora', 'xv-celestial', 'xv-cristal', 'xv-disco', 'xv-mariposas', 'xv-paris', 'xv-rosas'])
+            ->where('demos', fn ($demos) => collect($demos)->pluck('slug')->all() === ['baby-shower-lluvia', 'baby-shower-osito', 'baby-shower-patito', 'baby-shower-safari', 'baby-shower-tendedero', 'bautizo-celeste', 'bautizo-luz', 'bautizo-nube', 'bautizo-olivo', 'boda-atardecer', 'boda-botanica', 'boda-clasica', 'boda-deco', 'boda-floral', 'boda-mediterranea', 'boda-moderna', 'boda-oaxaquena', 'boda-playa', 'boda-serena', 'cumpleanos-confeti', 'cumpleanos-floral', 'cumpleanos-grafito', 'cumpleanos-reserva', 'infantil-dino', 'infantil-dulce', 'infantil-espacial', 'infantil-lunares', 'infantil-unicornio', 'revelacion-dulce', 'revelacion-estrellas', 'revelacion-globos', 'revelacion-osito', 'xv-aurora', 'xv-celestial', 'xv-cristal', 'xv-disco', 'xv-mariposas', 'xv-paris', 'xv-rosas'])
             ->where('demos.0.kind', 'baby_shower')
             ->where('demos.0.template_label', 'Baby shower lluvia de amor')
             ->where('demos.5.url', route('invitations.show', 'bautizo-celeste'))
@@ -68,5 +68,5 @@ it('shows the published demo of each template', function () {
             ->where('demos.5.kind', 'baptism')
             ->where('demos.20.kind', 'birthday')
             ->where('demos.20.template_label', 'Cumpleaños floral')
-            ->where('demos.27.kind', 'gender_reveal'));
+            ->where('demos.28.kind', 'gender_reveal'));
 });

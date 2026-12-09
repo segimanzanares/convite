@@ -171,6 +171,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/infantil-espacial/og-image.jpg',
             ],
             [
+                'template' => 'infantil-lunares',
+                'title' => 'Valentina cumple 3 — Lunares y moños',
+                'description' => 'Ponte tu moño más bonito: Valentina cumple 3 y quiere celebrarlo contigo.',
+                'og_image' => '/invitations/infantil-lunares/og-image.jpg',
+            ],
+            [
                 'template' => 'infantil-unicornio',
                 'title' => 'Isabella cumple 6 — Una fiesta mágica',
                 'description' => 'Isabella cumple 6 y quiere celebrarlo contigo.',

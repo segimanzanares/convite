@@ -69,6 +69,7 @@
   --font-sansita: 'Sansita Swashed', Georgia, serif;
   --font-fuzzy-bubbles: 'Fuzzy Bubbles', ui-rounded, system-ui, sans-serif;
   --font-mali: 'Mali', ui-rounded, system-ui, sans-serif;
+  --font-titan: 'Titan One', 'Fredoka', cursive;
 }
 
 @keyframes fadeUp {

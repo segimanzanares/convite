@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#d62839"/><stop offset="1" stop-color="#8c1220"/></linearGradient>
+    <pattern id="d" width="80" height="80" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="11" fill="#ffc2cf" fill-opacity="0.35"/><circle cx="60" cy="60" r="11" fill="#ffc2cf" fill-opacity="0.35"/></pattern>
+  </defs>
+  <rect width="800" height="1000" fill="url(#g)"/>
+  <rect width="800" height="1000" fill="url(#d)"/>
+  <g fill="#ffffff" fill-opacity="0.55">
+    <circle cx="400" cy="440" r="90"/>
+    <path d="M240 790 C244 620 314 545 400 545 C486 545 556 620 560 790 Z"/>
+    <path d="M400 330 C380 300 330 290 324 312 C318 334 360 350 400 340 C440 350 482 334 476 312 C470 290 420 300 400 330 Z"/>
+  </g>
+  <text x="400" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="5" fill="#ffffff" fill-opacity="0.95">TU FOTO AQUÍ · 06</text>
+</svg>

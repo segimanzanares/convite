@@ -1,0 +1,252 @@
+/* The polka-dot party's own motion (Illustrations.tsx, PolkaHero.tsx, PartyDividers.tsx), plus its dotted backgrounds. */
+
+/* The hero's cream page sprinkled with pale pink dots, fading out towards the bottom. */
+.theme-infantil-lunares .lunares-backdrop {
+  background:
+    radial-gradient(circle, var(--primary-pale) 0 8px, transparent 9px) 0 0 / 64px 64px,
+    radial-gradient(circle, var(--primary-pale) 0 8px, transparent 9px) 32px 32px / 64px 64px,
+    var(--card);
+}
+
+.theme-infantil-lunares .lunares-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, var(--card) 0%, color-mix(in srgb, var(--card) 70%, transparent) 45%, transparent 75%);
+  pointer-events: none;
+}
+
+/* The photo's frame: the primary color with white dots. */
+.theme-infantil-lunares .lunares-dots-red {
+  background:
+    radial-gradient(circle, #ffffff 0 4px, transparent 5px) 0 0 / 22px 22px,
+    radial-gradient(circle, #ffffff 0 4px, transparent 5px) 11px 11px / 22px 22px,
+    var(--primary);
+}
+
+.theme-infantil-lunares :is(.lunares-loop-left, .lunares-loop-right, .lunares-flame, .lunares-lid, .lunares-flag) {
+  transform-box: fill-box;
+}
+
+.theme-infantil-lunares .lunares-loop-left {
+  transform-origin: 100% 55%;
+  animation: lunaresLoopLeft 3.2s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-loop-right {
+  transform-origin: 0% 55%;
+  animation: lunaresLoopRight 3.2s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-flame {
+  transform-origin: 50% 100%;
+  animation: lunaresFlicker 0.9s ease-in-out infinite alternate;
+}
+
+.theme-infantil-lunares .lunares-lid {
+  transform-origin: 50% 100%;
+  animation: lunaresLid 2.8s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-flag {
+  transform-origin: 50% 0%;
+  animation: lunaresFlag 2.8s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-float {
+  animation: lunaresFloat 6s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-sway {
+  transform-origin: 50% 100%;
+  animation: lunaresBalloonSway 4.5s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-pop {
+  animation: lunaresPop 2.8s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-beat {
+  animation: lunaresBeat 1.6s ease-in-out infinite;
+}
+
+.theme-infantil-lunares .lunares-rise {
+  opacity: 0;
+  animation: lunaresRise 3s ease-out infinite;
+}
+
+/* The hero's bow waits above the frame until the hero turns .is-playing, then drops onto it with a bounce. */
+.theme-infantil-lunares .lunares-bow-drop {
+  animation: lunaresBowDrop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both paused;
+}
+
+.theme-infantil-lunares .is-playing .lunares-bow-drop {
+  animation-play-state: running;
+}
+
+/* The divider's dots and bow wait hidden until it scrolls into view (.is-playing), then pop in. */
+.theme-infantil-lunares :is(.lunares-dot-in, .lunares-bow-pop) {
+  animation: lunaresPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both paused;
+}
+
+.theme-infantil-lunares .lunares-bow-pop {
+  animation-duration: 0.7s;
+}
+
+.theme-infantil-lunares .is-playing :is(.lunares-dot-in, .lunares-bow-pop) {
+  animation-play-state: running;
+}
+
+@keyframes lunaresLoopLeft {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  50% {
+    transform: rotate(-6deg) scale(1.04);
+  }
+}
+
+@keyframes lunaresLoopRight {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  50% {
+    transform: rotate(6deg) scale(1.04);
+  }
+}
+
+@keyframes lunaresFlicker {
+  from {
+    transform: scale(1, 1) rotate(-3deg);
+  }
+  to {
+    transform: scale(0.88, 1.12) rotate(3deg);
+  }
+}
+
+@keyframes lunaresLid {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  65% {
+    transform: translateY(-14px) rotate(-5deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+  85% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes lunaresFlag {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes lunaresFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(3deg);
+  }
+}
+
+@keyframes lunaresBalloonSway {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-6px);
+  }
+}
+
+@keyframes lunaresPop {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes lunaresBeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.08);
+  }
+  28% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes lunaresRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.1);
+  }
+}
+
+@keyframes lunaresBowDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.6) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes lunaresPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-infantil-lunares :is(.lunares-loop-left, .lunares-loop-right, .lunares-flame, .lunares-lid, .lunares-flag, .lunares-float, .lunares-sway, .lunares-pop, .lunares-beat) {
+    animation: none !important;
+  }
+
+  .theme-infantil-lunares :is(.lunares-bow-drop, .lunares-dot-in, .lunares-bow-pop) {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  .theme-infantil-lunares .lunares-rise {
+    display: none;
+  }
+}

@@ -1,0 +1,81 @@
+/* Infantil lunares y moños: a kids' party in polka dots and bows. Cherry red as the accent (--primary) with a pink
+   that softens it (--primary-light), and a warm black for the titles (--primary-deep) on a cream page; the dark sections
+   (countdown, RSVP) are a black cherry with white dots so the red and pink keep their contrast. Titan One takes the
+   place of the script font, Fredoka that of Cinzel and Nunito that of Cormorant. The font utilities read these at
+   use, so they apply here. */
+.theme-infantil-lunares {
+  --primary: #d62839;
+  --primary-light: #ff9fb3;
+  --primary-pale: #ffe4ea;
+  --ink: #231a1d;
+  --primary-deep: var(--ink);
+  --card: #fffcfa;
+  --primary-foreground: #ffffff;
+  --surface: #fff2f3;
+  --muted: #fbe3e7;
+  --foreground: #2a1c20;
+
+  --foreground-soft: #4c3036;
+  --muted-foreground: #8a5d67;
+  --dark-from: #1f1316;
+  --dark-to: #5b1823;
+  --envelope-bg:
+    radial-gradient(circle, rgb(255 255 255 / 0.4) 0 6px, transparent 7px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgb(255 255 255 / 0.4) 0 6px, transparent 7px) 23px 23px / 46px 46px,
+    radial-gradient(circle at 50% 35%, #c21d2e 0%, #8c1220 55%, #4a121b 100%);
+
+  --font-script: 'Titan One', 'Fredoka', cursive;
+  --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+/* A custom primary (styles/custom-colors.css) replaces the cherry red, not the black of the titles. */
+:root[data-custom-colors] .theme-infantil-lunares {
+  --primary-deep: var(--ink);
+}
+
+/* Titan One is heavy and wide: a little letter spacing keeps the titles readable. */
+.theme-infantil-lunares .font-script {
+  letter-spacing: 0.015em;
+}
+
+/* The black cherry sections need a pink for legible numbers, labels and form text. Their pink buttons take black
+   cherry text (--primary-foreground) and a deeper pink on hover (--primary-deep), since outside them --primary-deep is
+   the black itself. White dots sprinkle their background. */
+.theme-infantil-lunares [data-tone='dark'] {
+  --primary: #ffa3b6;
+  --primary-foreground: var(--dark-from);
+  --primary-deep: #ff7f99;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.07) 0 5px, transparent 6px),
+    radial-gradient(circle, rgb(255 255 255 / 0.07) 0 5px, transparent 6px),
+    linear-gradient(160deg, var(--dark-from), var(--dark-to));
+  background-size: 52px 52px, 52px 52px, auto;
+  background-position: 0 0, 26px 26px, 0 0;
+}
+
+/* The bow on the hero bouncing, the age heart beating and the balloons floating. */
+@keyframes lunaresBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes lunaresSway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-infantil-lunares .lunares-motion {
+    animation: none !important;
+  }
+}
