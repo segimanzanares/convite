@@ -1,0 +1,80 @@
+/* Infantil carreras: a kids' party at the racetrack. Racing red as the accent (--primary), a sunny yellow for the art
+   (--racing-yellow) and asphalt grey for the titles (--primary-deep) on a cream page with sand-colored sections; the
+   dark sections (countdown, RSVP) are asphalt with a faint checkered flag, so the yellow reads on them. Racing Sans One
+   takes the place of the script font, Exo 2 that of Cinzel and Nunito that of Cormorant. The font utilities read these
+   at use, so they apply here. */
+.theme-infantil-carreras {
+  --primary: #d7261e;
+  --primary-light: #ff9b85;
+  --primary-pale: #ffe7dc;
+  --asphalt: #1f2430;
+  --racing-yellow: #ffc22e;
+  --primary-deep: var(--asphalt);
+  --card: #fffdf8;
+  --primary-foreground: #ffffff;
+  --surface: #fff5e8;
+  --muted: #f8e6cf;
+  --foreground: #222632;
+
+  --foreground-soft: #3f4352;
+  --muted-foreground: #6f6a63;
+  --dark-from: #171a22;
+  --dark-to: #353b4a;
+  --envelope-bg:
+    repeating-conic-gradient(rgb(255 255 255 / 0.07) 0 25%, transparent 0 50%) 0 0 / 56px 56px,
+    radial-gradient(circle at 50% 35%, #3a4152 0%, #1f2430 55%, #0e1016 100%);
+
+  --font-script: 'Racing Sans One', 'Exo 2', sans-serif;
+  --font-display: 'Exo 2', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+/* A custom primary (styles/custom-colors.css) replaces the racing red, not the asphalt of the titles. */
+:root[data-custom-colors] .theme-infantil-carreras {
+  --primary-deep: var(--asphalt);
+}
+
+/* Racing Sans One leans forward and runs narrow: a little letter spacing keeps the titles readable. */
+.theme-infantil-carreras .font-script {
+  letter-spacing: 0.02em;
+}
+
+/* The asphalt sections need the yellow for legible numbers, labels and form text. Their yellow buttons take asphalt
+   text (--primary-foreground) and a deeper yellow on hover (--primary-deep), since outside them --primary-deep is the
+   asphalt itself, and their titles take a light yellow (--primary-light). A faint checkered flag covers their background. */
+.theme-infantil-carreras [data-tone='dark'] {
+  --primary: #ffc94a;
+  --primary-light: #ffdc85;
+  --primary-foreground: var(--dark-from);
+  --primary-deep: #ffb30f;
+  background-image:
+    repeating-conic-gradient(rgb(255 255 255 / 0.035) 0 25%, transparent 0 50%),
+    linear-gradient(160deg, var(--dark-from), var(--dark-to));
+  background-size: 48px 48px, auto;
+}
+
+/* The car bouncing on its suspension, and the flags swaying. */
+@keyframes carrerasBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes carrerasSway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-infantil-carreras .carreras-motion {
+    animation: none !important;
+  }
+}

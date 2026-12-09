@@ -63,6 +63,11 @@ export function toCelebrant(content: BirthdayContent | XvContent | BaptismConten
   };
 }
 
+/** The age in years for the copy: "1 año", "3 años". */
+export function yearsLabel(age: number): string {
+  return age === 1 ? '1 año' : `${age} años`;
+}
+
 /** "Ana & Luis", or the one name of a single parent-to-be. */
 export function joinNames(names: string[]): string {
   return names.filter(Boolean).join(' & ');

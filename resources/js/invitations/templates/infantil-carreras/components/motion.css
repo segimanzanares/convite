@@ -1,0 +1,308 @@
+/* The race party's own motion (Illustrations.tsx, RaceHero.tsx, RaceDividers.tsx), plus its tire, road, curb and finish line. */
+
+/* The tire framing the photo: treads around a dark ring that spins slowly, while the photo inside stays still. */
+.theme-infantil-carreras .carreras-tire::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, transparent 0 62%, #1f2430 62.5%),
+    repeating-conic-gradient(#2b313f 0 6deg, #1f2430 6deg 12deg);
+  animation: carrerasRoll 14s linear infinite;
+}
+
+/* The asphalt with its dashed yellow center line rushing by. */
+.theme-infantil-carreras .carreras-road {
+  background: #2b313f;
+}
+
+.theme-infantil-carreras .carreras-road::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 3px);
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--racing-yellow) 0 44px, transparent 44px 88px);
+  animation: carrerasLane 0.9s linear infinite;
+}
+
+/* A red and white curb on each side of the road. */
+.theme-infantil-carreras .carreras-curb {
+  background: repeating-linear-gradient(90deg, var(--primary) 0 28px, #ffffff 28px 56px);
+}
+
+/* The finish line: two rows of black and white checks. */
+.theme-infantil-carreras .carreras-finish {
+  background: repeating-conic-gradient(#1f2430 0 25%, #ffffff 0 50%) 0 0 / 20px 20px;
+  box-shadow: 0 4px 10px rgba(31, 36, 48, 0.2);
+}
+
+.theme-infantil-carreras :is(.carreras-spin, .carreras-body, .carreras-puff, .carreras-cloth, .carreras-flag, .carreras-glint) {
+  transform-box: fill-box;
+}
+
+.theme-infantil-carreras .carreras-spin {
+  transform-origin: center;
+  animation: carrerasRoll 0.5s linear infinite;
+}
+
+.theme-infantil-carreras .carreras-body {
+  animation: carrerasBounce 0.6s ease-in-out infinite;
+}
+
+.theme-infantil-carreras .carreras-puff {
+  transform-origin: center;
+  opacity: 0;
+  animation: carrerasPuff 1.5s ease-out infinite;
+}
+
+.theme-infantil-carreras .carreras-cloth {
+  transform-origin: 0% 50%;
+  animation: carrerasWave 1.4s ease-in-out infinite alternate;
+}
+
+.theme-infantil-carreras .carreras-flag {
+  transform-origin: 50% 0%;
+  animation: carrerasFlag 2.8s ease-in-out infinite;
+}
+
+.theme-infantil-carreras .carreras-glint {
+  transform-origin: center;
+  animation: carrerasGlint 2.6s ease-in-out infinite;
+}
+
+.theme-infantil-carreras .carreras-lamp {
+  opacity: 0;
+  animation: carrerasLamp 3.6s steps(1, end) infinite;
+}
+
+.theme-infantil-carreras .carreras-lamp-2 {
+  animation-name: carrerasLamp2;
+}
+
+.theme-infantil-carreras .carreras-lamp-3 {
+  animation-name: carrerasLamp3;
+}
+
+.theme-infantil-carreras .carreras-speed {
+  animation: carrerasSpeed 0.9s ease-in-out infinite;
+}
+
+.theme-infantil-carreras .carreras-bob {
+  animation: carrerasBounce 1.8s ease-in-out infinite;
+}
+
+/* A car crossing its box from left to right, again and again. */
+.theme-infantil-carreras .carreras-drive {
+  left: 0;
+  animation: carrerasDrive 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* The hero's flags wait folded away until the hero turns .is-playing, then swing up. */
+.theme-infantil-carreras :is(.carreras-flag-left, .carreras-flag-right) {
+  animation: carrerasFlagIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both paused;
+}
+
+.theme-infantil-carreras .carreras-flag-left {
+  transform-origin: 100% 100%;
+  --from: -70deg;
+}
+
+.theme-infantil-carreras .carreras-flag-right {
+  transform-origin: 0% 100%;
+  --from: 70deg;
+}
+
+.theme-infantil-carreras .is-playing :is(.carreras-flag-left, .carreras-flag-right) {
+  animation-play-state: running;
+}
+
+/* The divider's flags lie apart until it scrolls into view (.is-playing), then swing in and cross. */
+.theme-infantil-carreras :is(.carreras-cross-left, .carreras-cross-right) {
+  transform-origin: 50% 100%;
+  animation: carrerasCross 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both paused;
+}
+
+.theme-infantil-carreras .carreras-cross-left {
+  --to: -18deg;
+}
+
+.theme-infantil-carreras .carreras-cross-right {
+  --to: 18deg;
+}
+
+.theme-infantil-carreras .is-playing :is(.carreras-cross-left, .carreras-cross-right) {
+  animation-play-state: running;
+}
+
+@keyframes carrerasRoll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes carrerasLane {
+  to {
+    background-position: -88px 0;
+  }
+}
+
+@keyframes carrerasPuff {
+  0% {
+    opacity: 0.8;
+    transform: translateX(0) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-16px) translateY(-6px) scale(1.4);
+  }
+}
+
+@keyframes carrerasWave {
+  from {
+    transform: skewY(-4deg) scaleX(1);
+  }
+  to {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}
+
+@keyframes carrerasFlag {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes carrerasGlint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(90deg);
+  }
+}
+
+/* Each lamp lights a third of the cycle: red, then yellow, then green. */
+@keyframes carrerasLamp {
+  0% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes carrerasLamp2 {
+  0%,
+  66.66%,
+  100% {
+    opacity: 0;
+  }
+  33.33% {
+    opacity: 1;
+  }
+}
+
+@keyframes carrerasLamp3 {
+  0%,
+  33.33% {
+    opacity: 0;
+  }
+  66.66% {
+    opacity: 1;
+  }
+}
+
+@keyframes carrerasSpeed {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateX(6px) scaleX(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-6px) scaleX(1);
+  }
+}
+
+@keyframes carrerasDrive {
+  0% {
+    left: 0;
+    transform: translateX(-110%);
+  }
+  100% {
+    left: 100%;
+    transform: translateX(10%);
+  }
+}
+
+@keyframes carrerasFlagIn {
+  from {
+    opacity: 0;
+    transform: rotate(var(--from));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+
+@keyframes carrerasCross {
+  from {
+    opacity: 0;
+    transform: rotate(0) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--to)) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-infantil-carreras :is(.carreras-spin, .carreras-body, .carreras-puff, .carreras-cloth, .carreras-flag, .carreras-glint, .carreras-speed, .carreras-bob, .carreras-drive),
+  .theme-infantil-carreras .carreras-tire::before,
+  .theme-infantil-carreras .carreras-road::before {
+    animation: none !important;
+  }
+
+  .theme-infantil-carreras .carreras-drive {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .theme-infantil-carreras .carreras-lamp-3 {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .theme-infantil-carreras :is(.carreras-lamp-1, .carreras-lamp-2) {
+    animation: none !important;
+  }
+
+  .theme-infantil-carreras :is(.carreras-flag-left, .carreras-flag-right) {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  .theme-infantil-carreras .carreras-cross-left {
+    opacity: 1;
+    transform: rotate(-18deg);
+    animation: none !important;
+  }
+
+  .theme-infantil-carreras .carreras-cross-right {
+    opacity: 1;
+    transform: rotate(18deg);
+    animation: none !important;
+  }
+}

@@ -14,7 +14,7 @@ import { WishesSection } from '../../components/wishes/WishesSection';
 import { Footer } from '../../components/footer/Footer';
 import { MusicPlayer, type MusicPlayerHandle } from '../../components/music/MusicPlayer';
 import { useAutoScroll } from '../../hooks/useAutoScroll';
-import { initials, toCelebrant } from '../../lib/eventContent';
+import { initials, toCelebrant, yearsLabel } from '../../lib/eventContent';
 import type { BirthdayContent } from '../../types/invitation';
 import { BalloonsDivider, BowDivider, CupcakeDivider, GiftDivider } from './components/PartyDividers';
 import { PolkaHero } from './components/PolkaHero';
@@ -22,11 +22,6 @@ import './theme.css';
 
 /** Hearts and dots drifting down the first screen, in place of the floral templates' petals. */
 const CONFETTI = ['♥', '●', '•', '♥'];
-
-/** "1 año", "3 años". */
-function yearsLabel(age: number): string {
-  return age === 1 ? '1 año' : `${age} años`;
-}
 
 /**
  * A kids' birthday in polka dots and bows, on the classic templates' shared sections: cherry red with white dots, pink

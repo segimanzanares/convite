@@ -1,0 +1,34 @@
+{
+  "kind": "birthday",
+  "label": "Infantil carreras",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "gifts"
+  ],
+  "fonts": [
+    "Racing Sans One",
+    "Exo 2:wght@500;600;700",
+    "Nunito:wght@400;600;700;800"
+  ],
+  "colors": {
+    "primary": "#D7261E",
+    "background": "#FFFDF8",
+    "suggestions": [
+      {
+        "label": "Azul",
+        "primary": "#1F5FBF"
+      },
+      {
+        "label": "Verde",
+        "primary": "#1E8A4C"
+      },
+      {
+        "label": "Naranja",
+        "primary": "#DB5A12"
+      }
+    ]
+  }
+}

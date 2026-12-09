@@ -153,6 +153,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/cumpleanos-grafito/og-image.jpg',
             ],
             [
+                'template' => 'infantil-carreras',
+                'title' => 'Santiago cumple 5 — ¡Arrancan los motores!',
+                'description' => 'En sus marcas, listos… ¡fiesta! Santiago cumple 5 y quiere celebrarlo contigo.',
+                'og_image' => '/invitations/infantil-carreras/og-image.jpg',
+            ],
+            [
                 'template' => 'infantil-dino',
                 'title' => 'Santiago cumple 5 — Fiesta jurásica',
                 'description' => '¡Rawr! Santiago cumple 5 y te invita a su fiesta jurásica.',
