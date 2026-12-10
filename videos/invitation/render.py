@@ -47,6 +47,7 @@ configure_fonts()
 import cairo  # noqa: E402
 
 import drawing  # noqa: E402
+import envelope  # noqa: E402
 import music  # noqa: E402
 from scenes import Event, timeline  # noqa: E402
 
@@ -74,6 +75,7 @@ def setup(data_path, theme):
     drawing.apply_theme(theme, data.get('primary'))
     ev = Event(data)
     scenes, duration = timeline(ev)
+    duration = round(duration + envelope.CONTENT_AT, 2)  # la invitación empieza dentro de la carta del sobre
     deco = cairo.ImageSurface(cairo.FORMAT_ARGB32, drawing.W, drawing.H)
     drawing.decorations(cairo.Context(deco), 10.0)
     _state.update(data=data, event=ev, scenes=scenes, duration=duration, bg=drawing.make_background(), deco=deco)
@@ -81,6 +83,17 @@ def setup(data_path, theme):
 
 
 def render(t):
+    """El cuadro del segundo t: el sobre abriéndose al inicio y luego la invitación, desplazada CONTENT_AT."""
+    if t >= envelope.END:
+        return render_invitation(t - envelope.CONTENT_AT)
+    content = render_invitation(t - envelope.CONTENT_AT) if t >= envelope.CONTENT_AT else None
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, drawing.W, drawing.H)
+    envelope.draw(cairo.Context(surf), t, _state['event'], content)
+    surf.flush()
+    return surf
+
+
+def render_invitation(t):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, drawing.W, drawing.H)
     ctx = cairo.Context(surf)
     ctx.set_source_surface(_state['bg'])
