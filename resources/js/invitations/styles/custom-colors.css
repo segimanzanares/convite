@@ -21,3 +21,18 @@
   --primary-deep: color-mix(in oklch, var(--brand) 80%, white);
   --ring: color-mix(in oklch, var(--brand) 60%, white);
 }
+
+/* The tone of the dark bands the admin picked in place of the template's own (--brand-dark, set with
+   data-custom-dark by lib/customColors.ts; only templates whose template.json names a "dark" color offer it). It
+   becomes the deepest tone of the bands, and the other end of their gradients and the envelope's backdrop are drawn
+   from it, as the template's own browns are. */
+:root[data-custom-dark] :where([class^='theme-'], [class*=' theme-']) {
+  --dark-from: var(--brand-dark);
+  --dark-to: color-mix(in oklch, var(--brand-dark) 88%, white);
+  --envelope-bg: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in oklch, var(--brand-dark) 90%, white) 0%,
+    color-mix(in oklch, var(--brand-dark) 65%, black) 65%,
+    #000 100%
+  );
+}

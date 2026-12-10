@@ -505,9 +505,11 @@ class Invitation extends Model
      * keyed by folder name. A design made for one client sets "exclusive": true, so other invitations cannot pick it.
      * "fonts" lists the Google Fonts families its pages use (as in the css2 API's family parameter, e.g.
      * "Cinzel:wght@300;400;500"), and "print_fonts" the ones only its printable pages add. "colors" names the
-     * design's own primary color and background (hex) and the primary colors the panel suggests in its place.
+     * design's own primary color and background (hex) and the primary colors the panel suggests in its place; a design
+     * whose dark bands (the --dark-from / --dark-to tokens) may take another tone also names its own as "dark" and
+     * the ones suggested in its place as "dark_suggestions".
      *
-     * @return array<string, array{kind: InvitationKind, label: string, sections: list<string>, exclusive: bool, fonts: list<string>, print_fonts: list<string>, colors: array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>}}>
+     * @return array<string, array{kind: InvitationKind, label: string, sections: list<string>, exclusive: bool, fonts: list<string>, print_fonts: list<string>, colors: array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>, dark: string|null, dark_suggestions: list<array{label: string, dark: string}>}}>
      */
     public static function templates(): array
     {
@@ -543,22 +545,26 @@ class Invitation extends Model
     /**
      * The "colors" of a template's manifest, keeping only well-formed hex colors.
      *
-     * @return array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>}
+     * @return array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>, dark: string|null, dark_suggestions: list<array{label: string, dark: string}>}
      */
     private static function manifestColors(mixed $colors): array
     {
         $colors = is_array($colors) ? $colors : [];
         $hex = fn (mixed $value): ?string => is_string($value) && self::isHexColor($value) ? strtoupper($value) : null;
+        $suggestions = fn (string $list, string $key): array => array_values(array_filter(array_map(
+            fn (mixed $suggestion) => is_array($suggestion) && is_string($suggestion['label'] ?? null) && $hex($suggestion[$key] ?? null)
+                ? ['label' => $suggestion['label'], $key => $hex($suggestion[$key])]
+                : null,
+            is_array($colors[$list] ?? null) ? $colors[$list] : [],
+        )));
+        $dark = $hex($colors['dark'] ?? null);
 
         return [
             'primary' => $hex($colors['primary'] ?? null),
             'background' => $hex($colors['background'] ?? null),
-            'suggestions' => array_values(array_filter(array_map(
-                fn (mixed $suggestion) => is_array($suggestion) && is_string($suggestion['label'] ?? null) && $hex($suggestion['primary'] ?? null)
-                    ? ['label' => $suggestion['label'], 'primary' => $hex($suggestion['primary'])]
-                    : null,
-                is_array($colors['suggestions'] ?? null) ? $colors['suggestions'] : [],
-            ))),
+            'suggestions' => $suggestions('suggestions', 'primary'),
+            'dark' => $dark,
+            'dark_suggestions' => $dark !== null ? $suggestions('dark_suggestions', 'dark') : [],
         ];
     }
 

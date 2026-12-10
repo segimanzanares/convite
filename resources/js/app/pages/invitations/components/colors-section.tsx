@@ -6,14 +6,20 @@ import { cn } from "@/lib/utils";
 import { ColorField, ContentSection } from "./content-fields";
 import { useContentForm } from "./content-form-context";
 
-/** The design's own colors and the primaries suggested in their place, from the template's template.json. */
+/**
+ * The design's own colors and the ones suggested in their place, from the template's template.json: its primary and,
+ * for a template whose dark bands may take another tone, that tone ("dark").
+ */
 export type TemplatePalette = {
     primary: string | null;
     background: string | null;
     suggestions: { label: string; primary: string }[];
+    dark: string | null;
+    dark_suggestions: { label: string; dark: string }[];
 };
 
 const PATH = "content.colors.primary";
+const DARK_PATH = "content.colors.dark";
 
 /** Below this contrast against the template's background, the primary's titles and ornaments read poorly. */
 const MIN_CONTRAST = 2;
@@ -44,8 +50,9 @@ function contrast(first: string, second: string): number {
 }
 
 /**
- * The primary color of the invitation: the template's own, one of its suggestions or any other. The invitation
- * derives from it the shades of its titles, ornaments and buttons (resources/js/invitations/styles/custom-colors.css).
+ * The colors of the invitation. The primary: the template's own, one of its suggestions or any other, from which the
+ * invitation derives the shades of its titles, ornaments and buttons. And, when the template allows it, the tone of
+ * its dark bands (cover, countdown, RSVP). See resources/js/invitations/styles/custom-colors.css.
  */
 export function ColorsSection({ palette }: { palette: TemplatePalette }) {
     const form = useContentForm();
@@ -56,28 +63,86 @@ export function ColorsSection({ palette }: { palette: TemplatePalette }) {
         palette.background !== null &&
         contrast(custom, palette.background) < MIN_CONTRAST;
 
+    return (
+        <>
+            <ContentSection
+                title="Color principal"
+                description="Tiñe los títulos, adornos, botones y tonos claros de la invitación y de sus imprimibles. Las ilustraciones y fotos de la plantilla conservan sus colores."
+            >
+                <ColorPicker
+                    path={PATH}
+                    original={palette.primary}
+                    suggestions={palette.suggestions.map(
+                        ({ label, primary }) => ({
+                            label,
+                            color: primary,
+                        }),
+                    )}
+                />
+
+                {lowContrast && (
+                    <Alert>
+                        <TriangleAlertIcon />
+                        <AlertDescription>
+                            Este color contrasta poco con el fondo de la
+                            plantilla: los títulos y adornos se leerán con
+                            dificultad. Revisa la invitación después de guardar.
+                        </AlertDescription>
+                    </Alert>
+                )}
+            </ContentSection>
+
+            {palette.dark !== null && (
+                <ContentSection
+                    title="Fondo oscuro"
+                    description="El tono de las secciones oscuras: la portada, el sobre de entrada, la cuenta regresiva, la confirmación y el libro de deseos. Elige un tono muy oscuro, para que los textos claros se sigan leyendo."
+                >
+                    <ColorPicker
+                        path={DARK_PATH}
+                        original={palette.dark}
+                        suggestions={palette.dark_suggestions.map(
+                            ({ label, dark }) => ({ label, color: dark }),
+                        )}
+                    />
+                </ContentSection>
+            )}
+        </>
+    );
+}
+
+/** The template's own color, its suggestions and a field for any other, stored at `path` (null keeps the template's). */
+function ColorPicker({
+    path,
+    original,
+    suggestions,
+}: {
+    path: string;
+    original: string | null;
+    suggestions: { label: string; color: string }[];
+}) {
+    const form = useContentForm();
+    const value = form.value(path);
+    const custom = isHexColor(value) ? value.toUpperCase() : null;
+
     const swatches = [
-        ...(palette.primary
-            ? [{ label: "Original", primary: palette.primary, original: true }]
+        ...(original
+            ? [{ label: "Original", color: original, original: true }]
             : []),
-        ...palette.suggestions.map((suggestion) => ({
+        ...suggestions.map((suggestion) => ({
             ...suggestion,
             original: false,
         })),
     ];
 
     return (
-        <ContentSection
-            title="Color principal"
-            description="Tiñe los títulos, adornos, botones y tonos claros de la invitación y de sus imprimibles. Las ilustraciones y fotos de la plantilla conservan sus colores."
-        >
+        <>
             <div className="grid gap-2">
                 <Label>Sugeridos para esta plantilla</Label>
                 <div className="flex flex-wrap gap-3">
                     {swatches.map((swatch) => {
                         const selected = swatch.original
                             ? custom === null
-                            : custom === swatch.primary.toUpperCase();
+                            : custom === swatch.color.toUpperCase();
 
                         return (
                             <button
@@ -86,18 +151,19 @@ export function ColorsSection({ palette }: { palette: TemplatePalette }) {
                                 aria-pressed={selected}
                                 onClick={() =>
                                     form.set(
-                                        PATH,
-                                        swatch.original ? null : swatch.primary,
+                                        path,
+                                        swatch.original ? null : swatch.color,
                                     )
                                 }
                                 className={cn(
                                     "flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors hover:bg-accent",
-                                    selected && "border-primary ring-1 ring-primary",
+                                    selected &&
+                                        "border-primary ring-1 ring-primary",
                                 )}
                             >
                                 <span
                                     className="flex size-6 items-center justify-center rounded-full border border-black/10"
-                                    style={{ backgroundColor: swatch.primary }}
+                                    style={{ backgroundColor: swatch.color }}
                                 >
                                     {selected && (
                                         <CheckIcon
@@ -115,13 +181,13 @@ export function ColorsSection({ palette }: { palette: TemplatePalette }) {
 
             <div className="flex flex-wrap items-end gap-3">
                 <div className="w-full max-w-xs">
-                    <ColorField path={PATH} label="Otro color" />
+                    <ColorField path={path} label="Otro color" />
                 </div>
                 {custom !== null && (
                     <Button
                         type="button"
                         variant="ghost"
-                        onClick={() => form.set(PATH, null)}
+                        onClick={() => form.set(path, null)}
                         className="mb-0.5"
                     >
                         <RotateCcwIcon />
@@ -129,17 +195,6 @@ export function ColorsSection({ palette }: { palette: TemplatePalette }) {
                     </Button>
                 )}
             </div>
-
-            {lowContrast && (
-                <Alert>
-                    <TriangleAlertIcon />
-                    <AlertDescription>
-                        Este color contrasta poco con el fondo de la plantilla:
-                        los títulos y adornos se leerán con dificultad. Revisa
-                        la invitación después de guardar.
-                    </AlertDescription>
-                </Alert>
-            )}
-        </ContentSection>
+        </>
     );
 }

@@ -27,16 +27,18 @@ interface BaseContent {
   dressCode: DressCodeData | null;
   swatches: ColorSwatchData[];
   gifts: GiftOption[];
-  /** The primary color the admin picked in place of the template's own; null keeps the design's colors. */
+  /** The colors the admin picked in place of the template's own; null keeps the design's colors. */
   colors: CustomColors | null;
 }
 
 /** See lib/customColors.ts, which applies them. */
 export interface CustomColors {
-  /** e.g. "#3F7A62". */
-  primary: string;
+  /** e.g. "#3F7A62"; null keeps the template's. */
+  primary: string | null;
   /** The text color that reads on the primary. */
-  primaryForeground: string;
+  primaryForeground: string | null;
+  /** The tone of the dark bands (--dark-from), only for templates whose manifest names one; null keeps the template's. */
+  dark: string | null;
 }
 
 export interface WeddingContent extends BaseContent {

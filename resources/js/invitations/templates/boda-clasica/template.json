@@ -31,6 +31,29 @@
         "label": "Esmeralda",
         "primary": "#3F7A62"
       }
+    ],
+    "dark": "#1C1308",
+    "dark_suggestions": [
+      {
+        "label": "Verde olivo",
+        "dark": "#262C1A"
+      },
+      {
+        "label": "Verde bosque",
+        "dark": "#16261D"
+      },
+      {
+        "label": "Azul noche",
+        "dark": "#141B2D"
+      },
+      {
+        "label": "Vino",
+        "dark": "#2A1219"
+      },
+      {
+        "label": "Carbón",
+        "dark": "#1C1C1E"
+      }
     ]
   }
 }

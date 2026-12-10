@@ -217,15 +217,35 @@ it('keeps the template colors without a primary color', function (?array $colors
     'reset' => [['primary' => null]],
 ]);
 
-it('rejects a primary color that is not a hex color', function () {
+it('rejects a color that is not a hex color', function (string $color) {
     $invitation = Invitation::factory()->withContent()->create(['template' => 'boda-clasica']);
 
     $this->actingAs(User::factory()->create())
         ->put(route('admin.invitations.content.update', $invitation), [
-            'content' => [...$invitation->content, 'colors' => ['primary' => 'red; background: url(x)']],
+            'content' => [...$invitation->content, 'colors' => [$color => 'red; background: url(x)']],
         ])
-        ->assertSessionHasErrors('content.colors.primary');
-});
+        ->assertSessionHasErrors("content.colors.{$color}");
+})->with(['primary', 'dark']);
+
+it('sends the tone of the dark bands only to a template that lets it change', function (string $template, ?string $dark) {
+    $invitation = Invitation::factory()->withContent()->create(['template' => 'boda-clasica']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.invitations.content.update', $invitation), [
+            'content' => [...$invitation->content, 'colors' => ['primary' => null, 'dark' => '#262c1a']],
+        ])
+        ->assertSessionHasNoErrors();
+
+    $invitation->update(['template' => $template]);
+
+    $this->get("/i/{$invitation->slug}")
+        ->assertInertia(fn (Assert $page) => $dark === null
+            ? $page->where('invitation.colors', null)
+            : $page->where('invitation.colors', ['primary' => null, 'primaryForeground' => null, 'dark' => $dark]));
+})->with([
+    'with a dark color' => ['boda-clasica', '#262C1A'],
+    'without one' => ['boda-floral', null],
+]);
 
 it('saves and sends the chapters of a baptism', function () {
     $invitation = Invitation::factory()->create(['template' => 'bautizo-olivo']);

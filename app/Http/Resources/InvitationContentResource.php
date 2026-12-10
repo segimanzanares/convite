@@ -72,29 +72,40 @@ class InvitationContentResource extends JsonResource
     }
 
     /**
-     * The primary color the admin picked in place of the template's own, with the text color that reads on it, or
-     * null to keep the template's colors.
+     * The colors the admin picked in place of the template's own, or null to keep the template's: the primary, with
+     * the text color that reads on it, and the tone of the dark bands, sent only to a template whose manifest lets
+     * them change (its "dark" color), so switching to another template does not tint bands made otherwise.
      *
      * @param  array<string, mixed>  $colors
-     * @return array{primary: string, primaryForeground: string}|null
+     * @return array{primary: string|null, primaryForeground: string|null, dark: string|null}|null
      */
     private function colors(array $colors): ?array
     {
-        $primary = $colors['primary'] ?? null;
+        $hex = fn (mixed $value): ?string => is_string($value) && Invitation::isHexColor($value) ? strtoupper($value) : null;
+        $primary = $hex($colors['primary'] ?? null);
+        $dark = isset(Invitation::templates()[$this->template]['colors']['dark']) ? $hex($colors['dark'] ?? null) : null;
 
-        if (! is_string($primary) || ! Invitation::isHexColor($primary)) {
+        if ($primary === null && $dark === null) {
             return null;
         }
 
-        $luminance = self::relativeLuminance($primary);
-        // WCAG contrast ratios against white and against the dark foreground
+        return [
+            'primary' => $primary,
+            'primaryForeground' => $primary !== null ? self::foregroundOn($primary) : null,
+            'dark' => $dark,
+        ];
+    }
+
+    /**
+     * Whichever of the two text colors reads better on the given one, by their WCAG contrast ratios.
+     */
+    private static function foregroundOn(string $color): string
+    {
+        $luminance = self::relativeLuminance($color);
         $onLight = 1.05 / ($luminance + 0.05);
         $onDark = ($luminance + 0.05) / (self::relativeLuminance(self::DARK_FOREGROUND) + 0.05);
 
-        return [
-            'primary' => strtoupper($primary),
-            'primaryForeground' => $onLight >= $onDark ? self::LIGHT_FOREGROUND : self::DARK_FOREGROUND,
-        ];
+        return $onLight >= $onDark ? self::LIGHT_FOREGROUND : self::DARK_FOREGROUND;
     }
 
     /**
