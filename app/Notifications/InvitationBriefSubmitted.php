@@ -4,18 +4,14 @@ namespace App\Notifications;
 
 use App\Models\Invitation;
 use App\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
  * Tells the admins that a client sent (or corrected) the information of their invitation from the brief's form.
  */
-class InvitationBriefSubmitted extends Notification implements ShouldQueue
+class InvitationBriefSubmitted extends Notification
 {
-    use Queueable;
-
     public function __construct(public Invitation $invitation) {}
 
     /**
