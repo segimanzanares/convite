@@ -30,6 +30,8 @@
 #                          antes: node capture-scroll.mjs boda-deco
 #   ./build.sh floral   -> como el video 3, con cumpleanos-floral y su propia música (03 - scroll-floral.mp4);
 #                          antes: node capture-scroll.mjs cumpleanos-floral
+#   ./build.sh atardecer -> como el video 3, con boda-atardecer y su propia música (03 - scroll-atardecer.mp4);
+#                          antes: node capture-scroll.mjs boda-atardecer
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -328,6 +330,24 @@ if [[ "$QUIERO" == floral ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-floral.mp4"
   rm -rf frames-floral stills salida/sfx-floral.wav
+fi
+
+if [[ "$QUIERO" == atardecer ]]; then
+  # La canción de la demo (public/invitations/boda-atardecer/music.mp3) entra en 121.15 s, en su pausa, para que vuelva
+  # con todo en 122.1 s, justo en el toque a "Ver la invitación" (segundo 0.95 del video). Es fuerte: baja 5 dB.
+  PAGE=scroll-atardecer.html FRAMES=frames-atardecer node render.mjs
+  PAGE=scroll-atardecer.html node sfx.mjs salida/sfx-atardecer.wav
+  DUR=$(PAGE=scroll-atardecer.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-atardecer/f%05d.jpg -ss 121.15 -i ../../public/invitations/boda-atardecer/music.mp3 -i salida/sfx-atardecer.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-5dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-atardecer.mp4"
+  rm -rf frames-atardecer stills salida/sfx-atardecer.wav
 fi
 
 ls -la salida
