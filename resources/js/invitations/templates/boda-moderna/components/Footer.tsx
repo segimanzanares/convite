@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.png';
+import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Ampersand } from './ui';
 import { useConviteUrl } from '../../../hooks/useConviteUrl';
 

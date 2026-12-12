@@ -24,7 +24,7 @@ export function Footer() {
         <footer className="bg-primary-dark text-white">
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
                 <div>
-                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={470} height={144} className="h-9 w-auto" />
+                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={432} height={144} className="h-9 w-auto" />
                     <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
                         Invitaciones digitales para bodas, XV años, bautizos, baby showers, revelaciones de género y cumpleaños, hechas a la medida de su evento.
                     </p>

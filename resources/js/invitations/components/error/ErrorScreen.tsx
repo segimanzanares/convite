@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, House } from 'lucide-react';
-import logoHorizontal from '../../assets/images/logo-horizontal.png';
+import logoHorizontal from '../../assets/images/logo-horizontal.webp';
 import { Badge, Card } from '../ui/primitives';
 import { buttonClass } from '../ui/styles';
 import './theme.css';

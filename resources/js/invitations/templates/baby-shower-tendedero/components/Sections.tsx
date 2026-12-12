@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { CalendarPlus } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.png';
+import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass } from '../../../components/ui/styles';

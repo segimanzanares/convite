@@ -40,7 +40,7 @@ export function Header() {
                 )}
             >
                 <SectionLink href="#inicio" className="shrink-0">
-                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={470} height={144} className="h-7 w-auto sm:h-8" />
+                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={432} height={144} className="h-7 w-auto sm:h-8" />
                 </SectionLink>
                 <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
                     {LINKS.map((link) => (

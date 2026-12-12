@@ -1,4 +1,4 @@
-import logoHorizontal from '../../assets/images/logo-horizontal.png';
+import logoHorizontal from '../../assets/images/logo-horizontal.webp';
 import { Link } from '@inertiajs/react';
 import { useConviteUrl } from '../../hooks/useConviteUrl';
 

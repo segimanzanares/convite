@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { CalendarPlus, Clock, MapPin, Navigation, Shirt, TriangleAlert } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.png';
+import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Lightbox } from '../../../components/gallery/Lightbox';
 import type { HonorGroup } from '../../../components/xv/HonorSection';
 import { Reveal } from '../../../components/shared/Reveal';
