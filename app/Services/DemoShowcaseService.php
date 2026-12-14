@@ -100,6 +100,7 @@ class DemoShowcaseService
     public function __construct(
         private readonly PartnerService $partners,
         private readonly ReferralService $referrals,
+        private readonly InvitationService $invitations,
     ) {}
 
     /**
@@ -138,6 +139,50 @@ class DemoShowcaseService
             'template' => Invitation::templates()[$invitation->template]['label'] ?? $invitation->template,
             'plan' => $plan?->name,
             'code' => $discount['code'] ?? null,
+        ];
+    }
+
+    /**
+     * The buttons of a template's demo that lead to the previous and next demos of the same kind of event (as the
+     * landing page lists them, wrapping around), keeping the plan it shows. Null when the invitation is not one of the
+     * demos or no other demo shares its kind.
+     *
+     * @return array{position: int, total: int, previous: array{label: string, url: string}, next: array{label: string, url: string}}|null
+     */
+    public function navigation(Invitation $invitation, ?Plan $plan): ?array
+    {
+        if ($invitation->order_id !== null || ! $invitation->isPublished()) {
+            return null;
+        }
+
+        $kind = $invitation->kind();
+        $demos = $this->invitations->demos()
+            ->filter(fn (Invitation $demo): bool => $demo->kind() === $kind)
+            ->values();
+        $index = $demos->search(fn (Invitation $demo): bool => $demo->is($invitation));
+
+        if ($index === false || $demos->count() < 2) {
+            return null;
+        }
+
+        $link = function (Invitation $demo) use ($plan): array {
+            $parameters = ['invitation' => $demo];
+
+            if ($plan !== null) {
+                $parameters['plan'] = $plan->slug;
+            }
+
+            return [
+                'label' => Invitation::templates()[$demo->template]['label'] ?? $demo->template,
+                'url' => route('invitations.show', $parameters),
+            ];
+        };
+
+        return [
+            'position' => $index + 1,
+            'total' => $demos->count(),
+            'previous' => $link($demos[($index - 1 + $demos->count()) % $demos->count()]),
+            'next' => $link($demos[($index + 1) % $demos->count()]),
         ];
     }
 

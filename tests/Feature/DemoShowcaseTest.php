@@ -197,3 +197,32 @@ it('gives no WhatsApp button to client invitations or unpublished ones', functio
     'client invitation' => fn () => Invitation::factory()->forOrder(Order::factory()->create())->create(),
     'draft demo' => fn () => Invitation::factory()->draft()->create(),
 ]);
+
+it('links a demo to the previous and next demos of its kind, wrapping around and keeping the plan', function () {
+    Plan::factory()->create(['slug' => 'premium']);
+    Invitation::factory()->create(['slug' => 'boda-clasica', 'template' => 'boda-clasica']);
+    $demo = Invitation::factory()->create(['slug' => 'boda-floral', 'template' => 'boda-floral']);
+    Invitation::factory()->create(['slug' => 'xv-jardin', 'template' => 'xv-jardin']);
+    Invitation::factory()->draft()->create(['slug' => 'boda-deco', 'template' => 'boda-deco']);
+
+    $this->get(route('invitations.show', ['invitation' => $demo, 'plan' => 'premium']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('demoNavigation.position', 2)
+            ->where('demoNavigation.total', 2)
+            ->where('demoNavigation.previous', [
+                'label' => Invitation::templates()['boda-clasica']['label'],
+                'url' => route('invitations.show', ['invitation' => 'boda-clasica', 'plan' => 'premium']),
+            ])
+            ->where('demoNavigation.next.url', route('invitations.show', ['invitation' => 'boda-clasica', 'plan' => 'premium']))
+        );
+});
+
+it('gives no demo navigation to client invitations or to a demo alone in its kind', function (Invitation $invitation) {
+    Invitation::factory()->create(['slug' => 'boda-clasica', 'template' => 'boda-clasica']);
+
+    $this->get(route('invitations.show', $invitation))
+        ->assertInertia(fn (Assert $page) => $page->where('demoNavigation', null));
+})->with([
+    'client invitation' => fn () => Invitation::factory()->forOrder(Order::factory()->create())->create(['template' => 'boda-floral']),
+    'only demo of its kind' => fn () => Invitation::factory()->create(['slug' => 'xv-jardin', 'template' => 'xv-jardin']),
+]);
