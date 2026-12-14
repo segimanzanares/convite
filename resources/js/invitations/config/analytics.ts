@@ -82,6 +82,19 @@ export function initAnalytics() {
   gtag('config', GA_ID, analyticsPage());
 }
 
+/**
+ * Sends Google Analytics the page reached by a visit within the app (e.g. from one demo to the next): the `config` call
+ * of initAnalytics only measured the first one, and the automatic events would keep reporting it.
+ */
+export function trackPageView() {
+  if (!import.meta.env.PROD || !GA_ID) return;
+
+  window.dataLayer = window.dataLayer || [];
+  const page = analyticsPage();
+  gtag('config', GA_ID, { ...page, send_page_view: false });
+  gtag('event', 'page_view', page);
+}
+
 /** Sends Google Analytics an event; dropped until the visitor accepts the cookies (Consent Mode). */
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (!import.meta.env.PROD || !GA_ID) return;

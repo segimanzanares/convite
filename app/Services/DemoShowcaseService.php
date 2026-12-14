@@ -101,6 +101,7 @@ class DemoShowcaseService
         private readonly PartnerService $partners,
         private readonly ReferralService $referrals,
         private readonly InvitationService $invitations,
+        private readonly InvitationFontService $fonts,
     ) {}
 
     /**
@@ -144,10 +145,11 @@ class DemoShowcaseService
 
     /**
      * The buttons of a template's demo that lead to the previous and next demos of the same kind of event (as the
-     * landing page lists them, wrapping around), keeping the plan it shows. Null when the invitation is not one of the
-     * demos or no other demo shares its kind.
+     * landing page lists them, wrapping around), keeping the plan it shows. Each one carries its template's fonts, which
+     * the page loads before visiting it: the root view only loads the first page's. Null when the invitation is not one
+     * of the demos or no other demo shares its kind.
      *
-     * @return array{position: int, total: int, previous: array{label: string, url: string}, next: array{label: string, url: string}}|null
+     * @return array{position: int, total: int, previous: array{label: string, url: string, fonts_url: string}, next: array{label: string, url: string, fonts_url: string}}|null
      */
     public function navigation(Invitation $invitation, ?Plan $plan): ?array
     {
@@ -175,6 +177,7 @@ class DemoShowcaseService
             return [
                 'label' => Invitation::templates()[$demo->template]['label'] ?? $demo->template,
                 'url' => route('invitations.show', $parameters),
+                'fonts_url' => $this->fonts->stylesheetUrl($demo->component('InvitationPage')),
             ];
         };
 

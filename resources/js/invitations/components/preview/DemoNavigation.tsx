@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { loadTemplateFonts } from '../../lib/templateFonts';
 
 interface DemoLink {
   label: string;
   url: string;
+  /** The Google Fonts stylesheet of the demo's template. */
+  fonts_url: string;
 }
 
 /** Sent by InvitationController to a template's demo when other demos share its kind (see DemoShowcaseService::navigation). */
@@ -18,10 +21,17 @@ const navigationOf = (props: Record<string, unknown>) =>
   (props.demoNavigation as DemoNavigationProps | null | undefined) ?? null;
 
 function Arrow({ link, direction }: { link: DemoLink; direction: 'previous' | 'next' }) {
-  // A full page load, not an Inertia visit: each template loads its own fonts in the root view
+  // Loaded as soon as the visitor shows interest, so the next design rarely shows its fallback fonts
+  const loadFonts = () => loadTemplateFonts(link.fonts_url);
+
   return (
-    <a
+    <Link
       href={link.url}
+      prefetch
+      onMouseEnter={loadFonts}
+      onFocus={loadFonts}
+      onTouchStart={loadFonts}
+      onClick={loadFonts}
       aria-label={`${direction === 'previous' ? 'Diseño anterior' : 'Siguiente diseño'}: ${link.label}`}
       title={link.label}
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--foreground) text-white transition-transform duration-200 hover:scale-105"
@@ -29,7 +39,7 @@ function Arrow({ link, direction }: { link: DemoLink; direction: 'previous' | 'n
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
         <path d={direction === 'previous' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </a>
+    </Link>
   );
 }
 

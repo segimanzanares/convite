@@ -9,6 +9,7 @@ use App\Models\Plan;
 use App\Models\Rsvp;
 use App\Models\User;
 use App\Models\Wish;
+use App\Services\InvitationFontService;
 use App\Services\PartnerService;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -212,6 +213,7 @@ it('links a demo to the previous and next demos of its kind, wrapping around and
             ->where('demoNavigation.previous', [
                 'label' => Invitation::templates()['boda-clasica']['label'],
                 'url' => route('invitations.show', ['invitation' => 'boda-clasica', 'plan' => 'premium']),
+                'fonts_url' => app(InvitationFontService::class)->stylesheetUrl('templates/boda-clasica/InvitationPage'),
             ])
             ->where('demoNavigation.next.url', route('invitations.show', ['invitation' => 'boda-clasica', 'plan' => 'premium']))
         );
