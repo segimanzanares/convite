@@ -41,6 +41,8 @@
 #   ./build.sh aurora    -> como el video 3, con xv-aurora en su plan Estándar y su propia música (03 - scroll-aurora.mp4);
 #                          antes: PLAN=estandar node capture-scroll.mjs xv-aurora
 #   ./build.sh cristal   -> como el video 3, con xv-cristal y su propia música (03 - scroll-cristal.mp4)
+#   ./build.sh playa     -> como el video 3, con boda-playa y su propia música (03 - scroll-playa.mp4)
+#   ./build.sh clasica   -> como el video 3, con boda-clasica y su propia música (03 - scroll-clasica.mp4)
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -441,6 +443,42 @@ if [[ "$QUIERO" == cristal ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-cristal.mp4"
   rm -rf frames-cristal stills salida/sfx-cristal.wav
+fi
+
+if [[ "$QUIERO" == playa ]]; then
+  # La canción de la demo (public/invitations/boda-playa/music.mp3) entra en 75.29 s, al final de su pausa, para que
+  # vuelva en 76.24 s, justo en el toque a "Abrir el mensaje" (segundo 0.95 del video). Es fuerte: baja 3 dB.
+  PAGE=scroll-playa.html FRAMES=frames-playa node render.mjs
+  PAGE=scroll-playa.html node sfx.mjs salida/sfx-playa.wav
+  DUR=$(PAGE=scroll-playa.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-playa/f%05d.jpg -ss 75.29 -i ../../public/invitations/boda-playa/music.mp3 -i salida/sfx-playa.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-3dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-playa.mp4"
+  rm -rf frames-playa stills salida/sfx-playa.wav
+fi
+
+if [[ "$QUIERO" == clasica ]]; then
+  # La canción de la demo (public/invitations/boda-clasica/music.mp3) entra en 76.57 s para que el piano crezca en
+  # 77.52 s, justo en el toque al sobre (segundo 0.95 del video), y siga en su parte más llena. Sube 1 dB.
+  PAGE=scroll-clasica.html FRAMES=frames-clasica node render.mjs
+  PAGE=scroll-clasica.html node sfx.mjs salida/sfx-clasica.wav
+  DUR=$(PAGE=scroll-clasica.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-clasica/f%05d.jpg -ss 76.57 -i ../../public/invitations/boda-clasica/music.mp3 -i salida/sfx-clasica.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=1dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-clasica.mp4"
+  rm -rf frames-clasica stills salida/sfx-clasica.wav
 fi
 
 ls -la salida
