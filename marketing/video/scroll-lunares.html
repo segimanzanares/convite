@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Infantil lunares y moños</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo infantil-lunares y su propia música (≈15 s):
+     rojo con lunares blancos, moños y globos que se mecen */
+  :root { --rojo: #d62839; --rosa: #ffb3c1; --vino: #6e0f1f; --crema: #fffcfa; }
+  .sc.fondo { color: #fff;
+    background: radial-gradient(circle, #ffffff40 0 11px, transparent 12px) 0 0 / 90px 90px,
+                radial-gradient(circle, #ffffff40 0 11px, transparent 12px) 45px 45px / 90px 90px,
+                linear-gradient(180deg, #e0364a 0%, var(--rojo) 45%, #a3182a 100%); }
+  .monos { inset: 0; }
+  .monos i { position: absolute; font-family: 'Noto Color Emoji'; font-style: normal; font-size: 96px; transform-origin: 50% 50%; }
+  .hk small { color: #ffe1e7; }
+  .phone.rec { background: #fff; box-shadow: 0 0 0 6px var(--rosa), 0 0 80px 10px #ffb3c188, 0 60px 120px #6e0f1f88; }
+  .phone.rec .screen { background: var(--crema); }
+  .speed { background: #fff; color: var(--rojo); box-shadow: 0 14px 40px #6e0f1f66; }
+  .track { background: #ffffff33; }
+  .track b { background: linear-gradient(#fff, var(--rosa)); }
+  #e0 .script { color: #ffe1e7; }
+  #e2 { color: #fff; }
+  #e3 { color: #ffe1e7; }
+  #e4 { background: #fff; color: var(--rojo); box-shadow: 0 26px 60px #6e0f1f88; }
+
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px 4px var(--c); opacity: 0; }
+  #hook { top: 140px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; margin-bottom: 16px; }
+  .hk .emo { font-size: 78px; }
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; }
+  .phone.rec .screen { border-radius: 76px; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: #fff; background: #ffffff66; }
+  .speed { top: 418px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px; font-size: 54px; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  #e0 .script { font-size: 124px; letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc fondo" id="sc1">
+    <div class="monos"></div>
+    <div class="dots" id="dots"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Lunares, moños<br>y mucho pastel <span class="emo">🎀</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">🎈</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc fondo" id="sc2">
+    <div class="monos"></div>
+    <div class="h" id="e0">Etiqueta a quien<br><span class="script">ama los lunares</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Comenta <span class="emo">🎀</span> si te encanta</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Moños y globos que se mecen junto al teléfono: [emoji, left, top, giro]
+  document.querySelectorAll('.monos').forEach((box) => {
+    [['🎀', 50, 560, -14], ['🎈', 940, 520, 10], ['🎈', 40, 1500, -8], ['🎀', 940, 1520, 14]].forEach(([e, x, y, r]) => {
+      const bow = document.createElement('i');
+      bow.className = 'sway';
+      bow.textContent = e;
+      bow.style.cssText = `left:${x}px;top:${y}px;rotate:${r}deg`;
+      box.append(bow);
+    });
+  });
+  window.SCROLL_THEME = {
+    colors: ['#ffffff', '#ffe1e7', '#ffb3c1', '#fff6f8'],
+    notes: ['🎀', '🧁', '🎈', '💖'],
+  };
+</script>
+<script src="scroll/infantil-lunares/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

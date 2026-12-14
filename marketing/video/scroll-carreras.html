@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Infantil carreras</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo infantil-carreras y su propia música (≈15 s):
+     asfalto con bandas a cuadros, líneas de carril y banderas que ondean */
+  :root { --rojo: #d7261e; --amarillo: #ffc93c; --asfalto: #24262c; --crema: #fffdf8; }
+  .sc.fondo { background: radial-gradient(ellipse at 50% 40%, #3a3d45 0%, var(--asfalto) 70%); color: #fff; }
+  /* Bandas de cuadros arriba y abajo, y líneas de carril a los lados */
+  .meta { left: 0; width: 100%; height: 64px; opacity: .9;
+    background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0 / 64px 64px; }
+  .meta.arriba { top: 0; }
+  .meta.abajo { bottom: 0; }
+  .carril { top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--amarillo) 0 80px, transparent 80px 160px); opacity: .55; }
+  .carril.izq { left: 40px !important; right: auto !important; margin: 0 !important; }
+  .carril.der { right: 40px !important; left: auto !important; margin: 0 !important; }
+  .banderas { inset: 0; }
+  .banderas i { position: absolute; font-family: 'Noto Color Emoji'; font-style: normal; font-size: 92px; transform-origin: 50% 100%; }
+  .hk small { color: var(--amarillo); }
+  .phone.rec { background: #111; box-shadow: 0 0 0 6px var(--rojo), 0 0 0 12px #fff, 0 60px 120px #000a; }
+  .phone.rec .screen { background: var(--crema); }
+  .speed { background: var(--amarillo); color: #111; box-shadow: 0 14px 40px #0008; }
+  .track { background: #ffffff22; }
+  .track b { background: linear-gradient(var(--amarillo), var(--rojo)); }
+  #e0 .script { color: var(--amarillo); }
+  #e2 { color: #fff; }
+  #e3 { color: #ffe9b0; }
+  #e4 { background: var(--rojo); color: #fff; box-shadow: 0 26px 60px #000a; }
+
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px 4px var(--c); opacity: 0; }
+  #hook { top: 140px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; margin-bottom: 16px; }
+  .hk .emo { font-size: 78px; }
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; }
+  .phone.rec .screen { border-radius: 76px; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: #fff; background: #ffffff66; }
+  .speed { top: 418px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px; font-size: 54px; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  #e0 .script { font-size: 124px; letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc fondo" id="sc1">
+    <div class="meta arriba"></div>
+    <div class="meta abajo"></div>
+    <div class="carril izq"></div>
+    <div class="carril der"></div>
+    <div class="banderas"></div>
+    <div class="dots" id="dots"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Una fiesta<br>a toda velocidad <span class="emo">🏁</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">🏎️</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc fondo" id="sc2">
+    <div class="meta arriba"></div>
+    <div class="meta abajo"></div>
+    <div class="carril izq"></div>
+    <div class="carril der"></div>
+    <div class="banderas"></div>
+    <div class="h" id="e0">Etiqueta a la mamá<br><span class="script">de un pequeño piloto</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Comenta <span class="emo">🏎️</span> si te encanta</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Banderas a cuadros que ondean junto al teléfono: [left, top, giro]
+  document.querySelectorAll('.banderas').forEach((box) => {
+    [[60, 520, -12], [930, 520, 12], [60, 1560, -8], [930, 1560, 8]].forEach(([x, y, r]) => {
+      const flag = document.createElement('i');
+      flag.className = 'sway';
+      flag.textContent = '🏁';
+      flag.style.cssText = `left:${x}px;top:${y}px;rotate:${r}deg`;
+      box.append(flag);
+    });
+  });
+  window.SCROLL_THEME = {
+    colors: ['#ffc93c', '#ffffff', '#ff6b5e', '#ffe9b0'],
+    notes: ['🏎️', '🏁', '🏆', '🎈'],
+  };
+</script>
+<script src="scroll/infantil-carreras/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

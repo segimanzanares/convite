@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · XV años aurora</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo xv-aurora con el plan Estándar (?plan=estandar) y su propia música (≈15 s):
+     un cielo de noche con cortinas de aurora boreal que ondulan y estrellas */
+  :root { --violeta: #7b3de9; --lila: #c9a8ff; --noche: #1a1240; --rosa: #ff9ed8; --verde: #7ef0c8; }
+  .sc.fondo { color: #fff; background: linear-gradient(180deg, #120c33 0%, #22175a 45%, #3a1f6e 75%, #5a2a7a 100%); }
+  /* Cortinas de aurora boreal que ondulan tras el teléfono, y estrellas fijas */
+  .aurora { inset: 0; overflow: hidden; }
+  .aurora i { position: absolute; width: 520px; height: 1500px; border-radius: 50%; filter: blur(70px); opacity: .55; transform-origin: 50% 0; }
+  .estrellas { inset: 0; background:
+      radial-gradient(circle, #fff 0 2px, transparent 3px) 0 0 / 130px 150px,
+      radial-gradient(circle, #ffffffaa 0 1.5px, transparent 2.5px) 60px 80px / 170px 190px; opacity: .6; }
+  .hk small { color: var(--lila); }
+  .phone.rec { background: #fff; box-shadow: 0 0 0 6px var(--lila), 0 0 110px 20px #7b3de988, 0 60px 120px #0009; }
+  .phone.rec .screen { background: #fcfbff; }
+  .speed { background: var(--violeta); color: #fff; box-shadow: 0 14px 40px #0008; }
+  .track { background: #ffffff22; }
+  .track b { background: linear-gradient(var(--verde), var(--lila), var(--rosa)); }
+  #e0 .script { color: var(--lila); }
+  #e2 { color: #fff; }
+  #e3 { color: #e6d8ff; }
+  #e4 { background: #fff; color: var(--violeta); box-shadow: 0 26px 60px #0009; }
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px 4px var(--c); opacity: 0; }
+  #hook { top: 140px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; margin-bottom: 16px; }
+  .hk .emo { font-size: 78px; }
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; }
+  .phone.rec .screen { border-radius: 76px; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: #fff; background: #ffffff66; }
+  .speed { top: 418px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px; font-size: 54px; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  #e0 .script { font-size: 124px; letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc fondo" id="sc1">
+    <div class="estrellas"></div>
+    <div class="aurora"></div>
+    <div class="dots" id="dots"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Unos XV<br>de ensueño <span class="emo">👑</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">👑</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc fondo" id="sc2">
+    <div class="estrellas"></div>
+    <div class="aurora"></div>
+    <div class="h" id="e0">Etiqueta a una<br><span class="script">futura quinceañera</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Comenta <span class="emo">💜</span> si te encanta</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Cortinas de aurora: [color, left, top, giro]
+  document.querySelectorAll('.aurora').forEach((box) => {
+    [['#7ef0c8', -260, -200, -18], ['#a46bff', 300, -300, 8], ['#ff9ed8', 760, -180, 20]].forEach(([c, x, y, r]) => {
+      const veil = document.createElement('i');
+      veil.className = 'sway';
+      veil.style.cssText = `left:${x}px;top:${y}px;rotate:${r}deg;background:linear-gradient(180deg, transparent, ${c} 35%, transparent 80%)`;
+      box.append(veil);
+    });
+  });
+  window.SCROLL_THEME = {
+    colors: ['#ffffff', '#c9a8ff', '#7ef0c8', '#ff9ed8'],
+    notes: ['👑', '✨', '💜', '🦋'],
+  };
+</script>
+<script src="scroll/xv-aurora-estandar/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

@@ -32,6 +32,12 @@
 #                          antes: node capture-scroll.mjs cumpleanos-floral
 #   ./build.sh atardecer -> como el video 3, con boda-atardecer y su propia música (03 - scroll-atardecer.mp4);
 #                          antes: node capture-scroll.mjs boda-atardecer
+#   ./build.sh carreras  -> como el video 3, con infantil-carreras y su propia música (03 - scroll-carreras.mp4);
+#                          antes: node capture-scroll.mjs infantil-carreras
+#   ./build.sh lunares   -> como el video 3, con infantil-lunares y su propia música (03 - scroll-lunares.mp4);
+#                          antes: node capture-scroll.mjs infantil-lunares
+#   ./build.sh aurora    -> como el video 3, con xv-aurora en su plan Estándar y su propia música (03 - scroll-aurora.mp4);
+#                          antes: PLAN=estandar node capture-scroll.mjs xv-aurora
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -348,6 +354,60 @@ if [[ "$QUIERO" == atardecer ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-atardecer.mp4"
   rm -rf frames-atardecer stills salida/sfx-atardecer.wav
+fi
+
+if [[ "$QUIERO" == carreras ]]; then
+  # La demo usa la canción de infantil-espacial (public/invitations/infantil-espacial/music.mp3): entra desde 1.95 s,
+  # mientras crece, para que arranque con todo en 2.9 s, justo en el toque al sobre (segundo 0.95). Es fuerte: baja 6 dB.
+  PAGE=scroll-carreras.html FRAMES=frames-carreras node render.mjs
+  PAGE=scroll-carreras.html node sfx.mjs salida/sfx-carreras.wav
+  DUR=$(PAGE=scroll-carreras.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-carreras/f%05d.jpg -ss 1.95 -i ../../public/invitations/infantil-espacial/music.mp3 -i salida/sfx-carreras.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-6dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-carreras.mp4"
+  rm -rf frames-carreras stills salida/sfx-carreras.wav
+fi
+
+if [[ "$QUIERO" == lunares ]]; then
+  # La demo usa la canción de infantil-unicornio (public/invitations/infantil-unicornio/music.mp3): entra en 3.85 s,
+  # en la introducción, para que el ritmo completo llegue en 4.8 s, justo en el toque al sobre (segundo 0.95). Baja 2 dB.
+  PAGE=scroll-lunares.html FRAMES=frames-lunares node render.mjs
+  PAGE=scroll-lunares.html node sfx.mjs salida/sfx-lunares.wav
+  DUR=$(PAGE=scroll-lunares.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-lunares/f%05d.jpg -ss 3.85 -i ../../public/invitations/infantil-unicornio/music.mp3 -i salida/sfx-lunares.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=-2dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-lunares.mp4"
+  rm -rf frames-lunares stills salida/sfx-lunares.wav
+fi
+
+if [[ "$QUIERO" == aurora ]]; then
+  # La canción de la demo (public/invitations/xv-aurora/music.mp3) entra en 70.15 s, en su pausa, para que vuelva
+  # en 71.1 s, justo en el toque a "Abrir mi invitación" (segundo 0.95 del video). Es suave: sube 7 dB.
+  PAGE=scroll-aurora.html FRAMES=frames-aurora node render.mjs
+  PAGE=scroll-aurora.html node sfx.mjs salida/sfx-aurora.wav
+  DUR=$(PAGE=scroll-aurora.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-aurora/f%05d.jpg -ss 70.15 -i ../../public/invitations/xv-aurora/music.mp3 -i salida/sfx-aurora.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=7dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-aurora.mp4"
+  rm -rf frames-aurora stills salida/sfx-aurora.wav
 fi
 
 ls -la salida

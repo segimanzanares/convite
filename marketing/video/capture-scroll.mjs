@@ -2,13 +2,15 @@
 // abre la invitación y la recorre con un scroll suave, guardando cada fotograma que pinta Chrome.
 //   node capture-scroll.mjs xv-disco   -> scroll/xv-disco/f00000.jpg … + frames.json / frames.js (segundo de cada uno)
 // Sitio local en BASE (por omisión http://localhost:8000). SCROLL_SECONDS ajusta la duración del recorrido.
+// PLAN=estandar graba la demo con ese plan (/i/<slug>?plan=estandar, sin su barra de aviso) en scroll/<slug>-estandar.
 import { chromium } from 'playwright-core';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE ?? 'http://localhost:8000';
 const SCROLL_SECONDS = Number(process.env.SCROLL_SECONDS ?? 22);
 const slug = process.argv[2] ?? 'xv-disco';
-const dir = `scroll/${slug}`;
+const plan = process.env.PLAN ?? '';
+const dir = plan ? `scroll/${slug}-${plan}` : `scroll/${slug}`;
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 
@@ -16,14 +18,14 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-MX' });
 // Consentimiento ya rechazado: el aviso de cookies no aparece en la grabación
 await ctx.addInitScript(() => localStorage.setItem('cookie_consent', 'denied'));
-// Sin el botón flotante de WhatsApp de las demos ("¿Te gusta? Pídela"), que taparía la invitación
+// Sin el botón flotante de WhatsApp de las demos ("¿Te gusta? Pídela") ni la barra de una demo con plan, que taparían la invitación
 await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
-  style.textContent = 'a[aria-label="Pide tu invitación por WhatsApp"] { display: none !important; }';
+  style.textContent = 'a[aria-label="Pide tu invitación por WhatsApp"], div[role="status"].fixed.top-0 { display: none !important; }';
   document.head.append(style);
 }));
 const page = await ctx.newPage();
-await page.goto(`${BASE}/i/${slug}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/i/${slug}${plan ? `?plan=${plan}` : ''}`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 // Cierra el aviso de cookies sin aceptar analíticas
 await page.getByRole('button', { name: /rechazar/i }).first().click({ timeout: 1500 }).catch(() => {});
@@ -74,7 +76,7 @@ marks.end = frames.at(-1).t;
 await idle(1500);
 await cdp.send('Page.stopScreencast');
 await page.waitForTimeout(300);
-const data = JSON.stringify({ slug, ...marks, frames });
+const data = JSON.stringify({ slug: dir.slice(7), ...marks, frames });
 writeFileSync(`${dir}/frames.json`, data);
 // La página del video la carga como script (file:// no permite fetch)
 writeFileSync(`${dir}/frames.js`, `window.REC = ${data};\n`);
