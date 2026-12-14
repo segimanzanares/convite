@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · ¿Qué tipo de anfitrión eres?</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 10 de "Publicaciones para ganar alcance": ¿qué tipo de anfitrión eres? (21.6 s): tres preguntas con una
+     cuenta de 3 segundos para contestar, el resultado según la letra que más salió y el cierre. */
+  #sc0 { visibility: visible; }
+
+  /* Gancho */
+  #k0 { top: 250px; font-size: 200px; }
+  #k1 { top: 520px; width: 960px; font-family: Cormorant; font-size: 140px; line-height: .98; color: var(--ivory); }
+  #k2 { top: 860px; font-family: GreatVibes; font-weight: 400; font-size: 190px; line-height: 1.1; color: var(--gold); }
+  #k3 { top: 1200px; width: max-content; font-size: 58px; padding: 26px 52px; border-radius: 999px; background: var(--ivory); color: var(--ink); box-shadow: 0 24px 60px #0007; }
+
+  /* Preguntas */
+  .q .eyebrow { top: 170px; font-size: 36px; letter-spacing: 12px; color: var(--gold-pale); }
+  .q .ask { top: 240px; width: 940px; font-family: Cormorant; font-size: 104px; line-height: 1; }
+  .q .opts { top: 700px; width: 900px; display: flex; flex-direction: column; gap: 34px; }
+  .op { display: flex; align-items: center; gap: 30px; padding: 30px 36px; border-radius: 40px; background: var(--ivory); color: var(--ink); box-shadow: 0 24px 50px #0005; text-align: left; }
+  .op .l { flex: none; width: 92px; height: 92px; border-radius: 50%; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 50px; }
+  .op .e { flex: none; font-family: 'Noto Color Emoji'; font-weight: 400; font-size: 76px; }
+  .op .t { font-size: 48px; line-height: 1.12; letter-spacing: -1px; }
+  .q .timer { top: 1450px; width: 250px; height: 250px; }
+  .timer svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .timer .d { position: absolute; inset: 0; display: grid; place-items: center; font-size: 130px; line-height: 1; }
+  .timer .d span { position: absolute; opacity: 0; }
+  .q .hint { top: 1750px; font-size: 44px; font-weight: 500; color: var(--gold-pale); }
+
+  /* Resultados */
+  #r0 { top: 130px; font-size: 36px; letter-spacing: 12px; color: var(--gold-deep); }
+  #r1 { top: 190px; font-family: Cormorant; font-size: 100px; line-height: 1; }
+  #r1 em { font-style: normal; color: var(--rose); }
+  #results { inset: 0; }
+  .res { position: absolute; left: 0; right: 0; margin-inline: auto; width: 920px; display: flex; gap: 32px; align-items: center; padding: 34px 40px; border-radius: 44px; background: #fff; box-shadow: 0 24px 50px #2a1a2b33; text-align: left; }
+  .res .l { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--rose); color: #fff; display: grid; place-items: center; font-size: 50px; }
+  .res .e { flex: none; font-family: 'Noto Color Emoji'; font-weight: 400; font-size: 110px; }
+  .res small { display: block; font-size: 28px; letter-spacing: 6px; color: var(--gold-deep); }
+  .res b { display: block; font-family: Cormorant; font-size: 74px; line-height: 1; margin: 4px 0 10px; }
+  .res p { font-size: 34px; line-height: 1.3; font-weight: 500; color: #6d5a6e; }
+  #ra { top: 470px; } #rb { top: 900px; } #rc { top: 1330px; }
+
+  /* Cierre */
+  #o1 { top: 330px; font-family: GreatVibes; font-weight: 400; font-size: 200px; color: var(--gold); line-height: 1.1; }
+  #o2 { top: 640px; font-size: 92px; letter-spacing: -2px; }
+  #o3 { top: 790px; width: 860px; font-size: 52px; font-weight: 500; line-height: 1.25; color: var(--gold-pale); }
+  #o4 { top: 1150px; width: 150px; }
+  #o5 { top: 1340px; font-size: 120px; color: var(--ivory); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc dark" id="sc0">
+    <div class="h emo" id="k0">🏠</div>
+    <div class="h" id="k1">¿Qué tipo de anfitrión eres?</div>
+    <div class="h" id="k2">en la posada</div>
+    <div class="h" id="k3">Contesta rápido <span class="emo">⏱️</span></div>
+  </section>
+
+  <div id="questions"></div>
+
+  <section class="sc ivory" id="sc4">
+    <div class="h" id="r0">CUENTA TUS LETRAS</div>
+    <div class="h" id="r1">¿Cuál tuviste <em>más</em>?</div>
+    <div id="results"></div>
+  </section>
+
+  <section class="sc dark" id="sc5">
+    <div class="h" id="o1">¿Cuál te salió?</div>
+    <div class="h" id="o2">Comenta tu letra <span class="emo">👇</span></div>
+    <div class="h" id="o3">y mándaselo a quien organiza la posada <span class="emo">🎄</span></div>
+    <img class="logo h" id="o4" src="assets/convite-icon-negativo.png">
+    <div class="word h" id="o5">Convite</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-anfitrion.js"></script>
+</body>
+</html>

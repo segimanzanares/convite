@@ -14,6 +14,8 @@
 #   ./build.sh scroll   -> video 3, "Scroll satisfactorio" con xv-disco (scroll-xv*.mp4); antes: node capture-scroll.mjs xv-disco
 #   ./build.sh confirmaciones -> video 4, "Mira cómo suben las confirmaciones" (04 - confirmaciones.mp4)
 #   ./build.sh playlist -> video 6, "Elige tu XV por tu playlist" (06 - playlist-xv.mp4)
+#   ./build.sh tipos    -> video 9, "Tipos de invitado en una posada" (09 - tipos-posada.mp4), con assets/happy-christmas.mp3
+#   ./build.sh anfitrion -> video 10, "¿Qué tipo de anfitrión eres?" (10 - anfitrion.mp4), con assets/kids-music.mp3
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 #   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
@@ -191,6 +193,18 @@ if [[ "$QUIERO" == playlist ]]; then
   # Video 6, "Elige tu XV por tu playlist": las 8 plantillas de XV años (capturas de shots/).
   # pop-rock-commercial.mp3 entra en 1.03 s, para que su primer golpe caiga en el segundo 0, con los audífonos.
   efectos_y_musica playlist-xv.html "06 - playlist-xv" assets/pop-rock-commercial.mp3 1.03 -2dB
+fi
+
+if [[ "$QUIERO" == tipos ]]; then
+  # Video 9, "Tipos de invitado en una posada": la versión animada de la publicación 5.
+  # happy-christmas.mp3 (100.75 BPM) va desde su primer golpe, en 0.02 s: cada tipo entra en un golpe.
+  efectos_y_musica tipos-posada.html "09 - tipos-posada" assets/happy-christmas.mp3 0.02 -4dB
+fi
+
+if [[ "$QUIERO" == anfitrion ]]; then
+  # Video 10, "¿Qué tipo de anfitrión eres?": tres preguntas con cuenta de 3 segundos y el resultado.
+  # kids-music.mp3 (100 BPM) entra en 17.0 s, donde arranca la parte con toda la banda, en un tiempo fuerte.
+  efectos_y_musica anfitrion.html "10 - anfitrion" assets/kids-music.mp3 17.0 -3dB
 fi
 
 if [[ "$QUIERO" == oaxaca ]]; then
