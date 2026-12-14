@@ -2,16 +2,7 @@ import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { trackEvent } from '../../config/analytics';
 import { buildWhatsappUrl } from '../../config/contact';
-
-/** Sent by InvitationController to published demos only (see DemoShowcaseService::contactProps). */
-interface DemoContact {
-  template: string;
-  plan: string | null;
-  /** The partner's or client's code the visitor came with, as on the landing page's WhatsApp links. */
-  code: string | null;
-}
-
-const contactOf = (props: Record<string, unknown>) => (props.demoContact as DemoContact | null | undefined) ?? null;
+import { contactOf, type DemoContact } from '../../lib/demoContact';
 
 function messageOf(contact: DemoContact): string {
   const plan = contact.plan ? ` con el plan ${contact.plan}` : '';

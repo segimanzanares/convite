@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
+import { showsDemoContactButton } from '../../lib/demoContact';
 
 // Tipos permitidos para la posición del reproductor
 export type MusicPlayerPosition =
@@ -31,11 +33,15 @@ const POSITION_CLASSES: Record<MusicPlayerPosition, string> = {
     'top-center': 'top-5 left-1/2 -translate-x-1/2',
 };
 
+/** On a demo, whatever the template's position: under the floating WhatsApp button (bottom-20 right-4, 56 px wide), centred on its icon. */
+const UNDER_DEMO_CONTACT_CLASS = 'bottom-5 right-7';
+
 export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({
     src,
     hideTimeout = 3000,
     position = 'bottom-right',
 }, ref) => {
+    const isUnderDemoContact = showsDemoContactButton(usePage().props);
     const audioRef = useRef<HTMLAudioElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
@@ -106,7 +112,9 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({
 
     if (!src) return null;
 
-    const positionClass = POSITION_CLASSES[position] || POSITION_CLASSES['bottom-right'];
+    const positionClass = isUnderDemoContact
+        ? UNDER_DEMO_CONTACT_CLASS
+        : POSITION_CLASSES[position] || POSITION_CLASSES['bottom-right'];
 
     return (
         <div
