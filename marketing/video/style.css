@@ -4,6 +4,8 @@
 @font-face { font-family: Geist; font-weight: 600; src: url(assets/fonts/geist-600-normal.woff2); }
 @font-face { font-family: Cormorant; font-weight: 600; src: url(assets/fonts/cormorant-garamond-600-normal.woff2); }
 @font-face { font-family: GreatVibes; src: url(assets/fonts/great-vibes-400-normal.woff2); }
+/* La palabra "Convite" del logotipo va en Archivo Regular, como en los archivos de marca */
+@font-face { font-family: Archivo; font-weight: 400; src: url(assets/fonts/archivo-400-normal.woff2); }
 
 :root {
   --ink: #2a1a2b; --ivory: #fffdf9; --gold: #dfa33f; --gold-pale: #f7e9cc; --gold-deep: #b97a1f;
@@ -96,7 +98,7 @@ mark { background: var(--gold); color: var(--ink); padding: 0 22px; border-radiu
 /* 3 · Logo */
 #s3a { top: 520px; font-size: 200px; color: var(--rose); }
 .logo { width: 290px; top: 775px; }
-.word { font-weight: 300; font-size: 150px; line-height: 1; letter-spacing: 6px; color: var(--ink); }
+.word { font-family: Archivo, sans-serif; font-weight: 400; font-size: 150px; line-height: 1; letter-spacing: 0; color: var(--ink); }
 #s3word { top: 1080px; }
 #s10word { top: 478px; }
 .burst { top: 930px; width: 0; height: 0; }
