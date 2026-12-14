@@ -1,4 +1,4 @@
-// Genera las imágenes de las publicaciones 1, 3, 9, 10, 12, 14, 16, 19 y 20 de "Publicaciones para ganar alcance",
+// Genera las imágenes de las publicaciones 1, 2, 3, 5, 9, 10, 12, 13, 14, 16, 19 y 20 de "Publicaciones para ganar alcance",
 // y la del servicio de video semblanza.
 //   node publicaciones/build.mjs            -> todas
 //   node publicaciones/build.mjs 16 20      -> solo esas (la 12 usa la portada de la 9: genera la 9 antes)
@@ -889,13 +889,128 @@ const P14 = [
   </div>`,
 ];
 
+// ---------------------------------------------------------------- 2
+/** Burbuja de chat con palomitas azules (leído) o sin ellas, y la etiqueta de reenviado. */
+const chat2 = (text, { mine = false, who = '', time = '9:02', forwarded = false, style = '' } = {}) => `<div style="${mine ? 'margin-left:auto;background:#d9f4cf;border-radius:24px 24px 6px 24px' : 'background:#fff;border-radius:24px 24px 24px 6px'};max-width:700px;width:fit-content;padding:14px 24px 10px;margin-top:14px;box-shadow:0 2px 0 rgba(0,0,0,.08);color:var(--ink);${style}">
+  ${who ? `<div style="font-size:23px;font-weight:600;color:${who[1]}">${who[0]}</div>` : ''}
+  ${forwarded ? `<div style="font-size:21px;color:var(--muted);font-style:italic;margin:2px 0 8px">↪ Reenviado muchas veces</div>` : ''}
+  <div style="font-size:29px;font-weight:500;line-height:1.28">${text}</div>
+  <div style="font-size:20px;color:var(--muted);text-align:right;margin-top:2px">${time}${mine ? ' <span style="color:#34a7e0;font-weight:600">✓✓</span>' : ''}</div></div>`;
+const chip2 = (t) => `<div style="text-align:center;font-size:22px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.75);width:fit-content;margin:22px auto 4px;padding:8px 20px;border-radius:12px">${t}</div>`;
+
+const P2 = [
+  `<div class="slide light">
+    <div style="position:absolute;top:84px;left:84px;right:84px">
+      <h1 class="serif" style="font-size:66px;line-height:1.02">El grupo familiar cuando preguntas quién viene a la <span style="color:var(--rose)">cena de Navidad</span> <span class="emo" style="font-size:52px">🎄</span></h1>
+    </div>
+    <div style="position:absolute;top:290px;left:70px;right:70px;height:920px;border-radius:30px;overflow:hidden;background:#efe6da;box-shadow:0 24px 50px -16px rgba(42,26,43,.35)">
+      <div style="display:flex;align-items:center;gap:20px;padding:22px 30px;background:var(--plum);color:var(--ivory)">
+        <span style="font-size:34px">←</span>
+        <span style="width:70px;height:70px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center"><span class="emo" style="font-size:40px">🎄</span></span>
+        <div style="flex:1"><div style="font-size:31px;font-weight:600">Familia González <span class="emo">🎅</span></div>
+        <div style="font-size:21px;opacity:.7;margin-top:2px">Abuela, Tía Lupita, Tío Juan, Beto y 37 más</div></div>
+      </div>
+      <div style="padding:10px 30px 0">
+        ${chat2('¿Quiénes vienen a la cena del 24? <span class="emo">🦃</span> Necesito saber cuántos somos para el pavo <span class="emo">🙏</span>', { mine: true })}
+        <div style="text-align:right;font-size:22px;font-weight:600;color:#34a7e0;margin-top:8px">Visto por 40 <span class="emo">👀</span></div>
+        ${chip2('3 horas después')}
+        ${chat2(`<div style="width:400px;height:130px;border-radius:14px;background:linear-gradient(135deg,#f9d3df,#f7e9cc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div class="script" style="font-size:52px;color:var(--rose);line-height:1"><span class="emo" style="font-size:34px">🌹</span> Feliz domingo <span class="emo" style="font-size:40px">🌹</span></div><div style="font-size:23px;color:var(--plum);margin-top:8px;font-weight:600">Bendiciones para toda mi familia</div></div>`, { who: ['Tía Lupita', '#b84c74'], time: '12:07', forwarded: true })}
+        ${chat2('¿Y quién lleva el hielo? <span class="emo">🧊</span>', { who: ['Tío Juan', '#2f8f5b'], time: '12:15' })}
+        ${chat2('<span class="emo" style="font-size:44px">😂😂😂</span>', { who: ['Beto', '#b97a1f'], time: '12:16' })}
+      </div>
+    </div>
+    <div style="position:absolute;left:84px;right:84px;bottom:52px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:30px;font-weight:600">Confirmaron: <span style="color:var(--rose)">0</span> · El 24 llegaron: <span style="color:var(--rose)">47</span> <span class="emo">🙃</span></div>
+      <img src="${LOGO_LIGHT}" style="height:52px">
+    </div>
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 5
+const GUESTS5 = [
+  ['🕘', 'El que llega tarde', 'Llega cuando ya rompieron la piñata.'],
+  ['👨‍👩‍👧‍👦', 'El que trae a 3 más', '“Traje a mis primos, no te molesta, ¿verdad?”'],
+  ['🙋', 'El que no confirmó y sí llegó', 'Y llegó con hambre.'],
+  ['👻', 'El que confirmó y no llegó', '“Se me complicó”, a las 10 de la noche.'],
+  ['🥡', 'El de los tóperes', 'Se lleva tamales para toda la semana.'],
+  ['🔊', 'El DJ que nadie pidió', 'Conecta su celular a la bocina y no lo suelta.'],
+  ['🕯️', 'El que no se sabe la letanía', 'Canta el principio y lo demás lo tararea.'],
+  ['🪅', 'El que no suelta la piñata', 'Tiene 30 años y sigue formado con los niños.'],
+  ['🍹', 'El del ponche “con piquete”', '“Nomás uno”, dijo hace cuatro.'],
+];
+
+const P5 = [
+  `<div class="slide light"><div class="frame"></div>
+    <div style="position:absolute;top:96px;left:96px;right:96px;text-align:center">
+      <div class="eyebrow">Temporada de posadas</div>
+      <h1 class="serif" style="font-size:84px;line-height:1;margin-top:14px">Los tipos de invitados en <span style="color:var(--rose)">toda posada</span> <span class="emo" style="font-size:64px">🎄</span></h1>
+    </div>
+    <div style="position:absolute;top:340px;left:72px;right:72px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      ${GUESTS5.map(([emo, t, d], i) => `<div class="card" style="position:relative;height:262px;padding:26px 22px 20px;text-align:center;box-shadow:0 16px 34px -16px rgba(42,26,43,.35)">
+        <span style="position:absolute;top:16px;left:16px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold);font-weight:600;font-size:24px;display:flex;align-items:center;justify-content:center">${i + 1}</span>
+        <div class="emo" style="font-size:62px;line-height:1">${emo}</div>
+        <div class="serif" style="font-size:35px;line-height:1.02;margin-top:12px">${t}</div>
+        <p style="font-size:20px;line-height:1.3;color:var(--muted);font-weight:500;margin-top:8px">${d}</p>
+      </div>`).join('')}
+    </div>
+    <div style="position:absolute;left:96px;right:96px;bottom:84px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:33px;font-weight:600">¿Cuál eres tú? <span style="color:var(--rose)">Comenta el número</span> <span class="emo">👇</span></div>
+      <img src="${LOGO_LIGHT}" style="height:50px">
+    </div>
+  </div>`,
+];
+
+// ---------------------------------------------------------------- 13
+const MINE13 = ['Mis papás', 'Sus papás', 'Hermanos y sus parejas', 'Abuelitos', 'Padrinos', 'Mejores amigos (8)', 'Amigos del trabajo (6)'];
+const MOM13 = ['La comadre Chela y su esposo', 'Los del rancho (todos)', 'Doña Rosa, la de las tortillas', 'La vecina que te cargó de bebé', 'El compadre de tu padrino', 'Tu maestra de kínder', 'El primo de Monterrey + 4', 'Las del grupo de oración', 'Los del trabajo de tu papá', 'La familia de Puebla (completa)', 'El doctor de la familia', 'La señora del Zumba', 'Tus tías abuelas (las 9)', 'Los vecinos de la otra casa', 'El hijo de la comadre (y su novia)', 'Los de la boda de tu prima', '“Los que nos invitaron a la suya”'];
+
+const P13 = [
+  `<div class="slide light">
+    <div style="position:absolute;top:70px;left:70px;width:450px">
+      <div class="eyebrow" style="font-size:24px">Yo</div>
+      <h2 class="serif" style="font-size:52px;line-height:1;margin-top:10px">armando la lista de invitados</h2>
+    </div>
+    <div style="position:absolute;top:70px;left:560px;width:450px">
+      <div class="eyebrow" style="font-size:24px;color:var(--rose)">Mi mamá</div>
+      <h2 class="serif" style="font-size:52px;line-height:1;margin-top:10px">armando la lista de invitados</h2>
+    </div>
+    <div style="position:absolute;left:540px;top:60px;bottom:60px;width:2px;background:rgba(223,163,63,.45)"></div>
+    <div class="serif" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:44px;z-index:3">vs</div>
+
+    <div class="card" style="position:absolute;top:290px;left:70px;width:430px;padding:30px 34px 34px;transform:rotate(-2deg)">
+      <div class="script" style="font-size:54px;color:var(--rose);line-height:1">Boda íntima <span class="emo" style="font-size:36px">🤍</span></div>
+      ${MINE13.map((t) => `<div style="display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid rgba(223,163,63,.3);font-size:26px;font-weight:500"><span style="color:var(--gold-deep);font-weight:700">✓</span>${t}</div>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px">
+        <span style="font-size:24px;font-weight:600;letter-spacing:.14em;color:var(--muted)">TOTAL</span>
+        <span class="serif" style="font-size:66px;line-height:1;padding:4px 22px;border:3px solid var(--gold);border-radius:50%">40</span>
+      </div>
+    </div>
+    <div class="emo" style="position:absolute;left:330px;top:1020px;font-size:96px;transform:rotate(-8deg)">😌</div>
+
+    <div style="position:absolute;top:270px;left:580px;width:430px;bottom:0;background:#fff;padding:26px 30px 0;box-shadow:0 24px 50px -16px rgba(42,26,43,.35);transform:rotate(2deg);transform-origin:top center;
+      -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 100%)">
+      <div style="text-align:center;font-size:22px;font-weight:600;letter-spacing:.2em;color:var(--muted);padding-bottom:14px;border-bottom:2px dashed rgba(42,26,43,.25)">INVITADOS · HOJA 1 DE 7</div>
+      ${MOM13.map((t, i) => `<div style="display:flex;gap:12px;padding:9px 0;font-size:23px;font-weight:500;border-bottom:1px dashed rgba(42,26,43,.12)"><span style="color:var(--rose);font-weight:600;width:34px;flex:none">${i + 1}.</span>${t}</div>`).join('')}
+    </div>
+    <div style="position:absolute;right:40px;bottom:120px;background:var(--rose);color:#fff;padding:16px 26px;border-radius:18px;transform:rotate(-6deg);box-shadow:0 18px 30px -12px rgba(42,26,43,.5);z-index:4;text-align:center">
+      <div style="font-size:20px;font-weight:600;letter-spacing:.16em">TOTAL</div>
+      <div class="serif" style="font-size:62px;line-height:1">347</div>
+      <div style="font-size:20px;font-weight:600">y contando… <span class="emo">😅</span></div>
+    </div>
+    <img src="${LOGO_LIGHT}" style="position:absolute;left:70px;bottom:56px;height:48px">
+  </div>`,
+];
+
 // ---------------------------------------------------------------- render
 const SETS = {
   1: { w: 1080, h: 1350, slides: P1, dir: '01-carrusel-checklist-posada' },
+  2: { w: 1080, h: 1350, slides: P2, dir: '02-meme-grupo-familiar' },
   3: { w: 1080, h: 1350, slides: P3, dir: '03-carrusel-quien-lleva-que' },
+  5: { w: 1080, h: 1350, slides: P5, dir: '05-imagen-tipos-de-invitados' },
   9: { w: 1080, h: 1350, slides: P9, dir: '09-carrusel-cuando-enviar' },
   10: { w: 1080, h: 1350, slides: P10, dir: '10-carrusel-pedir-confirmacion' },
   12: { w: 1080, h: 1920, slides: P12, dir: '12-historias-encuesta' },
+  13: { w: 1080, h: 1350, slides: P13, dir: '13-meme-lista-de-invitados' },
   14: { w: 1080, h: 1350, slides: P14, dir: '14-carrusel-tematicas-xv' },
   16: { w: 1080, h: 1350, slides: P16, dir: '16-carrusel-digital-vs-papel' },
   19: { w: 1080, h: 1350, slides: P19, dir: '19-carrusel-plantillas' },
