@@ -1,0 +1,35 @@
+{
+  "kind": "xv",
+  "label": "XV años · perla",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "gifts"
+  ],
+  "fonts": [
+    "Great Vibes",
+    "Gilda Display",
+    "Hanken Grotesk:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#B5596D",
+    "background": "#FBF1EB",
+    "suggestions": [
+      {
+        "label": "Rosa palo",
+        "primary": "#C77D8C"
+      },
+      {
+        "label": "Malva",
+        "primary": "#8E5A78"
+      },
+      {
+        "label": "Durazno",
+        "primary": "#C9735A"
+      }
+    ]
+  }
+}

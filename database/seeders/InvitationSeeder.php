@@ -255,6 +255,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/xv-paris/og-image.jpg',
             ],
             [
+                'template' => 'xv-perla',
+                'title' => 'Renata Sofía — Mis XV Años',
+                'description' => 'Un sobre con una perla guarda la invitación de Renata: ábrelo y acompáñala en sus XV años.',
+                'og_image' => '/invitations/xv-perla/og-image.jpg',
+            ],
+            [
                 'template' => 'xv-rosas',
                 'title' => 'Mariana Isabel — Mis XV Años',
                 'description' => 'Quince rosas para Mariana: acompáñala a celebrar sus XV años.',

@@ -1,0 +1,25 @@
+/* The printable card and guest passes of xv-perla: the shared layouts (components/print-card) in the invitation's
+   fonts, Great Vibes for the name, Gilda Display for the titles and Hanken Grotesk for the text. The colors come from the theme's tokens (--primary, --surface...), which
+   PrintCard.css reads; as there, every color is opaque. */
+.theme-xv-perla.print-card-page {
+  --font-script: 'Great Vibes', cursive;
+  --font-display: 'Gilda Display', Georgia, serif;
+  --font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+/* The name in Great Vibes, in the deep rose of the envelope's script */
+.theme-xv-perla .print-card__names { color: var(--primary-deep); }
+.theme-xv-perla .print-card__subtitle { font-size: 14pt; color: var(--primary); }
+.theme-xv-perla .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-xv-perla .print-card__eyebrow { color: var(--primary); }
+.theme-xv-perla .print-card__monogram { border-color: var(--primary-light); color: var(--primary); }
+
+/* A fine blush frame instead of the floral corners */
+.theme-xv-perla .print-card__corner,
+.theme-xv-perla .print-card__mark,
+.theme-xv-perla .print-card__frame::before { display: none; }
+.theme-xv-perla .print-card__frame { border: 0.35mm solid var(--primary-light); border-radius: 3mm; }
+.theme-xv-perla .guest-pass .print-card__frame { border-width: 0.3mm; border-radius: 2mm; }
+.theme-xv-perla .print-card__rule { background: var(--primary); }
