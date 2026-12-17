@@ -5,7 +5,10 @@ type Series = {
 };
 
 type Point = {
+    /** Names the point in its tooltip and the screen readers' table, and keys it, so it must be unique. */
     label: string;
+    /** Text under the bar, when it differs from the label (empty to leave it out, e.g. every other day). */
+    axisLabel?: string;
     /** One value per series, in the same order. */
     values: number[];
 };
@@ -100,7 +103,7 @@ export default function BarChart({
                         key={point.label}
                         className="flex-1 truncate text-center"
                     >
-                        {point.label}
+                        {point.axisLabel ?? point.label}
                     </span>
                 ))}
             </div>

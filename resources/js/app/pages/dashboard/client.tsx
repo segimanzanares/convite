@@ -77,11 +77,12 @@ export default function ClientDashboard({
                                     },
                                 ]}
                                 data={answersByDay.map((day, index) => ({
-                                    // Every other label, so they fit
-                                    label:
+                                    label: formatShortDate(day.day),
+                                    // Every other label under the bars, so they fit
+                                    axisLabel:
                                         index % 2 === answersByDay.length % 2
                                             ? ''
-                                            : formatShortDate(day.day),
+                                            : undefined,
                                     values: [day.attending, day.declined],
                                 }))}
                             />
