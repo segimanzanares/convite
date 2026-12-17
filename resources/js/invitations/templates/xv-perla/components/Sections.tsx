@@ -75,8 +75,15 @@ export function StorySection({ story, monogram }: { story: XvStory; monogram: st
   );
 }
 
-/** The parents on a card, and the godparents in a list with pearl bullets. */
-export function HonorSection({ parents, godparents }: { parents: HonorGroup; godparents: HonorGroup[] }) {
+interface HonorSectionProps {
+  parents: HonorGroup;
+  godparents: HonorGroup[];
+  /** Shows the godparents like the parents (role as an eyebrow, names in Gilda Display at their size) instead of a list. */
+  godparentsLikeParents?: boolean;
+}
+
+/** The parents on a card, and the godparents below them in a list with pearl bullets or, with godparentsLikeParents, set like the parents. */
+export function HonorSection({ parents, godparents, godparentsLikeParents = false }: HonorSectionProps) {
   return (
     <Section id="familia" className="bg-(--muted)">
       <SectionTitle
@@ -86,15 +93,15 @@ export function HonorSection({ parents, godparents }: { parents: HonorGroup; god
       />
       <Reveal className="mx-auto max-w-2xl">
         <Card className="px-6 pt-10 pb-12 text-center sm:px-12">
-          <p className={EYEBROW}>{parents.role}</p>
-          <div className="mt-5 grid gap-2">
-            {parents.names.map((name) => (
-              <p key={name} className="font-gilda text-[clamp(24px,4vw,32px)] leading-tight">
-                {name}
-              </p>
-            ))}
-          </div>
-          {godparents.length > 0 && (
+          <HonorNames group={parents} />
+          {godparents.length > 0 && godparentsLikeParents && (
+            <div className={cn('mt-10 grid gap-x-8 gap-y-10 border-t border-(--border) pt-10', godparents.length > 1 && 'sm:grid-cols-2')}>
+              {godparents.map((group, index) => (
+                <HonorNames key={`${index}-${group.role}`} group={group} />
+              ))}
+            </div>
+          )}
+          {godparents.length > 0 && !godparentsLikeParents && (
             <dl className={cn('mt-10 grid gap-5 border-t border-(--border) pt-8 text-left', godparents.length > 1 && 'sm:grid-cols-2')}>
               {godparents.map((group, index) => (
                 <div key={`${index}-${group.role}`} className="flex gap-3">
@@ -110,6 +117,22 @@ export function HonorSection({ parents, godparents }: { parents: HonorGroup; god
         </Card>
       </Reveal>
     </Section>
+  );
+}
+
+/** A group in the parents' look: its role as an eyebrow over its names in Gilda Display. */
+function HonorNames({ group }: { group: HonorGroup }) {
+  return (
+    <div>
+      <p className={EYEBROW}>{group.role}</p>
+      <div className="mt-5 grid gap-2">
+        {group.names.map((name) => (
+          <p key={name} className="font-gilda text-[clamp(24px,4vw,32px)] leading-tight">
+            {name}
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -85,7 +85,9 @@ export function InvitationPage({ invitation }: { invitation: XvContent }) {
         isPlaying={isEnvelopeOpen}
       />
       {invitation.story && <StorySection story={invitation.story} monogram={monogram} />}
-      {invitation.parents && <HonorSection parents={invitation.parents} godparents={invitation.godparents} />}
+      {invitation.parents && (
+        <HonorSection parents={invitation.parents} godparents={invitation.godparents} godparentsLikeParents={invitation.godparentsLikeParents} />
+      )}
       {invitation.venues.length > 0 && <VenuesSection venues={invitation.venues} />}
       {invitation.program.length > 0 && <ProgramSection items={invitation.program} />}
       {invitation.eventAt && <CountdownSection targetDateTime={invitation.eventAt} calendar={calendar} venues={invitation.venues} />}
