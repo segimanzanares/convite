@@ -14,6 +14,7 @@ import {
     SendIcon,
     TrashIcon,
     UndoIcon,
+    UsersIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -37,7 +38,9 @@ import { create as importGuests } from '@/actions/App/Http/Controllers/Admin/Gue
 import { index as rsvpsIndex } from '@/actions/App/Http/Controllers/Admin/RsvpController';
 import ConfirmDialog from '@/components/confirm-dialog';
 import DataTable from '@/components/data-table';
+import EmptyState from '@/components/empty-state';
 import Heading from '@/components/heading';
+import PageHelp from '@/components/page-help';
 import RowActionsMenu from '@/components/row-actions-menu';
 import {
     invitationBreadcrumbs,
@@ -178,7 +181,8 @@ export default function GuestsIndex({
                     />
 
                     <div className="flex flex-wrap gap-2">
-                        {invitation.guest_passes_url && (
+                        <PageHelp topic="guests" invitation={invitation} />
+                        {invitation.guest_passes_url && guests.length > 0 && (
                             <Button variant="outline" asChild>
                                 <a
                                     href={invitation.guest_passes_url}
@@ -212,7 +216,7 @@ export default function GuestsIndex({
                                 </Link>
                             </Button>
                         )}
-                        {!isFull && (
+                        {!isFull && guests.length > 0 && (
                             <>
                                 <Button variant="outline" asChild>
                                     <Link
@@ -261,55 +265,96 @@ export default function GuestsIndex({
                     />
                 )}
 
-                <div className="relative max-w-sm">
-                    <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                    <Input
-                        type="search"
-                        placeholder="Buscar por nombre o grupo"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        className="pl-9"
-                    />
-                </div>
+                {guests.length === 0 ? (
+                    <EmptyState
+                        icon={UsersIcon}
+                        title="Aún no tienes invitados"
+                        actions={
+                            !isFull && (
+                                <>
+                                    <Button variant="outline" asChild>
+                                        <Link
+                                            href={importGuests(invitation.slug)}
+                                            preserveScroll
+                                            preserveState
+                                        >
+                                            <FileUpIcon />
+                                            Importar lista
+                                        </Link>
+                                    </Button>
+                                    <Button asChild>
+                                        <Link
+                                            href={create(invitation.slug)}
+                                            preserveScroll
+                                            preserveState
+                                        >
+                                            <PlusIcon />
+                                            Agregar invitado
+                                        </Link>
+                                    </Button>
+                                </>
+                            )
+                        }
+                    >
+                        <p>
+                            Cada invitado es una familia o grupo con su propio
+                            enlace; en «Lugares» pones cuántas personas incluye
+                            su invitación.
+                        </p>
+                        <p>
+                            Agrégalos uno por uno o importa tu lista desde
+                            Excel o Google Sheets.
+                        </p>
+                    </EmptyState>
+                ) : (
+                    <>
+                        <div className="relative max-w-sm">
+                            <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                            <Input
+                                type="search"
+                                placeholder="Buscar por nombre o grupo"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                className="pl-9"
+                            />
+                        </div>
 
-                <DataTable
-                    columns={[
-                        'Invitado',
-                        { label: 'Lugares', desktop: true },
-                        { label: 'Mesa', desktop: true },
-                        ...(showsRsvps
-                            ? [{ label: 'Respuesta', desktop: true }]
-                            : []),
-                        ...(checkInSettings ? ['Llegada'] : []),
-                        { label: 'Enlace y envío', desktop: true },
-                        '',
-                    ]}
-                    empty={
-                        guests.length === 0
-                            ? 'Aún no hay invitados. Agrégalos uno por uno o importa tu lista.'
-                            : 'Ningún invitado coincide con la búsqueda.'
-                    }
-                    isEmpty={shown.length === 0}
-                >
-                    {shown.map((guest) => (
-                        <GuestRow
-                            key={guest.id}
-                            invitation={invitation}
-                            guest={guest}
-                            canSend={canSend}
-                            showsRsvps={showsRsvps}
-                            showsArrival={checkInSettings !== null}
-                            checkInIsOpen={checkInIsOpen}
-                            isCopied={copiedUrl === guest.url}
-                            onCopy={() => copy(guest.url)}
-                            onWhatsappSend={() => recordWhatsappSend(guest)}
-                            onEmailSend={() => sendEmail(guest)}
-                            onRegisterArrival={() => registerArrival(guest)}
-                            onUndoArrival={() => undoArrival(guest)}
-                            onRemove={() => removeGuest(guest)}
-                        />
-                    ))}
-                </DataTable>
+                        <DataTable
+                            columns={[
+                                'Invitado',
+                                { label: 'Lugares', desktop: true },
+                                { label: 'Mesa', desktop: true },
+                                ...(showsRsvps
+                                    ? [{ label: 'Respuesta', desktop: true }]
+                                    : []),
+                                ...(checkInSettings ? ['Llegada'] : []),
+                                { label: 'Enlace y envío', desktop: true },
+                                '',
+                            ]}
+                            empty="Ningún invitado coincide con la búsqueda."
+                            isEmpty={shown.length === 0}
+                        >
+                            {shown.map((guest) => (
+                                <GuestRow
+                                    key={guest.id}
+                                    invitation={invitation}
+                                    guest={guest}
+                                    canSend={canSend}
+                                    showsRsvps={showsRsvps}
+                                    showsArrival={checkInSettings !== null}
+                                    checkInIsOpen={checkInIsOpen}
+                                    isCopied={copiedUrl === guest.url}
+                                    onCopy={() => copy(guest.url)}
+                                    onWhatsappSend={() => recordWhatsappSend(guest)}
+                                    onEmailSend={() => sendEmail(guest)}
+                                    onRegisterArrival={() => registerArrival(guest)}
+                                    onUndoArrival={() => undoArrival(guest)}
+                                    onRemove={() => removeGuest(guest)}
+                                />
+                            ))}
+                        </DataTable>
+                    </>
+                )}
             </div>
 
             <UrlModal

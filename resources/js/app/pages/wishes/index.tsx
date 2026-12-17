@@ -17,6 +17,7 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/WishController';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
+import PageHelp from '@/components/page-help';
 import StatCard from '@/components/stat-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -111,14 +112,20 @@ export default function WishesIndex({ invitation, book, wishes }: Props) {
                         description={invitation.title}
                     />
 
-                    {book.summary.total > book.summary.hidden && (
-                        <Button variant="outline" asChild>
-                            <a href={download.url(invitation.slug)} download>
-                                <DownloadIcon />
-                                Descargar PDF
-                            </a>
-                        </Button>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        <PageHelp topic="wishes" invitation={invitation} />
+                        {book.summary.total > book.summary.hidden && (
+                            <Button variant="outline" asChild>
+                                <a
+                                    href={download.url(invitation.slug)}
+                                    download
+                                >
+                                    <DownloadIcon />
+                                    Descargar PDF
+                                </a>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {book.purged ? (

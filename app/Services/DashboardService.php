@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\InvitationStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PlanFeature;
 use App\Models\Client;
@@ -170,21 +171,63 @@ class DashboardService
 
     /**
      * How far along an invitation of a client is: the days left to the event, how many guests got and opened their
-     * link (guest list plans), the RSVP headcounts (online RSVP plans) and the photos guests shared to the live gallery.
-     * Sections the plan lacks are null.
+     * link (guest list plans), the RSVP headcounts (online RSVP plans), the photos guests shared to the live gallery
+     * and the getting started steps. Sections the plan lacks are null.
      *
-     * @return array{days_until_event: int|null, guests: array{total: int, sent: int, opened: int, limit: int|null}|null, rsvps: array{guests: int, attending: int, declined: int, pending: int, people: int}|null, photos: int|null}
+     * @return array{days_until_event: int|null, guests: array{total: int, sent: int, opened: int, limit: int|null}|null, rsvps: array{guests: int, attending: int, declined: int, pending: int, people: int}|null, photos: int|null, steps: list<array{step: string, done: bool}>}
      */
     public function invitationProgress(Invitation $invitation): array
     {
+        $daysUntilEvent = $invitation->event_date
+            ? (int) today()->diffInDays($invitation->event_date, absolute: false)
+            : null;
+        $guests = $invitation->hasFeature(PlanFeature::GuestManagement) ? $this->guestProgress($invitation) : null;
+        $rsvps = $invitation->hasFeature(PlanFeature::OnlineRsvp) ? $this->rsvps->summary($invitation) : null;
+
         return [
-            'days_until_event' => $invitation->event_date
-                ? (int) today()->diffInDays($invitation->event_date, absolute: false)
-                : null,
-            'guests' => $invitation->hasFeature(PlanFeature::GuestManagement) ? $this->guestProgress($invitation) : null,
-            'rsvps' => $invitation->hasFeature(PlanFeature::OnlineRsvp) ? $this->rsvps->summary($invitation) : null,
+            'days_until_event' => $daysUntilEvent,
+            'guests' => $guests,
+            'rsvps' => $rsvps,
             'photos' => $invitation->hasFeature(PlanFeature::LiveGallery) ? $invitation->galleryPhotos()->count() : null,
+            'steps' => $daysUntilEvent !== null && $daysUntilEvent < 0 ? [] : $this->gettingStarted($invitation, $guests, $rsvps),
         ];
+    }
+
+    /**
+     * What the client has to do in the panel before the event, in the order they usually do it, for the features
+     * their plan includes, and whether each one is done. Archived invitations and those whose guest data was purged
+     * get none.
+     *
+     * @param  array{total: int, sent: int, opened: int, limit: int|null}|null  $guests
+     * @param  array{guests: int, attending: int, declined: int, pending: int, people: int}|null  $rsvps
+     * @return list<array{step: string, done: bool}>
+     */
+    public function gettingStarted(Invitation $invitation, ?array $guests, ?array $rsvps): array
+    {
+        if ($invitation->status === InvitationStatus::Archived || $invitation->guests_purged_at !== null) {
+            return [];
+        }
+
+        $hasGuests = $guests !== null && $guests['total'] > 0;
+
+        $steps = [
+            'guests' => $guests !== null ? $hasGuests : null,
+            'send' => $guests !== null ? $hasGuests && $guests['sent'] === $guests['total'] : null,
+            // With a guest list, once every guest answered; with only the open form, once someone did
+            'rsvps' => $rsvps === null ? null : ($guests !== null
+                ? $hasGuests && $rsvps['pending'] === 0
+                : $rsvps['attending'] + $rsvps['declined'] > 0),
+            'seating' => $invitation->hasFeature(PlanFeature::Seating) ? $hasGuests && $this->everyoneHasATable($invitation) : null,
+            'wishes' => $invitation->hasFeature(PlanFeature::Wishes) ? $invitation->wishes_enabled : null,
+            'gallery' => $invitation->hasFeature(PlanFeature::LiveGallery) ? $invitation->gallery_token !== null : null,
+            'check_in' => $invitation->hasFeature(PlanFeature::CheckIn) ? $invitation->door_token !== null : null,
+        ];
+
+        return collect($steps)
+            ->reject(fn (?bool $done) => $done === null)
+            ->map(fn (bool $done, string $step) => ['step' => $step, 'done' => $done])
+            ->values()
+            ->all();
     }
 
     /**
@@ -232,6 +275,17 @@ class DashboardService
                 ];
             })
             ->all();
+    }
+
+    /**
+     * Whether every guest who did not decline sits at some table of the seating chart.
+     */
+    private function everyoneHasATable(Invitation $invitation): bool
+    {
+        return $invitation->guests()
+            ->whereDoesntHave('rsvp', fn (Builder $rsvp) => $rsvp->where('attending', false))
+            ->whereDoesntHave('seatingTables')
+            ->doesntExist();
     }
 
     /**

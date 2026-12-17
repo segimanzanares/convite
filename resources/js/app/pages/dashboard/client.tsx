@@ -21,6 +21,7 @@ import {
 } from '@/lib/format';
 import { dashboard } from '@/routes';
 import type { DailyAnswers, InvitationProgress, Rsvp } from '@/types';
+import GettingStarted from './components/getting-started';
 
 type Props = {
     invitations: InvitationProgress[];
@@ -161,6 +162,8 @@ function InvitationCard({ progress }: { progress: InvitationProgress }) {
             </CardHeader>
 
             <CardContent className="space-y-6">
+                <GettingStarted progress={progress} />
+
                 {invitation.guests_purged_at && (
                     <Badge variant="secondary">
                         Los datos de invitados se eliminaron después del evento

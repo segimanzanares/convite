@@ -19,6 +19,7 @@ import {
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
+import PageHelp from '@/components/page-help';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -871,6 +872,7 @@ export default function SeatingEditor({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <Heading title="Croquis de mesas" description={title} />
                     <div className="flex flex-wrap items-center gap-2">
+                        <PageHelp topic="seating" />
                         {saveUrl && <SaveIndicator status={status} onRetry={save} />}
                         <ToggleGroup
                             type="single"

@@ -22,6 +22,7 @@ import {
 } from '@/actions/App/Http/Controllers/Admin/LiveGalleryController';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
+import PageHelp from '@/components/page-help';
 import StatCard from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -94,6 +95,7 @@ export default function GalleryIndex({ invitation, gallery, photos }: Props) {
                     />
 
                     <div className="flex flex-wrap gap-2">
+                        <PageHelp topic="gallery" invitation={invitation} />
                         {gallery.wall_url && (
                             <Button variant="outline" asChild>
                                 <a

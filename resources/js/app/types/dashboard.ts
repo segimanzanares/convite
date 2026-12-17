@@ -48,6 +48,21 @@ export type InvitationProgress = {
     rsvps: RsvpSummary | null;
     /** The photos guests shared to the live gallery. */
     photos: number | null;
+    /** What the client has to do before the event, for the features of their plan; empty once it passed. */
+    steps: GettingStartedStep[];
+};
+
+/** A step of the client's getting started checklist, in the order they usually do them. */
+export type GettingStartedStep = {
+    step:
+        | 'guests'
+        | 'send'
+        | 'rsvps'
+        | 'seating'
+        | 'wishes'
+        | 'gallery'
+        | 'check_in';
+    done: boolean;
 };
 
 /** Answers that came in on one day, "Y-m-d". */

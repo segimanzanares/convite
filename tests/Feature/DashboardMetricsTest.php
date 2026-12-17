@@ -10,6 +10,7 @@ use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Rsvp;
+use App\Models\SeatingTable;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -158,4 +159,58 @@ it('leaves out the sections the client plan does not include', function () {
             ->where('invitations.0.guests', null)
             ->where('invitations.0.days_until_event', null)
             ->where('invitations.0.rsvps.attending', 0));
+});
+
+it('lists the getting started steps of the client plan and which ones are done', function () {
+    $plan = Plan::factory()->withPanel()->create([
+        'features' => [PlanFeature::GuestManagement, PlanFeature::OnlineRsvp, PlanFeature::Seating, PlanFeature::Wishes, PlanFeature::CheckIn],
+    ]);
+    $invitation = Invitation::factory()
+        ->forOrder(Order::factory()->for($plan)->create())
+        ->create(['event_date' => '2026-12-05', 'wishes_enabled' => true]);
+    $seated = Guest::factory()->for($invitation)->create(['sent_at' => now()]);
+    $seated->seatingTables()->attach(SeatingTable::factory()->for($invitation)->create(), ['seats' => $seated->seats]);
+    // Guests who declined need no table
+    $declined = Guest::factory()->for($invitation)->create(['sent_at' => now()]);
+    Rsvp::factory()->forGuest($declined)->declined()->create();
+    Rsvp::factory()->forGuest($seated)->create();
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('invitations.0.steps', [
+            ['step' => 'guests', 'done' => true],
+            ['step' => 'send', 'done' => true],
+            ['step' => 'rsvps', 'done' => true],
+            ['step' => 'seating', 'done' => true],
+            ['step' => 'wishes', 'done' => true],
+            ['step' => 'check_in', 'done' => false],
+        ]));
+});
+
+it('leaves the getting started steps undone until the client does them', function () {
+    $plan = Plan::factory()->withPanel()->create([
+        'features' => [PlanFeature::GuestManagement, PlanFeature::OnlineRsvp, PlanFeature::Seating],
+    ]);
+    $invitation = Invitation::factory()->forOrder(Order::factory()->for($plan)->create())->create();
+    Guest::factory()->for($invitation)->create(['sent_at' => now()]);
+    Guest::factory()->for($invitation)->create();
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('invitations.0.steps', [
+            ['step' => 'guests', 'done' => true],
+            ['step' => 'send', 'done' => false],
+            ['step' => 'rsvps', 'done' => false],
+            ['step' => 'seating', 'done' => false],
+        ]));
+});
+
+it('gives no getting started steps once the event passed', function () {
+    $invitation = Invitation::factory()
+        ->forOrder(Order::factory()->withPanel()->create())
+        ->create(['event_date' => '2026-11-14']);
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('invitations.0.steps', []));
 });
