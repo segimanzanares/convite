@@ -42,6 +42,8 @@ class InvitationContentController extends Controller
                 : $template['sections'],
             // The design's own colors and the ones suggested in their place
             'palette' => $template['colors'],
+            // Whether the design can show the godparents in the parents' font and size
+            'offersGodparentsLikeParents' => $template['godparents_like_parents'],
             'content' => (object) ($invitation->content ?? []),
             // Uploaded paths are relative to the public disk; the form builds their preview URL from this prefix
             'mediaUrlPrefix' => rtrim(Storage::disk('public')->url(''), '/').'/',

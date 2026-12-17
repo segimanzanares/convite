@@ -1,6 +1,7 @@
 {
   "kind": "wedding",
   "label": "Boda clásica",
+  "godparents_like_parents": true,
   "sections": [
     "family",
     "venues",

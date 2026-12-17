@@ -37,6 +37,7 @@ import type {
     InvitationSection,
 } from "@/types";
 import {
+    CheckboxField,
     ColorField,
     ContentSection,
     LinesField,
@@ -75,6 +76,8 @@ type Props = {
     /** The sections the template's design shows (of those, the video's when videoOnly). */
     sections: InvitationSection[];
     palette: TemplatePalette;
+    /** Whether the design can show the godparents in the parents' font and size. */
+    offersGodparentsLikeParents: boolean;
     content: Content;
     mediaUrlPrefix: string;
 };
@@ -130,6 +133,7 @@ function contentTabs(
     palette: TemplatePalette,
     has: (section: InvitationSection) => boolean,
     videoOnly: boolean,
+    offersGodparentsLikeParents: boolean,
 ): Tab[] {
     const tabs: (Tab | false)[] = [
         {
@@ -162,10 +166,16 @@ function contentTabs(
             paths: [
                 "content.parents",
                 "content.godparents",
+                "content.godparents_like_parents",
                 "content.grandparents",
                 "content.hosts",
             ],
-            content: <FamilySection kind={kind} />,
+            content: (
+                <FamilySection
+                    kind={kind}
+                    offersGodparentsLikeParents={offersGodparentsLikeParents}
+                />
+            ),
         },
         has("venues") && {
             value: "venues",
@@ -228,6 +238,7 @@ export default function InvitationContent({
     videoOnly,
     sections,
     palette,
+    offersGodparentsLikeParents,
     content,
     mediaUrlPrefix,
 }: Props) {
@@ -239,7 +250,14 @@ export default function InvitationContent({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
     const has = (section: InvitationSection) => sections.includes(section);
-    const tabs = contentTabs(invitation, kind, palette, has, videoOnly);
+    const tabs = contentTabs(
+        invitation,
+        kind,
+        palette,
+        has,
+        videoOnly,
+        offersGodparentsLikeParents,
+    );
     const [tab, setTab] = useState(tabs[0].value);
     const invalidTabs = new Set(
         Object.keys(errors).map((path) => tabOfError(tabs, path)),
@@ -1164,8 +1182,17 @@ const familyTitles: Record<InvitationKind, string> = {
     baby_shower: "Anfitriones",
 };
 
-/** The parents (of each one of the couple, in a wedding) and the godparents; kids' birthdays only have parents. */
-function FamilySection({ kind }: { kind: InvitationKind }) {
+/**
+ * The parents (of each one of the couple, in a wedding) and the godparents; kids' birthdays only have parents. A design
+ * that offers it may show the godparents in the parents' font and size instead of its own look for them.
+ */
+function FamilySection({
+    kind,
+    offersGodparentsLikeParents,
+}: {
+    kind: InvitationKind;
+    offersGodparentsLikeParents: boolean;
+}) {
     const parents = useList<Content>("content.parents");
     const godparents = useList<Content>("content.godparents");
     const grandparents = useList<Content>("content.grandparents");
@@ -1289,6 +1316,13 @@ function FamilySection({ kind }: { kind: InvitationKind }) {
                             />
                         )}
                     />
+                    {offersGodparentsLikeParents && (
+                        <CheckboxField
+                            path="content.godparents_like_parents"
+                            label="Mostrar a los padrinos como a los papás"
+                            hint="Con la misma letra y tamaño que los nombres de los papás, en lugar de en tarjetas."
+                        />
+                    )}
                 </div>
             )}
         </ContentSection>

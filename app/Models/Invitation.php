@@ -507,9 +507,10 @@ class Invitation extends Model
      * "Cinzel:wght@300;400;500"), and "print_fonts" the ones only its printable pages add. "colors" names the
      * design's own primary color and background (hex) and the primary colors the panel suggests in its place; a design
      * whose dark bands (the --dark-from / --dark-to tokens) may take another tone also names its own as "dark" and
-     * the ones suggested in its place as "dark_suggestions".
+     * the ones suggested in its place as "dark_suggestions". A design that can show the godparents in the parents' font
+     * and size, instead of its own look for them, sets "godparents_like_parents": true, so the panel offers the choice.
      *
-     * @return array<string, array{kind: InvitationKind, label: string, sections: list<string>, exclusive: bool, fonts: list<string>, print_fonts: list<string>, colors: array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>, dark: string|null, dark_suggestions: list<array{label: string, dark: string}>}}>
+     * @return array<string, array{kind: InvitationKind, label: string, sections: list<string>, exclusive: bool, godparents_like_parents: bool, fonts: list<string>, print_fonts: list<string>, colors: array{primary: string|null, background: string|null, suggestions: list<array{label: string, primary: string}>, dark: string|null, dark_suggestions: list<array{label: string, dark: string}>}}>
      */
     public static function templates(): array
     {
@@ -530,6 +531,7 @@ class Invitation extends Model
                     'label' => (string) ($manifest['label'] ?? basename($folder)),
                     'sections' => array_values(array_intersect($manifest['sections'] ?? [], self::SECTIONS)),
                     'exclusive' => (bool) ($manifest['exclusive'] ?? false),
+                    'godparents_like_parents' => (bool) ($manifest['godparents_like_parents'] ?? false),
                     'fonts' => array_values(array_filter($manifest['fonts'] ?? [], is_string(...))),
                     'print_fonts' => array_values(array_filter($manifest['print_fonts'] ?? [], is_string(...))),
                     'colors' => self::manifestColors($manifest['colors'] ?? []),

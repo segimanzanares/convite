@@ -102,7 +102,7 @@ trait InvitationContentRules
                 'content.families' => ['nullable', 'string', 'max:255'],
                 // The parents of each one, e.g. "Padres de la novia"
                 ...$this->honorGroupRules('content.parents', 2),
-                ...$this->honorGroupRules('content.godparents', 12),
+                ...$this->godparentsRules(),
             ];
         }
 
@@ -163,7 +163,7 @@ trait InvitationContentRules
             'content.story.paragraphs.*' => ['nullable', 'string', 'max:2000'],
             'content.story.signature' => ['nullable', 'string', 'max:255'],
             'content.story.photo' => $media,
-            ...$this->honorGroupRules('content.godparents', 12),
+            ...$this->godparentsRules(),
         ];
     }
 
@@ -181,6 +181,19 @@ trait InvitationContentRules
             'content.families' => ['nullable', 'string', 'max:255'],
             // e.g. "Llega en abril de 2027"
             'content.due_label' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    /**
+     * The godparents and whether they show in the parents' font and size (only templates that offer it read it).
+     *
+     * @return array<string, list<string>>
+     */
+    private function godparentsRules(): array
+    {
+        return [
+            ...$this->honorGroupRules('content.godparents', 12),
+            'content.godparents_like_parents' => ['nullable', 'boolean'],
         ];
     }
 

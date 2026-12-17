@@ -41,7 +41,8 @@ it('opens the content form for the admin', function () {
             ->where('kind', 'wedding')
             ->where('content.names', ['Ana', 'Luis'])
             ->where('palette.primary', '#C9A84C')
-            ->has('palette.suggestions.0', fn (Assert $suggestion) => $suggestion->hasAll(['label', 'primary'])));
+            ->has('palette.suggestions.0', fn (Assert $suggestion) => $suggestion->hasAll(['label', 'primary']))
+            ->where('offersGodparentsLikeParents', true));
 });
 
 it('saves the content of a wedding', function () {
@@ -246,6 +247,36 @@ it('sends the tone of the dark bands only to a template that lets it change', fu
     'with a dark color' => ['boda-clasica', '#262C1A'],
     'without one' => ['boda-floral', null],
 ]);
+
+it('sends the godparents in the parents\' look only to a template that offers it', function (string $template, bool $likeParents) {
+    $invitation = Invitation::factory()->withContent()->create(['template' => 'boda-clasica']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.invitations.content.update', $invitation), [
+            'content' => [...$invitation->content, 'godparents_like_parents' => true],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($invitation->fresh()->content['godparents_like_parents'])->toBeTrue();
+
+    $invitation->update(['template' => $template]);
+
+    $this->get("/i/{$invitation->slug}")
+        ->assertInertia(fn (Assert $page) => $page->where('invitation.godparentsLikeParents', $likeParents));
+})->with([
+    'offered' => ['boda-clasica', true],
+    'not offered' => ['boda-moderna', false],
+]);
+
+it('rejects a godparents look that is not a yes or no', function () {
+    $invitation = Invitation::factory()->withContent()->create(['template' => 'boda-clasica']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.invitations.content.update', $invitation), [
+            'content' => [...$invitation->content, 'godparents_like_parents' => 'cards'],
+        ])
+        ->assertSessionHasErrors('content.godparents_like_parents');
+});
 
 it('saves and sends the chapters of a baptism', function () {
     $invitation = Invitation::factory()->create(['template' => 'bautizo-olivo']);

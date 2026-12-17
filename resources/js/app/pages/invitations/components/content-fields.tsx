@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import MediaField from '@/components/media-field';
 import type { MediaType } from '@/components/media-field';
 import Repeater from '@/components/repeater';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -48,6 +49,34 @@ export function TextField({
             />
             {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
             <InputError message={form.error(path)} />
+        </div>
+    );
+}
+
+/** A yes/no choice stored as a boolean, e.g. how a template shows a section. */
+export function CheckboxField({
+    path,
+    label,
+    hint,
+}: Omit<FieldProps, 'placeholder'>) {
+    const id = useId();
+    const form = useContentForm();
+
+    return (
+        <div className="flex items-start gap-3">
+            <Checkbox
+                id={id}
+                className="mt-0.5"
+                checked={form.value(path) === true}
+                onCheckedChange={(checked) => form.set(path, checked === true)}
+            />
+            <div className="grid gap-1">
+                <Label htmlFor={id}>{label}</Label>
+                {hint && (
+                    <p className="text-muted-foreground text-xs">{hint}</p>
+                )}
+                <InputError message={form.error(path)} />
+            </div>
         </div>
     );
 }

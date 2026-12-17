@@ -48,6 +48,8 @@ export interface WeddingContent extends BaseContent {
   /** The parents of each one of the couple, e.g. "Padres de la novia"; up to two groups. */
   parents: HonorGroup[];
   godparents: HonorGroup[];
+  /** Whether the godparents show in the parents' font and size; only true for templates that offer it. */
+  godparentsLikeParents: boolean;
 }
 
 export interface BirthdayContent extends BaseContent {
@@ -75,6 +77,8 @@ export interface XvContent extends Omit<BirthdayContent, 'kind'> {
   heroPhoto: XvPhoto | null;
   story: XvStory | null;
   godparents: HonorGroup[];
+  /** Whether the godparents show in the parents' font and size; only true for templates that offer it. */
+  godparentsLikeParents: boolean;
 }
 
 /** A baptism has the XV chapters: the letter (written for the baby), the parents and the godparents. */

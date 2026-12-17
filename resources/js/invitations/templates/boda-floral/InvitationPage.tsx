@@ -59,6 +59,7 @@ export function InvitationPage({ invitation }: { invitation: WeddingContent }) {
           parents={invitation.parents}
           godparents={invitation.godparents}
           godparentsTitle="Nuestros padrinos"
+          godparentsLikeParents={invitation.godparentsLikeParents}
           ornament={<FloralSpray className="mb-4" />}
         />
       )}

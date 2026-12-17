@@ -179,7 +179,8 @@ class InvitationContentResource extends JsonResource
     /**
      * The parents and godparents. A wedding names the parents of each one of the couple (a list of up to two groups);
      * a gender reveal names the baby's grandparents instead and a baby shower its hosts; the other kinds name the celebrant's parents (one group,
-     * null without names), and only birthdays have no godparents.
+     * null without names), and only birthdays have no godparents. Whether the godparents show in the parents' font and
+     * size is sent only to a template that offers it, so switching to another one does not carry the choice over.
      *
      * @param  array<string, mixed>  $content
      * @return array<string, mixed>
@@ -190,6 +191,7 @@ class InvitationContentResource extends JsonResource
             return [
                 'parents' => array_values($content['parents'] ?? []),
                 'godparents' => array_values($content['godparents'] ?? []),
+                'godparentsLikeParents' => $this->godparentsLikeParents($content),
             ];
         }
 
@@ -207,8 +209,20 @@ class InvitationContentResource extends JsonResource
             'parents' => filled($parents['names'] ?? null)
                 ? ['role' => $parents['role'] ?? ($kind === InvitationKind::Birthday ? 'Sus papás' : 'Mis papás'), 'names' => $parents['names']]
                 : null,
-            ...($kind === InvitationKind::Birthday ? [] : ['godparents' => array_values($content['godparents'] ?? [])]),
+            ...($kind === InvitationKind::Birthday ? [] : [
+                'godparents' => array_values($content['godparents'] ?? []),
+                'godparentsLikeParents' => $this->godparentsLikeParents($content),
+            ]),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     */
+    private function godparentsLikeParents(array $content): bool
+    {
+        return (Invitation::templates()[$this->template]['godparents_like_parents'] ?? false)
+            && (bool) ($content['godparents_like_parents'] ?? false);
     }
 
     /**

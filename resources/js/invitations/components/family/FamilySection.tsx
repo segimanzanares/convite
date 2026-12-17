@@ -12,13 +12,16 @@ interface FamilySectionProps {
   godparents?: HonorGroup[];
   /** Small caps above the godparents' cards. */
   godparentsTitle?: string;
+  /** Shows the godparents like the parents (role in small caps, names in the script font and size) instead of on cards. */
+  godparentsLikeParents?: boolean;
   /** An illustration of the template above the heading. */
   ornament?: ReactNode;
 }
 
 /**
  * The parents and godparents in the classic templates' look: the parents' names in the script font, two families
- * divided by an "&" in the primary color, and each group of godparents on a card with a diamond on top.
+ * divided by an "&" in the primary color, and each group of godparents on a card with a diamond on top or, with
+ * godparentsLikeParents, set like the parents.
  */
 export function FamilySection({
   eyebrow,
@@ -27,6 +30,7 @@ export function FamilySection({
   parents,
   godparents = [],
   godparentsTitle = 'Nuestros padrinos',
+  godparentsLikeParents = false,
   ornament,
 }: FamilySectionProps) {
   const paired = parents.length > 1;
@@ -56,21 +60,31 @@ export function FamilySection({
             <p className="mx-auto mb-10 flex max-w-[420px] items-center justify-center gap-4 font-display text-[10px] tracking-[0.5em] text-(--primary) uppercase before:h-px before:flex-1 before:bg-[linear-gradient(to_right,transparent,var(--primary))] before:content-[''] after:h-px after:flex-1 after:bg-[linear-gradient(to_left,transparent,var(--primary))] after:content-['']">
               {godparentsTitle}
             </p>
-            <div
-              className={`grid grid-cols-1 gap-x-5 gap-y-7 ${godparents.length > 1 ? 'sm:grid-cols-2' : 'mx-auto max-w-[420px]'} ${godparents.length > 2 ? 'lg:grid-cols-3' : ''}`}
-            >
-              {godparents.map((group, index) => (
-                <div key={`${index}-${group.role}`} className="relative border border-(--primary)/30 bg-(--card) px-6 py-8">
-                  <span className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border border-(--primary)/50 bg-(--card)" aria-hidden="true" />
-                  <p className="mb-3 font-display text-[9px] tracking-[0.45em] text-(--primary) uppercase">{group.role}</p>
-                  {group.names.map((name) => (
-                    <p key={name} className="text-[19px] leading-[1.6] font-normal text-[var(--foreground-soft)]">
-                      {name}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
+            {godparentsLikeParents ? (
+              <div
+                className={`grid grid-cols-1 gap-x-8 gap-y-12 ${godparents.length > 1 ? 'sm:grid-cols-2' : 'mx-auto max-w-[560px]'} ${godparents.length > 2 ? 'lg:grid-cols-3' : ''}`}
+              >
+                {godparents.map((group, index) => (
+                  <ParentsGroup key={`${index}-${group.role}`} group={group} />
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 gap-x-5 gap-y-7 ${godparents.length > 1 ? 'sm:grid-cols-2' : 'mx-auto max-w-[420px]'} ${godparents.length > 2 ? 'lg:grid-cols-3' : ''}`}
+              >
+                {godparents.map((group, index) => (
+                  <div key={`${index}-${group.role}`} className="relative border border-(--primary)/30 bg-(--card) px-6 py-8">
+                    <span className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border border-(--primary)/50 bg-(--card)" aria-hidden="true" />
+                    <p className="mb-3 font-display text-[9px] tracking-[0.45em] text-(--primary) uppercase">{group.role}</p>
+                    {group.names.map((name) => (
+                      <p key={name} className="text-[19px] leading-[1.6] font-normal text-[var(--foreground-soft)]">
+                        {name}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </Reveal>

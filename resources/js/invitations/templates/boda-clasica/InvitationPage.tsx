@@ -65,6 +65,7 @@ export function InvitationPage({ invitation }: { invitation: WeddingContent }) {
           parents={invitation.parents}
           godparents={invitation.godparents}
           godparentsTitle="Nuestros padrinos"
+          godparentsLikeParents={invitation.godparentsLikeParents}
           ornament={<WeddingRings className="mx-auto mb-6 w-[min(150px,40vw)] h-auto" />}
         />
       )}
