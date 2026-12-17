@@ -74,6 +74,7 @@ export function InvitationPage({ invitation }: { invitation: BaptismContent }) {
             intro="Ellos me tomarán de la mano en este primer paso de fe, y quieren que tú también estés ahí."
             featured={invitation.parents}
             groups={invitation.godparents}
+            groupsLikeFeatured={invitation.godparentsLikeParents}
           />
         </div>
       )}

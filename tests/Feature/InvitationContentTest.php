@@ -289,6 +289,7 @@ it('saves and sends the chapters of a baptism', function () {
                 'story' => ['title' => 'Una nueva vida', 'paragraphs' => ['Llegué en primavera.']],
                 'parents' => ['role' => 'Mis papás', 'names' => ['Paola', 'Ricardo']],
                 'godparents' => [['role' => 'Mis padrinos', 'names' => ['Fernanda', 'Luis']]],
+                'godparents_like_parents' => true,
             ],
         ])
         ->assertSessionHasNoErrors();
@@ -300,7 +301,8 @@ it('saves and sends the chapters of a baptism', function () {
             ->where('invitation.name', 'Ana Lucía')
             ->where('invitation.story.title', 'Una nueva vida')
             ->where('invitation.parents.names', ['Paola', 'Ricardo'])
-            ->where('invitation.godparents.0.role', 'Mis padrinos'));
+            ->where('invitation.godparents.0.role', 'Mis padrinos')
+            ->where('invitation.godparentsLikeParents', true));
 });
 
 it('saves and sends the content of a baby shower', function () {

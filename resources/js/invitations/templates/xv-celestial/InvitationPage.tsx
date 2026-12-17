@@ -109,6 +109,7 @@ export function InvitationPage({ invitation }: { invitation: XvContent }) {
           intro="Con la bendición de Dios y de la mano de quienes más quiero, te invito a compartir esta noche conmigo."
           featured={invitation.parents}
           groups={invitation.godparents}
+          groupsLikeFeatured={invitation.godparentsLikeParents}
         />
       )}
 

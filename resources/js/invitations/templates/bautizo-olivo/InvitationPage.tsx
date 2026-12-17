@@ -95,6 +95,7 @@ export function InvitationPage({ invitation }: { invitation: BaptismContent }) {
             intro="Mis papás y mis padrinos me presentarán ante Dios, y será una alegría que estés con nosotros."
             featured={invitation.parents}
             groups={invitation.godparents}
+            groupsLikeFeatured={invitation.godparentsLikeParents}
           />
         </>
       )}

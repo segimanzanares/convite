@@ -100,6 +100,7 @@ export function InvitationPage({ invitation }: { invitation: XvContent }) {
           intro="Con la bendición de Dios y el amor de mi familia, tengo el honor de invitarte a celebrar conmigo."
           featured={invitation.parents}
           groups={invitation.godparents}
+          groupsLikeFeatured={invitation.godparentsLikeParents}
         />
       )}
 

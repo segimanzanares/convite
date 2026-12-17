@@ -1,6 +1,7 @@
 {
   "kind": "baptism",
   "label": "Bautizo celeste",
+  "godparents_like_parents": true,
   "sections": [
     "family",
     "venues",
