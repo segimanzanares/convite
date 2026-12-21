@@ -1,7 +1,8 @@
-// Genera las imágenes de las publicaciones 1, 2, 3, 5, 9, 10, 12, 13, 14, 16, 19 y 20 de "Publicaciones para ganar alcance",
+// Genera las imágenes de las publicaciones 1, 2, 3, 5, 7, 9, 10, 12, 13, 14, 15, 16, 19 y 20 de "Publicaciones para ganar alcance",
 // y la del servicio de video semblanza.
 //   node publicaciones/build.mjs            -> todas
 //   node publicaciones/build.mjs 16 20      -> solo esas (la 12 usa la portada de la 9: genera la 9 antes)
+//   node publicaciones/build.mjs 7-historia -> la 7 en formato de historia o estado (1080 × 1920)
 //   node publicaciones/build.mjs semblanza  -> la del video semblanza
 //   node publicaciones/build.mjs comentario -> la de comentarios en grupos de Facebook
 // Usa las capturas de video/shots y las fuentes y logos de video/assets.
@@ -1001,17 +1002,232 @@ const P13 = [
   </div>`,
 ];
 
+// ---------------------------------------------------------------- 7
+/** Rama de acebo: dos hojas y tres frutos. */
+const holly = (size) => `<svg viewBox="-60 -34 120 60" style="width:${size}px;display:block;overflow:visible">
+  <path d="M-4 0 C-14 -14 -30 -10 -38 -22 C-40 -14 -50 -12 -56 -8 C-48 -2 -50 6 -46 12 C-34 4 -18 10 -4 0Z" fill="#4f7a5a"/>
+  <path d="M4 0 C14 -14 30 -10 38 -22 C40 -14 50 -12 56 -8 C48 -2 50 6 46 12 C34 4 18 10 4 0Z" fill="#3f6a4c"/>
+  <path d="M-4 0 C-20 -4 -34 -6 -44 -8 M4 0 C20 -4 34 -6 44 -8" stroke="rgba(255,255,255,.35)" stroke-width="1.5" fill="none"/>
+  <circle cx="-8" cy="4" r="8" fill="#b8324a"/><circle cx="8" cy="4" r="8" fill="#a82840"/><circle cx="0" cy="-8" r="8" fill="#c43a52"/>
+  <circle cx="-10" cy="1" r="2.4" fill="rgba(255,255,255,.55)"/><circle cx="-2" cy="-11" r="2.4" fill="rgba(255,255,255,.55)"/></svg>`;
+
+/** Fuegos artificiales: rayos dorados alrededor de un centro. */
+const firework = (size, color = '#dfa33f', rays = 14) => `<svg viewBox="-50 -50 100 100" style="width:${size}px;display:block">
+  ${Array.from({ length: rays }, (_, i) => {
+    const a = (i * 2 * Math.PI) / rays, c = Math.cos(a), s = Math.sin(a);
+    return `<line x1="${(c * 14).toFixed(1)}" y1="${(s * 14).toFixed(1)}" x2="${(c * 40).toFixed(1)}" y2="${(s * 40).toFixed(1)}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${(c * 46).toFixed(1)}" cy="${(s * 46).toFixed(1)}" r="2.6" fill="${color}"/>`;
+  }).join('')}</svg>`;
+
+/** Destellos dorados repartidos por el fondo (semilla fija para que salgan siempre igual). */
+function sparkles(h, seed = 3, n = 26, avoid = [0, 0]) {
+  let s = seed; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  return Array.from({ length: n }, () => {
+    const size = 14 + rnd() * 26;
+    const x = rnd() * 1040, y = rnd() * (h - 40);
+    if (y > avoid[0] && y < avoid[1] && x > 180 && x < 900) {
+      return '';
+    }
+    return `<span style="position:absolute;left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;font-size:${size.toFixed(0)}px;color:var(--gold);opacity:${(0.25 + rnd() * 0.55).toFixed(2)}">✦</span>`;
+  }).join('');
+}
+
+/** La fecha como en las invitaciones: día de la semana | número | mes y año. */
+const dateBlock = (weekday, day, month, ink) => `<div style="display:flex;align-items:center;justify-content:center;gap:30px;margin-top:34px">
+  <span style="font-size:24px;letter-spacing:.24em;font-weight:600;padding:12px 0;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);width:190px;text-align:center">${weekday}</span>
+  <span class="serif" style="font-size:118px;line-height:.9;color:${ink};font-variant-numeric:lining-nums">${day}</span>
+  <span style="font-size:24px;letter-spacing:.24em;font-weight:600;padding:12px 0;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);width:190px;text-align:center">${month}</span>
+</div>`;
+
+const detail7 = (emo, label, text) => `<div style="display:flex;gap:22px;align-items:flex-start;padding:20px 0;border-top:1px solid rgba(223,163,63,.35);text-align:left">
+  <span class="emo" style="font-size:38px;line-height:1.1">${emo}</span>
+  <div><div style="font-size:20px;letter-spacing:.2em;font-weight:600;color:var(--gold-deep)">${label}</div>
+  <div style="font-size:30px;font-weight:500;line-height:1.3;margin-top:6px">${text}</div></div></div>`;
+
+/** La tarjeta de felicitación: el fondo, la tarjeta de invitación y el logo. Se ajusta a 1350 o 1920 de alto. */
+function greeting7(h, { dark, card }) {
+  const tall = h > 1500;
+  return `<div class="slide dark" style="${dark}">
+    ${sparkles(h, tall ? 5 : 3, tall ? 34 : 26, tall ? [1380, 1600] : [1140, 1260])}
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${tall ? 80 : 44}px;padding:${tall ? '120px 0 150px' : '60px 0 70px'}">
+      ${card}
+      <div style="display:flex;flex-direction:column;align-items:center;gap:${tall ? 22 : 14}px">
+        <img src="${LOGO_DARK}" style="height:${tall ? 74 : 58}px">
+        ${tall ? '<div style="font-size:26px;color:var(--gold-pale);font-weight:500;letter-spacing:.08em">Invitaciones digitales para cada celebración</div>' : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+const christmasCard = `<div style="position:relative;width:860px;padding:64px 70px 40px;background:var(--ivory);color:var(--ink);border-radius:10px;text-align:center;box-shadow:0 40px 80px -20px rgba(0,0,0,.6)">
+  <div style="position:absolute;inset:18px;border:2px solid var(--gold);border-radius:4px;pointer-events:none"></div>
+  <div style="position:absolute;inset:28px;border:1px solid rgba(223,163,63,.5);border-radius:2px;pointer-events:none"></div>
+  <div style="display:flex;justify-content:center">${holly(170)}</div>
+  <div class="eyebrow" style="margin-top:26px;font-size:22px">Con todo nuestro cariño</div>
+  <p style="font-size:30px;font-weight:500;color:var(--muted);margin-top:16px">El equipo de Convite te invita a celebrar</p>
+  <div class="script" style="font-size:132px;line-height:1.15;color:var(--plum);margin-top:6px;white-space:nowrap">Feliz Navidad</div>
+  ${dateBlock('JUEVES', '24', 'DIC · 2026', 'var(--rose)')}
+  <div style="margin-top:38px">
+    ${detail7('📍', 'LUGAR', 'Donde estén los tuyos')}
+    ${detail7('🧣', 'VESTIMENTA', 'Suéter navideño opcional, abrazo obligatorio')}
+    ${detail7('💌', 'CONFIRMACIÓN', 'No hace falta: tu lugar en la mesa ya está apartado')}
+  </div>
+</div>`;
+
+const newYearCard = `<div style="position:relative;width:860px;padding:60px 70px 40px;background:linear-gradient(180deg,#2a1a2b 0%,#1d121e 100%);color:var(--ivory);border-radius:10px;text-align:center;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(223,163,63,.4)">
+  <div style="position:absolute;inset:18px;border:2px solid var(--gold);border-radius:4px;pointer-events:none"></div>
+  <div style="position:absolute;inset:28px;border:1px solid rgba(223,163,63,.45);border-radius:2px;pointer-events:none"></div>
+  <div style="position:absolute;left:60px;top:50px;opacity:.9">${firework(120)}</div>
+  <div style="position:absolute;right:66px;top:120px;opacity:.75">${firework(90, '#f7e9cc', 12)}</div>
+  <div class="eyebrow" style="margin-top:30px;font-size:22px">Te invitamos a recibir el</div>
+  <div class="serif" style="font-size:210px;line-height:.9;color:var(--gold);margin-top:10px;font-variant-numeric:lining-nums">2027</div>
+  <div class="script" style="font-size:96px;line-height:1;color:var(--ivory);margin-top:4px">Feliz Año Nuevo</div>
+  ${dateBlock('JUEVES', '31', 'DIC · 2026', 'var(--ivory)')}
+  <div style="margin-top:38px;--gold-deep:#dfa33f">
+    ${detail7('🍇', '11:59 P. M.', 'Las 12 uvas, un deseo por cada una')}
+    ${detail7('🥂', '12:00 A. M.', 'Abrazos para todos')}
+    ${detail7('✨', 'VESTIMENTA', 'Algo rojo para el amor o amarillo para la abundancia')}
+  </div>
+</div>`;
+
+const XMAS_BG = 'background:radial-gradient(110% 70% at 50% 25%, #5a3a5c 0%, var(--plum) 40%, var(--ink) 100%)';
+const NY_BG = 'background:radial-gradient(100% 60% at 50% 20%, #4a2c4c 0%, #2a1a2b 55%, #140b14 100%)';
+const P7 = [greeting7(1350, { dark: XMAS_BG, card: christmasCard }), greeting7(1350, { dark: NY_BG, card: newYearCard })];
+const P7_STORY = [greeting7(1920, { dark: XMAS_BG, card: christmasCard }), greeting7(1920, { dark: NY_BG, card: newYearCard })];
+
+// ---------------------------------------------------------------- 15
+/** Una regla: qué no hacer, por qué y qué hacer mejor, con su dibujo al centro. */
+function rule15(n, title, why, better, visual, scale = 1.3) {
+  const visualTop = title.length > 26 ? 600 : 520;
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${n + 1} / 9</div>
+    <div style="position:absolute;top:116px;left:96px;right:96px">
+      <div style="display:flex;align-items:center;gap:24px">
+        <span class="badge" style="background:var(--rose);color:#fff">${n}</span>
+        <div class="eyebrow" style="color:var(--rose)">Nunca</div>
+      </div>
+      <h2 class="serif" style="font-size:84px;line-height:1;margin-top:28px">${title}</h2>
+      <p style="font-size:31px;line-height:1.36;color:var(--muted);font-weight:500;margin-top:20px">${why}</p>
+    </div>
+    <div style="position:absolute;top:${visualTop}px;left:96px;right:96px;height:${1030 - visualTop}px;display:flex;align-items:center;justify-content:center"><div style="transform:scale(${scale})">${visual}</div></div>
+    <div class="card" style="position:absolute;left:96px;right:96px;bottom:96px;padding:30px 36px;display:flex;gap:22px;align-items:flex-start;border-left:10px solid #2f8f5b">
+      <span style="flex:none;width:50px;height:50px;border-radius:50%;background:#2f8f5b;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">✓</span>
+      <p style="font-size:31px;line-height:1.34;font-weight:500"><b>Mejor:</b> ${better}</p>
+    </div>
+  </div>`;
+}
+
+/** Tache rosa sobre cualquier dibujo. */
+const cross = (style = '') => `<div style="position:absolute;width:110px;height:110px;border-radius:50%;background:var(--rose);color:#fff;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:700;box-shadow:0 14px 28px -10px rgba(184,76,116,.7);${style}">✕</div>`;
+
+const RULES15 = [
+  ['Llevar a alguien sin avisar', 'Si la invitación dice 2 lugares, son 2. Cada lugar extra es un platillo, una silla y una cuenta que alguien ya hizo.',
+    'pregunta antes si puedes llevar a alguien y, si te dicen que no, no insistas.',
+    `<div style="position:relative">
+      <div class="card" style="width:560px;padding:40px 44px;text-align:center;transform:rotate(-3deg);background:var(--ivory);border:2px solid rgba(223,163,63,.55)">
+        <div style="font-size:22px;letter-spacing:.24em;color:var(--gold-deep);font-weight:600">PASE DE ENTRADA</div>
+        <div class="script" style="font-size:70px;line-height:1.1;margin-top:8px">Familia Pérez</div>
+        <div style="font-size:30px;font-weight:600;margin-top:10px">2 lugares <span class="emo">👫</span></div>
+      </div>
+      <div class="pill" style="position:absolute;right:-90px;top:-36px;background:#fff;box-shadow:0 14px 30px -10px rgba(42,26,43,.4);transform:rotate(8deg);font-size:34px">+3 <span class="emo">😬</span></div>
+      ${cross('right:-40px;bottom:-40px')}
+    </div>`],
+  ['Dejar la confirmación en visto', 'Los anfitriones cierran la lista con el salón y pagan por persona. Tu “ahorita le contesto” les cuesta.',
+    'contesta antes de la fecha límite, aunque sea para decir que no puedes ir.',
+    `<div style="position:relative;width:640px;padding:30px;border-radius:30px;background:#efe6da">
+      ${chat2('¿Nos confirmas antes del viernes? <span class="emo">💛</span>', { mine: true, time: 'Lun 9:02' })}
+      <div style="text-align:right;font-size:22px;font-weight:600;color:#34a7e0;margin-top:8px">Visto <span class="emo">👀</span></div>
+      ${chip2('5 días después')}
+      <div style="text-align:center;font-size:30px;color:var(--muted);font-weight:500;margin-top:12px">…</div>
+      ${cross('right:-50px;top:-50px')}
+    </div>`],
+  ['Confirmar y no llegar', 'Tu silla, tu platillo y tu recuerdo se quedan esperándote toda la noche.',
+    'si algo cambia, avisa en cuanto lo sepas, aunque sea el mismo día.',
+    `<div style="position:relative;display:flex;flex-direction:column;align-items:center">
+      <div class="card" style="padding:16px 30px;font-size:26px;font-weight:600;transform:rotate(-4deg);margin-bottom:-14px;z-index:2">Mesa 4 · Fam. Ramírez</div>
+      <div class="emo" style="font-size:230px;line-height:1;filter:saturate(.9)">🪑</div>
+      <div class="emo" style="position:absolute;right:-110px;top:20px;font-size:110px;opacity:.85">👻</div>
+    </div>`],
+  ['Llegar tarde a la ceremonia', 'La entrada, los votos y el brindis pasan una sola vez. No se repiten porque apenas llegaste.',
+    'llega 15 minutos antes y, si vas tarde, entra sin hacer ruido.',
+    `<div style="position:relative;display:flex;gap:40px;align-items:center">
+      <div class="card" style="padding:30px 40px;text-align:center">
+        <div style="font-size:22px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600">CEREMONIA</div>
+        <div class="serif" style="font-size:96px;line-height:1;margin-top:8px;font-variant-numeric:lining-nums">6:00</div>
+        <div style="font-size:24px;color:var(--muted);font-weight:600">P. M.</div>
+      </div>
+      <div style="font-size:60px;color:var(--gold-deep)">→</div>
+      <div class="card" style="position:relative;padding:30px 40px;text-align:center;background:#f3dbe4">
+        <div style="font-size:22px;letter-spacing:.2em;color:var(--rose);font-weight:600">TÚ LLEGAS</div>
+        <div class="serif" style="font-size:96px;line-height:1;margin-top:8px;color:var(--rose);font-variant-numeric:lining-nums">6:47</div>
+        <div style="font-size:24px;color:var(--rose);font-weight:600">P. M. <span class="emo">🏃</span></div>
+      </div>
+    </div>`],
+  ['Ir de blanco a una boda', 'El blanco es de la novia, y en unos XV el color del vestido es de la quinceañera. No compitas en sus fotos.',
+    'revisa el código de vestimenta de la invitación y, si tienes duda, pregunta.',
+    `<div style="position:relative;display:flex;gap:44px;align-items:flex-end">
+      ${[['#ffffff', true], ['#4a2c4c', false], ['#5aa58f', false], ['#dfa33f', false]].map(([c, no]) => `<div style="position:relative;text-align:center">
+        <div style="width:150px;height:210px;border-radius:70px 70px 20px 20px;background:${c};box-shadow:0 0 0 4px #fff,0 18px 34px -12px rgba(42,26,43,.45)"></div>
+        ${no ? cross('left:20px;top:50px') : ''}</div>`).join('')}
+    </div>`, 1.15],
+  ['Vivir la ceremonia detrás del celular', 'Los festejados contrataron fotógrafo. Ellos quieren ver caras, no 80 pantallas.',
+    'guarda el celular en los momentos importantes y no subas fotos antes que los festejados.',
+    `<div style="position:relative;display:flex;align-items:flex-end;gap:10px">
+      ${[0, 1, 2, 3, 4].map((i) => `<div class="emo" style="font-size:120px;line-height:1;transform:rotate(${(i - 2) * 6}deg) translateY(${Math.abs(i - 2) * 22}px)">📱</div>`).join('')}
+      ${cross('right:-30px;top:-60px')}
+    </div>`, 1.15],
+  ['Llevarte el centro de mesa', 'Muchas veces es rentado o ya tiene dueño: los festejados lo regalan a quien ellos eligen.',
+    'pregunta antes de llevártelo. Si te lo regalan, ¡disfrútalo!',
+    `<div style="position:relative;display:flex;align-items:center;gap:30px">
+      <div class="emo" style="font-size:210px;line-height:1">💐</div>
+      <div class="emo" style="font-size:150px;line-height:1;transform:rotate(-8deg)">🏃</div>
+      ${cross('left:120px;top:-30px')}
+    </div>`],
+];
+
+const P15 = [
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Etiqueta del invitado</div>
+      <h1 class="serif" style="font-size:118px;line-height:.95;margin-top:30px">Lo que <span style="color:var(--gold)">nunca</span> debes hacer en una fiesta</h1>
+      <p style="font-size:36px;font-weight:500;margin-top:28px;color:var(--gold-pale)">Bodas · XV años · Bautizos · Cumpleaños</p>
+    </div>
+    <div class="card" style="position:absolute;left:110px;top:760px;width:560px;padding:20px 36px 26px;transform:rotate(-4deg);color:var(--ink)">
+      ${['Llevar a alguien sin avisar', 'Dejar la confirmación en visto', 'Llegar tarde a la ceremonia'].map((t, i) => `<div style="display:flex;align-items:center;gap:18px;padding:16px 0;font-size:29px;font-weight:600;${i < 2 ? 'border-bottom:1px solid rgba(223,163,63,.3)' : ''}">
+        <span style="flex:none;width:44px;height:44px;border-radius:50%;background:#f3dbe4;color:var(--rose);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">✕</span>${t}</div>`).join('')}
+    </div>
+    <div class="emo" style="position:absolute;right:120px;top:740px;font-size:170px;transform:rotate(10deg)">🙅</div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Desliza →</div>
+  </div>`,
+  ...RULES15.map(([title, why, better, visual, scale], i) => rule15(i + 1, title, why, better, visual, scale)),
+  `<div class="slide dark"><div class="frame"></div>
+    <div style="position:absolute;top:170px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y tú…</div>
+      <h2 class="serif" style="font-size:100px;line-height:1;margin-top:20px">¿cuál has visto más?</h2>
+    </div>
+    <div style="position:absolute;top:560px;left:0;right:0;display:flex;justify-content:center;gap:20px">
+      ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<span class="badge" style="background:transparent;border:3px solid var(--gold);width:96px;height:96px;font-size:46px">${n}</span>`).join('')}
+    </div>
+    <div style="position:absolute;top:760px;left:96px;right:96px;text-align:center;font-size:40px;line-height:1.4;font-weight:500">
+      Comenta el número <span class="emo">👇</span><br><span style="color:var(--gold)">Y mándasela a quien la necesita…</span><br>sin decir nada <span class="emo">🤭</span>
+    </div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:110px;height:110px">
+  </div>`,
+];
+
 // ---------------------------------------------------------------- render
 const SETS = {
   1: { w: 1080, h: 1350, slides: P1, dir: '01-carrusel-checklist-posada' },
   2: { w: 1080, h: 1350, slides: P2, dir: '02-meme-grupo-familiar' },
   3: { w: 1080, h: 1350, slides: P3, dir: '03-carrusel-quien-lleva-que' },
   5: { w: 1080, h: 1350, slides: P5, dir: '05-imagen-tipos-de-invitados' },
+  7: { w: 1080, h: 1350, slides: P7, dir: '07-imagen-felicitaciones' },
+  '7-historia': { w: 1080, h: 1920, slides: P7_STORY, dir: '07-imagen-felicitaciones/historia' },
   9: { w: 1080, h: 1350, slides: P9, dir: '09-carrusel-cuando-enviar' },
   10: { w: 1080, h: 1350, slides: P10, dir: '10-carrusel-pedir-confirmacion' },
   12: { w: 1080, h: 1920, slides: P12, dir: '12-historias-encuesta' },
   13: { w: 1080, h: 1350, slides: P13, dir: '13-meme-lista-de-invitados' },
   14: { w: 1080, h: 1350, slides: P14, dir: '14-carrusel-tematicas-xv' },
+  15: { w: 1080, h: 1350, slides: P15, dir: '15-carrusel-etiqueta-del-invitado' },
   16: { w: 1080, h: 1350, slides: P16, dir: '16-carrusel-digital-vs-papel' },
   19: { w: 1080, h: 1350, slides: P19, dir: '19-carrusel-plantillas' },
   20: { w: 1080, h: 1920, slides: P20, dir: '20-historias-preguntas' },
