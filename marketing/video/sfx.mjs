@@ -26,6 +26,9 @@ const SOUNDS = {
   tap: ['0.4*sin(2*PI*1600*t)*exp(-90*t)', 0.06],
   ding: ['0.25*(sin(2*PI*1318.5*t)+0.6*sin(2*PI*1975.5*t))*exp(-6*t)*(1-exp(-300*t))', 0.8],
   whoosh: ['0.35*(random(0)*2-1)*sin(PI*t/0.45)', 0.45],
+  // El bip del lector de QR y el obturador de una cámara (dos chasquidos de ruido)
+  beep: ['0.28*sin(2*PI*1760*t)*(1-exp(-400*t))*exp(-9*t)', 0.22],
+  shutter: ['0.55*(random(0)*2-1)*(exp(-70*t)+0.8*gte(t\\,0.08)*exp(-70*(t-0.08)))', 0.24],
   chime: ['0.16*(sin(2*PI*1568*t)+0.8*sin(2*PI*2093*t)+0.6*sin(2*PI*2637*t)+0.4*sin(2*PI*3136*t))*exp(-4.5*t)*(1-exp(-400*t))', 1.2],
 };
 const dir = mkdtempSync(join(tmpdir(), 'sfx-'));

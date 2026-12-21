@@ -16,6 +16,7 @@
 #   ./build.sh playlist -> video 6, "Elige tu XV por tu playlist" (06 - playlist-xv.mp4)
 #   ./build.sh tipos    -> video 9, "Tipos de invitado en una posada" (09 - tipos-posada.mp4), con assets/happy-christmas.mp3
 #   ./build.sh anfitrion -> video 10, "¿Qué tipo de anfitrión eres?" (10 - anfitrion.mp4), con assets/kids-music.mp3
+#   ./build.sh galeria  -> video 11, "La galería en vivo explicada" (11 - galeria-en-vivo.mp4), con assets/dance-upbeat-pop.mp3
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 #   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
@@ -204,6 +205,12 @@ if [[ "$QUIERO" == tipos ]]; then
   efectos_y_musica tipos-posada.html "09 - tipos-posada" assets/happy-christmas.mp3 0.02 -4dB
 fi
 
+if [[ "$QUIERO" == galeria ]]; then
+  # Video 11, "La galería en vivo explicada": QR, foto y muro.
+  # dance-upbeat-pop.mp3 (120 BPM) entra en 14.03 s, en un tiempo: dos segundos de subida bajo el gancho y la banda
+  # completa en el segundo 2 del video, cuando aparece el QR.
+  efectos_y_musica galeria.html "11 - galeria-en-vivo" assets/dance-upbeat-pop.mp3 14.03 -5dB
+fi
 if [[ "$QUIERO" == anfitrion ]]; then
   # Video 10, "¿Qué tipo de anfitrión eres?": tres preguntas con cuenta de 3 segundos y el resultado.
   # kids-music.mp3 (100 BPM) entra en 17.0 s, donde arranca la parte con toda la banda, en un tiempo fuerte.
