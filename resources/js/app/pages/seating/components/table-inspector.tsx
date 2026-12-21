@@ -32,6 +32,7 @@ import type {
     SeatingTableOptions,
     TableShape,
 } from '@/types';
+import { MetersInput } from './meters-input';
 
 /** A guest sitting at the table, with the index of their assignment. */
 export type SeatedRow = {
@@ -217,33 +218,19 @@ export default function TableInspector({
                                         ? 'Ancho (m)'
                                         : 'Largo (m)'}
                                 </Label>
-                                <Input
+                                <MetersInput
                                     id={`table-${dimension}`}
-                                    type="number"
                                     min={1}
                                     max={20}
                                     step={0.5}
                                     value={
-                                        (table.options[dimension] ??
-                                            fixture[dimension]) / 100
+                                        table.options[dimension] ??
+                                        fixture[dimension]
                                     }
                                     onFocus={onEditStart}
-                                    onChange={(event) =>
+                                    onCommit={(centimetres) =>
                                         setOption(
-                                            {
-                                                [dimension]: Math.round(
-                                                    Math.min(
-                                                        20,
-                                                        Math.max(
-                                                            1,
-                                                            Number(
-                                                                event.target
-                                                                    .value,
-                                                            ) || 1,
-                                                        ),
-                                                    ) * 100,
-                                                ),
-                                            },
+                                            { [dimension]: centimetres },
                                             false,
                                         )
                                     }

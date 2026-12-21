@@ -30,7 +30,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ArrangeOptions, SeatingLayout, SeatingMode } from '@/lib/seating';
@@ -64,6 +63,7 @@ import type {
     TableShape,
 } from '@/types';
 import GuestPanel from './guest-panel';
+import { MetersInput } from './meters-input';
 import SeatingCanvas from './seating-canvas';
 import ShapeRail from './shape-rail';
 import type { SeatedRow } from './table-inspector';
@@ -848,14 +848,11 @@ export default function SeatingEditor({
               })
         : [];
 
-    const setRoom = (dimension: keyof SeatingRoom, meters: number) =>
+    const setRoom = (dimension: keyof SeatingRoom, centimetres: number) =>
         change(
             (current) => ({
                 ...current,
-                room: {
-                    ...current.room,
-                    [dimension]: Math.round(Math.min(100, Math.max(5, meters || 5)) * 100),
-                },
+                room: { ...current.room, [dimension]: centimetres },
             }),
             false,
         );
@@ -1100,16 +1097,15 @@ export default function SeatingEditor({
                                             <Label htmlFor={`room-${dimension}`}>
                                                 {dimension === 'width' ? 'Ancho (m)' : 'Largo (m)'}
                                             </Label>
-                                            <Input
+                                            <MetersInput
                                                 id={`room-${dimension}`}
-                                                type="number"
                                                 min={5}
                                                 max={100}
                                                 step={1}
-                                                value={plan.room[dimension] / 100}
+                                                value={plan.room[dimension]}
                                                 onFocus={remember}
-                                                onChange={(event) =>
-                                                    setRoom(dimension, Number(event.target.value))
+                                                onCommit={(centimetres) =>
+                                                    setRoom(dimension, centimetres)
                                                 }
                                             />
                                         </div>
