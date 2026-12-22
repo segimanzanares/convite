@@ -157,11 +157,17 @@ class Partner extends Model
     }
 
     /**
-     * The short link the partner shares (e.g. convite.mx/a/ANAPLANNER), which redirects to landingUrl().
+     * The link the partner shares: a reseller's own site (e.g. anaplanner.convite.mx), or else their short link on
+     * Convite's site (e.g. convite.mx/a/ANAPLANNER), which redirects to landingUrl(). Built for Convite's host, not
+     * the request's, so a partner's panel on their site shows the same link.
      */
     public function link(): string
     {
-        return route('partners.link', ['code' => $this->code]);
+        $sites = app(SiteService::class);
+
+        return $this->hasSite()
+            ? $sites->url($this, '')
+            : $sites->route(null, 'partners.link', ['code' => $this->code]);
     }
 
     /**

@@ -52,6 +52,7 @@ class DashboardController extends Controller
             'partner' => [
                 ...$partner->only(['name', 'code', 'commission_type', 'commission_percent', 'discount_percent']),
                 'link' => $partner->link(),
+                'has_site' => $partner->hasSite(),
             ],
             'summary' => $this->partners->summarize($partner),
             'sales' => PartnerSaleResource::collection(

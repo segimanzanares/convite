@@ -67,6 +67,8 @@ export default function PartnerShow({
     const summary = partner.summary;
     const owed = Number(summary?.commission_earned ?? 0);
     const isReseller = partner.commission_type === "resale";
+    // An active reseller shares their own site (see App\Models\Partner::link)
+    const hasSite = isReseller && partner.is_active;
 
     const downloadQr = () => {
         const link = document.createElement("a");
@@ -173,21 +175,31 @@ export default function PartnerShow({
                     />
                     <div className="min-w-0 flex-1 space-y-3">
                         <div>
-                            <h2 className="font-medium">Su enlace</h2>
-                            <p className="text-muted-foreground text-sm">
-                                Para su bio, sus historias o impreso como QR.
-                                Quien entre con él ve{" "}
-                                {partner.discount_percent > 0
-                                    ? `su ${partner.discount_percent}% de descuento`
-                                    : "la página"}{" "}
-                                y su código{" "}
-                                <span className="font-mono font-semibold">
-                                    {partner.code}
-                                </span>{" "}
-                                va en el mensaje de WhatsApp; la visita se
-                                cuenta en Google Analytics con el medio
-                                «aliado».
-                            </p>
+                            <h2 className="font-medium">
+                                {hasSite ? "Su sitio" : "Su enlace"}
+                            </h2>
+                            {hasSite ? (
+                                <p className="text-muted-foreground text-sm">
+                                    Para su bio, sus historias o impreso como
+                                    QR. Muestra sus precios, con su marca, y sus
+                                    mensajes de WhatsApp le llegan a su número.
+                                </p>
+                            ) : (
+                                <p className="text-muted-foreground text-sm">
+                                    Para su bio, sus historias o impreso como
+                                    QR. Quien entre con él ve{" "}
+                                    {partner.discount_percent > 0
+                                        ? `su ${partner.discount_percent}% de descuento`
+                                        : "la página"}{" "}
+                                    y su código{" "}
+                                    <span className="font-mono font-semibold">
+                                        {partner.code}
+                                    </span>{" "}
+                                    va en el mensaje de WhatsApp; la visita se
+                                    cuenta en Google Analytics con el medio
+                                    «aliado».
+                                </p>
+                            )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <code className="bg-muted max-w-full truncate rounded px-2 py-1 text-xs">
@@ -214,9 +226,11 @@ export default function PartnerShow({
                                 Descargar QR
                             </Button>
                         </div>
-                        <p className="text-muted-foreground text-xs break-all">
-                            Lleva a {landingUrl}
-                        </p>
+                        {!hasSite && (
+                            <p className="text-muted-foreground text-xs break-all">
+                                Lleva a {landingUrl}
+                            </p>
+                        )}
                     </div>
                 </section>
 

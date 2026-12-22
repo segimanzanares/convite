@@ -369,6 +369,19 @@ it('makes the reseller the responsible party of the legal pages on their site', 
             ->where('meta.title', 'Términos y condiciones - Ana Planner'));
 });
 
+it('gives a reseller their site to share, and the other partners their short link', function () {
+    $reseller = Partner::factory()->reseller()->create(['code' => 'ANA']);
+    $partner = Partner::factory()->create(['code' => 'LUIS']);
+
+    $this->actingAs(User::factory()->partner($reseller)->create())
+        ->get(app(SiteService::class)->route($reseller, 'dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('partner.link', onSite($reseller, ''))->where('partner.has_site', true));
+
+    $this->actingAs(User::factory()->partner($partner)->create())
+        ->get(app(SiteService::class)->route(null, 'dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('partner.link', onSite(null, '/a/LUIS'))->where('partner.has_site', false));
+});
+
 it('names the reseller in their panel', function () {
     $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
 

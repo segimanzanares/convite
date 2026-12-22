@@ -20,7 +20,10 @@ type Props = {
         | 'commission_percent'
         | 'discount_percent'
         | 'link'
-    >;
+    > & {
+        /** An active reseller shares their own site rather than a short link. */
+        has_site: boolean;
+    };
     summary: PartnerSummary;
     sales: PartnerSale[];
 };
@@ -49,17 +52,25 @@ export default function PartnerDashboard({ partner, summary, sales }: Props) {
 
                 <section className="border-sidebar-border/70 dark:border-sidebar-border space-y-3 rounded-xl border p-4">
                     <div>
-                        <h2 className="font-medium">Tu enlace</h2>
+                        <h2 className="font-medium">
+                            {partner.has_site ? 'Tu sitio' : 'Tu enlace'}
+                        </h2>
                         <p className="text-muted-foreground text-sm">
-                            Compártelo para que tus clientes lleguen con tu
-                            código{' '}
-                            <span className="font-mono font-semibold">
-                                {partner.code}
-                            </span>
-                            {!isReseller &&
-                                partner.discount_percent > 0 &&
-                                ` y su ${partner.discount_percent}% de descuento`}
-                            .
+                            {partner.has_site ? (
+                                'Compártelo con tus clientes: muestra tus precios, con tu marca, y sus mensajes de WhatsApp te llegan a ti.'
+                            ) : (
+                                <>
+                                    Compártelo para que tus clientes lleguen con
+                                    tu código{' '}
+                                    <span className="font-mono font-semibold">
+                                        {partner.code}
+                                    </span>
+                                    {!isReseller &&
+                                        partner.discount_percent > 0 &&
+                                        ` y su ${partner.discount_percent}% de descuento`}
+                                    .
+                                </>
+                            )}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
