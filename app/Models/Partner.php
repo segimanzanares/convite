@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CommissionType;
 use App\Enums\PartnerKind;
 use Database\Factories\PartnerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,8 +14,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * An "aliado": a wedding planner, influencer, venue... who sends clients to Convite through their link and earns a
- * commission on each order they bring (see Order::commissionStatus()).
+ * An "aliado": a wedding planner, influencer, venue... who sends clients to Convite through their link. They earn a
+ * commission on each order they bring (see Order::commissionStatus()), or resell Convite at their own price and keep
+ * the difference (see CommissionType).
  *
  * @property int $id
  * @property string $name
@@ -22,14 +24,15 @@ use Illuminate\Support\Str;
  * @property string|null $phone
  * @property string|null $email
  * @property string $code
- * @property string $commission_percent
+ * @property CommissionType $commission_type
+ * @property string|null $commission_percent
  * @property int $discount_percent
  * @property bool $is_active
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'kind', 'phone', 'email', 'code', 'commission_percent', 'discount_percent', 'is_active', 'notes'])]
+#[Fillable(['name', 'kind', 'phone', 'email', 'code', 'commission_type', 'commission_percent', 'discount_percent', 'is_active', 'notes'])]
 class Partner extends Model
 {
     /** @use HasFactory<PartnerFactory> */
@@ -60,10 +63,19 @@ class Partner extends Model
     {
         return [
             'kind' => PartnerKind::class,
+            'commission_type' => CommissionType::class,
             'commission_percent' => 'decimal:2',
             'discount_percent' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Whether the partner sells at their own price and charges their clients, instead of earning a commission.
+     */
+    public function isReseller(): bool
+    {
+        return $this->commission_type === CommissionType::Resale;
     }
 
     /**

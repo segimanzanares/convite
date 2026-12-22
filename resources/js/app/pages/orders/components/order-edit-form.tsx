@@ -129,6 +129,8 @@ export default function OrderEditForm({
                             source={order.source}
                             referralCode={order.referrer?.referral_code}
                             partnerId={order.partner_id}
+                            commissionType={order.commission_type}
+                            partnerPrice={order.partner_price}
                             partners={partners}
                             allowReferral={
                                 referralsEnabled || order.source === 'referral'

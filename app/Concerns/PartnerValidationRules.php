@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Enums\CommissionType;
 use App\Enums\PartnerKind;
 use App\Models\Partner;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -30,8 +31,10 @@ trait PartnerValidationRules
                 'max:'.Partner::CODE_MAX_LENGTH,
                 Rule::unique(Partner::class)->ignore($partner),
             ],
-            'commission_percent' => ['required', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
-            'discount_percent' => ['required', 'integer', 'min:0', 'max:100'],
+            'commission_type' => ['required', Rule::enum(CommissionType::class)],
+            // A reseller sets their own prices, so they earn no percent and offer no discount
+            'commission_percent' => ['exclude_if:commission_type,resale', 'required', 'numeric', 'min:0', 'max:100', 'decimal:0,2'],
+            'discount_percent' => ['exclude_if:commission_type,resale', 'required', 'integer', 'min:0', 'max:100'],
             'is_active' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

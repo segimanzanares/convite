@@ -65,6 +65,18 @@ trait OrderValidationRules
                     }
                 },
             ],
+            // What a reselling partner charged their client, never below what Convite charges them
+            'partner_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:99999999.99',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_numeric($this->input('price')) && (float) $value < (float) $this->input('price')) {
+                        $fail(__('The partner\'s price cannot be below the price Convite charges them.'));
+                    }
+                },
+            ],
         ];
     }
 

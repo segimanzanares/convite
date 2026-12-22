@@ -10,7 +10,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { orderSourceLabels } from '@/lib/labels';
-import type { OrderSource, PartnerOption } from '@/types';
+import type { CommissionType, OrderSource, PartnerOption } from '@/types';
 
 const NO_SOURCE = 'none';
 const NO_PARTNER = 'none';
@@ -21,12 +21,15 @@ const NO_PARTNER = 'none';
  * referral program is off, the referral option is left out unless the order already is one. A partner's
  * recommendation asks which partner ("aliado"), whose code arrives in the client's first WhatsApp message when they
  * came through the partner's link; a vendor outside the program may be left without one, and then no commission is
- * owed.
+ * owed. A reseller ("Reventa") charges their client their own price, which the form records next to the order's price
+ * (what Convite charges them). An order keeps the commission type it was assigned with while it keeps its partner.
  */
 export default function OrderSourceFields({
     source: initialSource = null,
     referralCode = '',
     partnerId: initialPartnerId = null,
+    commissionType: initialCommissionType = null,
+    partnerPrice = null,
     allowReferral,
     partners,
     errors,
@@ -34,14 +37,27 @@ export default function OrderSourceFields({
     source?: OrderSource | null;
     referralCode?: string;
     partnerId?: number | null;
+    /** The order's own commission type, kept while it keeps its partner. */
+    commissionType?: CommissionType | null;
+    partnerPrice?: string | null;
     allowReferral: boolean;
     partners: PartnerOption[];
-    errors: Partial<Record<'source' | 'referral_code' | 'partner_id', string>>;
+    errors: Partial<
+        Record<
+            'source' | 'referral_code' | 'partner_id' | 'partner_price',
+            string
+        >
+    >;
 }) {
     const [source, setSource] = useState<string>(initialSource ?? NO_SOURCE);
     const [partnerId, setPartnerId] = useState<string>(
         initialPartnerId ? String(initialPartnerId) : NO_PARTNER,
     );
+    const commissionType =
+        initialCommissionType && partnerId === String(initialPartnerId)
+            ? initialCommissionType
+            : partners.find((partner) => String(partner.id) === partnerId)
+                  ?.commission_type;
 
     return (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -97,7 +113,10 @@ export default function OrderSourceFields({
                 <div className="grid min-w-0 gap-2">
                     <Label htmlFor="partner_id">Aliado</Label>
                     <Select value={partnerId} onValueChange={setPartnerId}>
-                        <SelectTrigger id="partner_id" className="w-full min-w-0">
+                        <SelectTrigger
+                            id="partner_id"
+                            className="w-full min-w-0"
+                        >
                             <SelectValue className="min-w-0" />
                         </SelectTrigger>
                         <SelectContent>
@@ -113,6 +132,8 @@ export default function OrderSourceFields({
                                 >
                                     <span className="truncate">
                                         {partner.name} · {partner.code}
+                                        {partner.commission_type === 'resale' &&
+                                            ' · reventa'}
                                         {!partner.is_active && ' (inactivo)'}
                                     </span>
                                 </SelectItem>
@@ -125,6 +146,28 @@ export default function OrderSourceFields({
                         value={partnerId === NO_PARTNER ? '' : partnerId}
                     />
                     <InputError message={errors.partner_id} />
+                </div>
+            )}
+
+            {source === 'partner' && commissionType === 'resale' && (
+                <div className="grid min-w-0 gap-2 sm:col-span-2">
+                    <Label htmlFor="partner_price">
+                        Precio que cobra el aliado
+                    </Label>
+                    <Input
+                        id="partner_price"
+                        name="partner_price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        defaultValue={partnerPrice ?? undefined}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                        Lo que le cobra a su cliente. El precio de la
+                        contratación es lo que Convite le cobra al aliado, y la
+                        diferencia es su ganancia.
+                    </p>
+                    <InputError message={errors.partner_price} />
                 </div>
             )}
         </div>

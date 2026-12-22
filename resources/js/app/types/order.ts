@@ -1,6 +1,6 @@
 import type { Client } from './client';
 import type { Invitation } from './invitation';
-import type { CommissionStatus, Partner } from './partner';
+import type { CommissionStatus, CommissionType, Partner } from './partner';
 import type { PlanFeature, PlanSnapshot, PlanType } from './plan';
 
 export type OrderStatus = 'quoted' | 'active' | 'delivered' | 'archived';
@@ -69,12 +69,18 @@ export type Order = {
     partner_id: number | null;
     /** Only sent on the order page. */
     partner?: Pick<Partner, 'id' | 'name' | 'code'> | null;
-    /** The partner's percent when they were assigned. */
+    /** The partner's commission type when they were assigned; null without a partner. */
+    commission_type: CommissionType | null;
+    /** The partner's percent when they were assigned; null for a resale. */
     commission_percent: string | null;
     commission_amount: string | null;
     /** Only sent when the payments sum was loaded; null without a partner. */
     commission_status?: CommissionStatus | null;
     commission_paid_at: string | null;
+    /** What a reselling partner charged their client. The order's price is what Convite charges the partner. */
+    partner_price: string | null;
+    /** What the reselling partner keeps, once their price is recorded. */
+    partner_margin: string | null;
     /** Only sent when the payments sum was loaded. */
     amount_paid?: string;
     balance?: string;

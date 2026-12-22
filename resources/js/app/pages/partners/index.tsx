@@ -1,5 +1,11 @@
 import { Form, Head, Link, router } from "@inertiajs/react";
-import { EyeIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon } from "lucide-react";
+import {
+    EyeIcon,
+    PencilIcon,
+    PlusIcon,
+    SearchIcon,
+    TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import {
     create,
@@ -137,6 +143,13 @@ export default function PartnersIndex({
     );
 }
 
+/** A reseller earns no percent: they keep the difference with their own prices. */
+function commissionLabel(partner: Partner): string {
+    return partner.commission_type === "resale"
+        ? "Reventa"
+        : `${Number(partner.commission_percent)}%`;
+}
+
 /** On small screens the code, commission and sales collapse under the name and the actions into a menu. */
 function PartnerRow({ partner }: { partner: Partner }) {
     const query = useListQuery(LIST_QUERY);
@@ -170,7 +183,7 @@ function PartnerRow({ partner }: { partner: Partner }) {
                     {partnerKindLabels[partner.kind]}
                     <span className="md:hidden">
                         {" · "}
-                        {partner.code} · {Number(partner.commission_percent)}% ·{" "}
+                        {partner.code} · {commissionLabel(partner)} ·{" "}
                         {salesCount} {salesCount === 1 ? "venta" : "ventas"}
                     </span>
                 </div>
@@ -179,7 +192,7 @@ function PartnerRow({ partner }: { partner: Partner }) {
                 {partner.code}
             </td>
             <td className="text-muted-foreground hidden px-4 py-3 md:table-cell">
-                {Number(partner.commission_percent)}%
+                {commissionLabel(partner)}
                 {partner.discount_percent > 0 && (
                     <div className="text-xs">
                         {partner.discount_percent}% de descuento a sus clientes

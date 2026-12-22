@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CommissionStatus;
+use App\Enums\CommissionType;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Models\Client;
@@ -40,6 +41,7 @@ it('creates a partner with a code made from their name when none is typed', func
         ->post(route('admin.partners.store'), [
             'name' => 'Ana Planner',
             'kind' => 'wedding_planner',
+            'commission_type' => 'percent',
             'commission_percent' => '12.5',
             'discount_percent' => '5',
             'is_active' => '1',
@@ -51,6 +53,24 @@ it('creates a partner with a code made from their name when none is typed', func
         ->commission_percent->toBe('12.50')
         ->discount_percent->toBe(5)
         ->is_active->toBeTrue();
+});
+
+it('creates a reseller without a commission percent or a discount for their clients', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.partners.store'), [
+            'name' => 'Ana Planner',
+            'kind' => 'wedding_planner',
+            'commission_type' => 'resale',
+            'commission_percent' => '12.5',
+            'discount_percent' => '5',
+            'is_active' => '1',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Partner::sole())
+        ->commission_type->toBe(CommissionType::Resale)
+        ->commission_percent->toBeNull()
+        ->discount_percent->toBe(0);
 });
 
 it('keeps partner codes unique regardless of case', function () {
@@ -150,6 +170,80 @@ it('keeps the commission percent of an order when the partner\'s percent changes
     expect($order->refresh())
         ->commission_percent->toBe('15.00')
         ->commissionAmount()->toBe('180.00');
+});
+
+it('assigns a reseller to an order with the price they charged their client, owing no commission', function () {
+    $partner = Partner::factory()->reseller()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.clients.orders.store', Client::factory()->create()), [
+            'plan_id' => Plan::factory()->create()->id,
+            'price' => '1500',
+            'source' => 'partner',
+            'partner_id' => $partner->id,
+            'partner_price' => '2000',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Order::sole())
+        ->commission_type->toBe(CommissionType::Resale)
+        ->commission_percent->toBeNull()
+        ->partner_price->toBe('2000.00')
+        ->partnerMargin()->toBe('500.00')
+        ->commissionAmount()->toBeNull()
+        ->commissionStatus()->toBeNull();
+});
+
+it('refuses a reseller price below what Convite charges them', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.clients.orders.store', Client::factory()->create()), [
+            'plan_id' => Plan::factory()->create()->id,
+            'price' => '1500',
+            'source' => 'partner',
+            'partner_id' => Partner::factory()->reseller()->create()->id,
+            'partner_price' => '1499.99',
+        ])
+        ->assertSessionHasErrors(['partner_price' => 'El precio del aliado no puede ser menor al que Convite le cobra.']);
+
+    expect(Order::count())->toBe(0);
+});
+
+it('keeps no partner price on an order of a partner who earns a commission', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.clients.orders.store', Client::factory()->create()), [
+            'plan_id' => Plan::factory()->create()->id,
+            'price' => '1500',
+            'source' => 'partner',
+            'partner_id' => Partner::factory()->create()->id,
+            'partner_price' => '2000',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Order::sole())
+        ->commission_type->toBe(CommissionType::Percent)
+        ->partner_price->toBeNull()
+        ->partnerMargin()->toBeNull();
+});
+
+it('keeps the commission type of an order when the partner\'s type changes later', function () {
+    $partner = Partner::factory()->reseller()->create();
+    $order = partnerOrder($partner, attributes: ['commission_type' => CommissionType::Resale, 'commission_percent' => null, 'partner_price' => '1200.00']);
+    $partner->update(['commission_type' => CommissionType::Percent, 'commission_percent' => '15.00']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.orders.update', $order), [
+            'price' => '1000',
+            'status' => $order->status->value,
+            'source' => 'partner',
+            'partner_id' => $partner->id,
+            'partner_price' => '1300',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($order->refresh())
+        ->commission_type->toBe(CommissionType::Resale)
+        ->commission_percent->toBeNull()
+        ->partner_price->toBe('1300.00');
 });
 
 it('lets a vendor recommendation go without a partner, owing no commission', function () {
@@ -292,8 +386,33 @@ it('sums up the partner\'s sales and commissions, leaving quotes out', function 
                 'commission_pending' => '150.00',
                 'commission_earned' => '150.00',
                 'commission_paid' => '150.00',
+                'resale_total' => '0.00',
+                'margin_total' => '0.00',
+                'balance_due' => '700.00',
             ])
             ->has('orders', 4));
+});
+
+it('sums up what a reseller charged, their margin and what they still owe Convite', function () {
+    $partner = Partner::factory()->reseller()->create();
+    $resale = ['commission_type' => CommissionType::Resale, 'commission_percent' => null];
+    partnerOrder($partner, '1000', [...$resale, 'partner_price' => '1500.00']);
+    partnerOrder($partner, '400', [...$resale, 'partner_price' => '1200.00']);
+    partnerOrder($partner, '0', $resale);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.partners.show', $partner))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('partner.summary', [
+                'sales_count' => 3,
+                'sales_total' => '3000.00',
+                'commission_pending' => '0.00',
+                'commission_earned' => '0.00',
+                'commission_paid' => '0.00',
+                'resale_total' => '2700.00',
+                'margin_total' => '700.00',
+                'balance_due' => '1600.00',
+            ]));
 });
 
 it('sends the short link to the landing page with the partner\'s code and UTM parameters', function () {

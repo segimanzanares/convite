@@ -206,6 +206,36 @@ export default function OrderShow({
                     )}
                 </section>
 
+                {order.partner && order.commission_type === 'resale' && (
+                    <section className="space-y-3">
+                        <Heading
+                            variant="small"
+                            title="Reventa del aliado"
+                            description="El aliado le cobra a su cliente su propio precio; el de esta contratación es lo que Convite le cobra a él."
+                        />
+                        <div className="flex flex-wrap items-center gap-3 text-sm">
+                            {order.partner_price === null ? (
+                                <span className="text-muted-foreground">
+                                    Sin el precio del aliado registrado; se
+                                    captura al editar la contratación.
+                                </span>
+                            ) : (
+                                <>
+                                    <span className="font-semibold">
+                                        {formatMoney(order.partner_margin ?? 0)}{' '}
+                                        de ganancia
+                                    </span>
+                                    <span className="text-muted-foreground">
+                                        Cobró {formatMoney(order.partner_price)}{' '}
+                                        a su cliente; Convite le cobra{' '}
+                                        {formatMoney(order.price)}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                    </section>
+                )}
+
                 {order.partner && order.commission_status && (
                     <section className="space-y-3">
                         <Heading

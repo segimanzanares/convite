@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CommissionStatus;
+use App\Enums\CommissionType;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\PlanFeature;
@@ -29,14 +30,16 @@ use Illuminate\Support\Carbon;
  * @property OrderSource|null $source
  * @property int|null $referrer_client_id
  * @property int|null $partner_id
+ * @property CommissionType|null $commission_type
  * @property string|null $commission_percent
  * @property Carbon|null $commission_paid_at
+ * @property string|null $partner_price
  * @property string|null $notes
  * @property string|null $payments_sum_amount
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['client_id', 'plan_id', 'price', 'plan_snapshot', 'extras', 'status', 'source', 'referrer_client_id', 'partner_id', 'commission_percent', 'commission_paid_at', 'notes'])]
+#[Fillable(['client_id', 'plan_id', 'price', 'plan_snapshot', 'extras', 'status', 'source', 'referrer_client_id', 'partner_id', 'commission_type', 'commission_percent', 'commission_paid_at', 'partner_price', 'notes'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -55,8 +58,10 @@ class Order extends Model
             'extras' => 'array',
             'status' => OrderStatus::class,
             'source' => OrderSource::class,
+            'commission_type' => CommissionType::class,
             'commission_percent' => 'decimal:2',
             'commission_paid_at' => 'datetime',
+            'partner_price' => 'decimal:2',
         ];
     }
 
@@ -183,11 +188,33 @@ class Order extends Model
     }
 
     /**
-     * The partner's commission on the order's price, or null when no partner brought it.
+     * Whether a partner resold the order at their own price: they charged the client and Convite charges them the
+     * order's price.
+     */
+    public function isResale(): bool
+    {
+        return $this->partner_id !== null && $this->commission_type === CommissionType::Resale;
+    }
+
+    /**
+     * What a reselling partner keeps: what they charged their client minus the order's price. Null for other orders
+     * and while their price is not recorded.
+     */
+    public function partnerMargin(): ?string
+    {
+        if (! $this->isResale() || $this->partner_price === null) {
+            return null;
+        }
+
+        return number_format((float) $this->partner_price - (float) $this->price, 2, '.', '');
+    }
+
+    /**
+     * The partner's commission on the order's price, or null when no partner brought it or they resold it.
      */
     public function commissionAmount(): ?string
     {
-        if ($this->partner_id === null || $this->commission_percent === null) {
+        if ($this->partner_id === null || $this->isResale() || $this->commission_percent === null) {
             return null;
         }
 
@@ -196,12 +223,12 @@ class Order extends Model
 
     /**
      * Where the partner's commission stands: owed once the order is paid in full, until it is marked as paid. Null
-     * when no partner brought the order.
+     * when no partner brought the order, or they resold it.
      */
     public function commissionStatus(): ?CommissionStatus
     {
         return match (true) {
-            $this->partner_id === null => null,
+            $this->partner_id === null, $this->isResale() => null,
             $this->commission_paid_at !== null => CommissionStatus::Paid,
             $this->isPaidInFull() => CommissionStatus::Earned,
             default => CommissionStatus::Pending,

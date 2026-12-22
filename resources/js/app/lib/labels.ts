@@ -1,5 +1,6 @@
 import type {
     CommissionStatus,
+    CommissionType,
     InvitationKind,
     InvitationStatus,
     OrderSource,
@@ -76,6 +77,11 @@ export const partnerKindLabels: Record<PartnerKind, string> = {
     venue: 'Salón o jardín',
     photographer: 'Fotógrafo',
     other: 'Otro',
+};
+
+export const commissionTypeLabels: Record<CommissionType, string> = {
+    percent: 'Comisión por porcentaje',
+    resale: 'Reventa',
 };
 
 export const commissionStatusLabels: Record<CommissionStatus, string> = {

@@ -113,6 +113,7 @@
     "Partner deleted.": "Aliado eliminado.",
     "The partner has orders, so it cannot be deleted. Deactivate it instead.": "El aliado tiene contrataciones, así que no se puede eliminar. Desactívalo en su lugar.",
     "The partner is no longer active.": "El aliado ya no está activo.",
+    "The partner's price cannot be below the price Convite charges them.": "El precio del aliado no puede ser menor al que Convite le cobra.",
     "Only web invitations take extras.": "Solo las invitaciones web llevan extras.",
     "The plan already includes this extra.": "El plan ya incluye este extra.",
     "This extra requires a plan with the guest list.": "Este extra requiere un plan con lista de invitados.",

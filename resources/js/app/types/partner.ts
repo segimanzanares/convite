@@ -2,6 +2,12 @@
 export type PartnerKind =
     "wedding_planner" | "influencer" | "venue" | "photographer" | "other";
 
+/**
+ * How a partner earns (App\Enums\CommissionType): a percent of each order, or reselling at their own price and
+ * keeping the difference.
+ */
+export type CommissionType = "percent" | "resale";
+
 /** Where a partner's commission on an order stands (App\Enums\CommissionStatus). */
 export type CommissionStatus = "pending" | "earned" | "paid";
 
@@ -14,6 +20,12 @@ export type PartnerSummary = {
     /** Owed to the partner: their orders are paid in full. */
     commission_earned: string;
     commission_paid: string;
+    /** What a reseller's clients were charged, on the orders whose price was recorded. */
+    resale_total: string;
+    /** What a reseller keeps: what they charged minus the orders' price. */
+    margin_total: string;
+    /** What is still to be paid on the orders: by a reseller, what they owe Convite. */
+    balance_due: string;
 };
 
 /** An "aliado" who brings clients for a commission. */
@@ -24,7 +36,9 @@ export type Partner = {
     phone: string | null;
     email: string | null;
     code: string;
-    commission_percent: string;
+    commission_type: CommissionType;
+    /** Null for resellers. */
+    commission_percent: string | null;
     discount_percent: number;
     is_active: boolean;
     notes: string | null;
@@ -38,4 +52,7 @@ export type Partner = {
 };
 
 /** A partner as offered by the order forms. */
-export type PartnerOption = Pick<Partner, "id" | "name" | "code" | "is_active">;
+export type PartnerOption = Pick<
+    Partner,
+    "id" | "name" | "code" | "commission_type" | "is_active"
+>;

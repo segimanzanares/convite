@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CommissionStatus;
+use App\Enums\CommissionType;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Partner;
@@ -57,7 +58,7 @@ class PartnerService
             ->where('is_active', true)
             ->when($order?->partner_id, fn ($query, int $partnerId) => $query->orWhere('id', $partnerId))
             ->orderBy('name')
-            ->get(['id', 'name', 'code', 'is_active']);
+            ->get(['id', 'name', 'code', 'commission_type', 'is_active']);
     }
 
     /**
@@ -65,7 +66,7 @@ class PartnerService
      */
     public function create(array $data): Partner
     {
-        return Partner::create($data);
+        return Partner::create($this->withCommissionType($data));
     }
 
     /**
@@ -75,9 +76,24 @@ class PartnerService
      */
     public function update(Partner $partner, array $data): Partner
     {
-        $partner->update($data);
+        $partner->update($this->withCommissionType($data));
 
         return $partner;
+    }
+
+    /**
+     * A reseller earns no commission percent and offers no discount: they set their own prices.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withCommissionType(array $data): array
+    {
+        if (($data['commission_type'] ?? null) !== CommissionType::Resale->value) {
+            return $data;
+        }
+
+        return [...$data, 'commission_percent' => null, 'discount_percent' => 0];
     }
 
     /**
@@ -102,10 +118,11 @@ class PartnerService
     }
 
     /**
-     * What the partner's orders add up to. Quotes are not sales yet, so they are left out. Expects the orders loaded
-     * with their payments sum.
+     * What the partner's orders add up to. Quotes are not sales yet, so they are left out. Resold orders earn no
+     * commission: what their clients paid the partner and the partner's margin add up instead, and the balance is what
+     * the partner still owes Convite. Expects the orders loaded with their payments sum.
      *
-     * @return array{sales_count: int, sales_total: string, commission_pending: string, commission_earned: string, commission_paid: string}
+     * @return array{sales_count: int, sales_total: string, commission_pending: string, commission_earned: string, commission_paid: string, resale_total: string, margin_total: string, balance_due: string}
      */
     public function summarize(Partner $partner): array
     {
@@ -120,6 +137,9 @@ class PartnerService
             'commission_pending' => $commissionsIn(CommissionStatus::Pending),
             'commission_earned' => $commissionsIn(CommissionStatus::Earned),
             'commission_paid' => $commissionsIn(CommissionStatus::Paid),
+            'resale_total' => $this->money($sales->sum(fn (Order $order) => $order->isResale() ? (float) $order->partner_price : 0)),
+            'margin_total' => $this->money($sales->sum(fn (Order $order) => (float) $order->partnerMargin())),
+            'balance_due' => $this->money($sales->sum(fn (Order $order) => (float) $order->balance())),
         ];
     }
 

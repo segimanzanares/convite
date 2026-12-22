@@ -44,6 +44,7 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
     const qrRef = useRef<HTMLCanvasElement>(null);
     const summary = partner.summary;
     const owed = Number(summary?.commission_earned ?? 0);
+    const isReseller = partner.commission_type === "resale";
 
     const downloadQr = () => {
         const link = document.createElement("a");
@@ -85,8 +86,9 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                                 </Badge>
                             )}
                             <Badge variant="outline">
-                                {Number(partner.commission_percent)}% de
-                                comisión
+                                {isReseller
+                                    ? "Reventa: vende a su propio precio"
+                                    : `${Number(partner.commission_percent)}% de comisión`}
                             </Badge>
                             {partner.discount_percent > 0 && (
                                 <Badge variant="outline">
@@ -169,60 +171,90 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                     </div>
                 </section>
 
-                <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard
-                        label="Ventas"
-                        value={summary?.sales_count ?? 0}
-                        hint={`${formatMoney(summary?.sales_total ?? 0)} vendidos`}
-                    />
-                    <StatCard
-                        label="Comisión pendiente"
-                        value={formatMoney(summary?.commission_pending ?? 0)}
-                        hint="De contrataciones aún no liquidadas"
-                    />
-                    <StatCard
-                        label="Por pagar"
-                        value={formatMoney(owed)}
-                        hint={
-                            owed > 0 ? (
-                                <ConfirmDialog
-                                    trigger={
-                                        <button
-                                            type="button"
-                                            className="text-foreground inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
-                                        >
-                                            <HandCoinsIcon className="size-3" />
-                                            Marcar todo como pagado
-                                        </button>
-                                    }
-                                    title="¿Marcar todas sus comisiones como pagadas?"
-                                    description={`Registra que ya se le pagaron ${formatMoney(owed)} al aliado.`}
-                                    confirmLabel="Marcar pagadas"
-                                    onConfirm={onPayEarned}
-                                />
-                            ) : (
-                                "De contrataciones ya liquidadas"
-                            )
-                        }
-                    />
-                    <StatCard
-                        label="Pagada"
-                        value={formatMoney(summary?.commission_paid ?? 0)}
-                    />
-                </dl>
+                {isReseller ? (
+                    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <StatCard
+                            label="Ventas"
+                            value={summary?.sales_count ?? 0}
+                            hint={`${formatMoney(summary?.sales_total ?? 0)} que le cobra Convite`}
+                        />
+                        <StatCard
+                            label="Cobrado a sus clientes"
+                            value={formatMoney(summary?.resale_total ?? 0)}
+                            hint="De las contrataciones con su precio registrado"
+                        />
+                        <StatCard
+                            label="Su ganancia"
+                            value={formatMoney(summary?.margin_total ?? 0)}
+                        />
+                        <StatCard
+                            label="Saldo por cobrarle"
+                            value={formatMoney(summary?.balance_due ?? 0)}
+                            hint="Lo que aún debe a Convite"
+                        />
+                    </dl>
+                ) : (
+                    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <StatCard
+                            label="Ventas"
+                            value={summary?.sales_count ?? 0}
+                            hint={`${formatMoney(summary?.sales_total ?? 0)} vendidos`}
+                        />
+                        <StatCard
+                            label="Comisión pendiente"
+                            value={formatMoney(
+                                summary?.commission_pending ?? 0,
+                            )}
+                            hint="De contrataciones aún no liquidadas"
+                        />
+                        <StatCard
+                            label="Por pagar"
+                            value={formatMoney(owed)}
+                            hint={
+                                owed > 0 ? (
+                                    <ConfirmDialog
+                                        trigger={
+                                            <button
+                                                type="button"
+                                                className="text-foreground inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline"
+                                            >
+                                                <HandCoinsIcon className="size-3" />
+                                                Marcar todo como pagado
+                                            </button>
+                                        }
+                                        title="¿Marcar todas sus comisiones como pagadas?"
+                                        description={`Registra que ya se le pagaron ${formatMoney(owed)} al aliado.`}
+                                        confirmLabel="Marcar pagadas"
+                                        onConfirm={onPayEarned}
+                                    />
+                                ) : (
+                                    "De contrataciones ya liquidadas"
+                                )
+                            }
+                        />
+                        <StatCard
+                            label="Pagada"
+                            value={formatMoney(summary?.commission_paid ?? 0)}
+                        />
+                    </dl>
+                )}
 
                 <section className="space-y-4">
                     <Heading
                         variant="small"
                         title="Contrataciones"
-                        description="Se ligan al aliado desde la contratación, en «¿Cómo nos conoció?». La comisión se le paga cuando el cliente liquida."
+                        description={
+                            isReseller
+                                ? "Se ligan al aliado desde la contratación, en «¿Cómo nos conoció?». Su precio es lo que Convite le cobra; él le cobra a su cliente el suyo."
+                                : "Se ligan al aliado desde la contratación, en «¿Cómo nos conoció?». La comisión se le paga cuando el cliente liquida."
+                        }
                     />
 
                     <DataTable
                         columns={[
                             "Cliente",
                             { label: "Precio", desktop: true },
-                            "Comisión",
+                            isReseller ? "Su ganancia" : "Comisión",
                             { label: "Estado", desktop: true },
                             "",
                         ]}
@@ -254,15 +286,26 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                                     </div>
                                 </td>
                                 <td className="px-2 py-3 md:px-4">
-                                    <span className="font-medium whitespace-nowrap">
-                                        {formatMoney(
-                                            order.commission_amount ?? 0,
-                                        )}
-                                    </span>
-                                    <span className="text-muted-foreground text-xs">
-                                        {" "}
-                                        ({Number(order.commission_percent)}%)
-                                    </span>
+                                    {order.commission_type === "resale" ? (
+                                        <OrderMargin order={order} />
+                                    ) : (
+                                        <>
+                                            <span className="font-medium whitespace-nowrap">
+                                                {formatMoney(
+                                                    order.commission_amount ??
+                                                        0,
+                                                )}
+                                            </span>
+                                            <span className="text-muted-foreground text-xs">
+                                                {" "}
+                                                (
+                                                {Number(
+                                                    order.commission_percent,
+                                                )}
+                                                %)
+                                            </span>
+                                        </>
+                                    )}
                                     {order.commission_status && (
                                         <div>
                                             <Badge
@@ -301,6 +344,28 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                         ))}
                     </DataTable>
                 </section>
+            </div>
+        </>
+    );
+}
+
+/** What a reseller keeps on an order: what they charged their client minus the order's price. */
+function OrderMargin({ order }: { order: Order }) {
+    if (order.partner_margin === null) {
+        return (
+            <span className="text-muted-foreground text-xs">
+                Sin su precio registrado
+            </span>
+        );
+    }
+
+    return (
+        <>
+            <span className="font-medium whitespace-nowrap">
+                {formatMoney(order.partner_margin)}
+            </span>
+            <div className="text-muted-foreground text-xs">
+                Cobró {formatMoney(order.partner_price ?? 0)}
             </div>
         </>
     );

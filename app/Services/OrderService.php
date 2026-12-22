@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CommissionType;
 use App\Enums\InvitationKind;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
@@ -155,8 +156,9 @@ class OrderService
     }
 
     /**
-     * Only orders from a partner keep one. Assigning a partner, or another one, copies their current commission percent
-     * to the order; keeping the same partner keeps the percent and payment it already had.
+     * Only orders from a partner keep one. Assigning a partner, or another one, copies their current commission type
+     * and percent to the order; keeping the same partner keeps the ones and the payment it already had. Only resold
+     * orders keep the price the partner charged their client.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -164,7 +166,7 @@ class OrderService
     private function withPartner(array $data, ?Order $order = null): array
     {
         if (! array_key_exists('source', $data)) {
-            unset($data['partner_id']);
+            unset($data['partner_id'], $data['partner_price']);
 
             return $data;
         }
@@ -174,15 +176,29 @@ class OrderService
             : null;
 
         if ($partnerId !== null && $partnerId === $order?->partner_id) {
-            return [...$data, 'partner_id' => $partnerId];
+            return $this->withPartnerPrice([...$data, 'partner_id' => $partnerId], $order->commission_type);
         }
 
-        return [
+        $partner = $partnerId === null ? null : Partner::findOrFail($partnerId);
+
+        return $this->withPartnerPrice([
             ...$data,
             'partner_id' => $partnerId,
-            'commission_percent' => $partnerId === null ? null : Partner::findOrFail($partnerId)->commission_percent,
+            'commission_type' => $partner?->commission_type,
+            'commission_percent' => $partner?->isReseller() ? null : $partner?->commission_percent,
             'commission_paid_at' => null,
-        ];
+        ], $partner?->commission_type);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withPartnerPrice(array $data, ?CommissionType $commissionType): array
+    {
+        $isResale = $commissionType === CommissionType::Resale && filled($data['partner_price'] ?? null);
+
+        return [...$data, 'partner_price' => $isResale ? $data['partner_price'] : null];
     }
 
     /**

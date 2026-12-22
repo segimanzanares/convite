@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CommissionType;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\PlanFeature;
@@ -90,8 +91,9 @@ it('lists the commissions owed to each partner, for orders paid in full', functi
     $partnerOrder($ana, '1000');
     $partnerOrder($ana, '1000', ['commission_percent' => '20.00']);
     $partnerOrder($luis, '1000');
-    // Not owed: not paid in full, already paid to the partner, or a quote
+    // Not owed: not paid in full, already paid to the partner, a quote, or resold by the partner
     $partnerOrder($luis, '999');
+    $partnerOrder($luis, '1000', ['commission_type' => CommissionType::Resale, 'commission_percent' => null]);
     $partnerOrder($luis, '1000', ['commission_paid_at' => now()]);
     $partnerOrder($luis, '1000', ['status' => OrderStatus::Quoted]);
 

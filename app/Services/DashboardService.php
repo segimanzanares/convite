@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CommissionType;
 use App\Enums\InvitationStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PlanFeature;
@@ -123,6 +124,8 @@ class DashboardService
     {
         return Order::query()
             ->whereNotNull('partner_id')
+            // Resold orders earn no commission
+            ->where(fn (Builder $query) => $query->whereNull('commission_type')->orWhere('commission_type', '!=', CommissionType::Resale))
             ->whereNull('commission_paid_at')
             ->where('status', '!=', OrderStatus::Quoted)
             ->where('price', '>', 0)

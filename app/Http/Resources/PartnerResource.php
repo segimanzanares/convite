@@ -26,6 +26,7 @@ class PartnerResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'code' => $this->code,
+            'commission_type' => $this->commission_type,
             'commission_percent' => $this->commission_percent,
             'discount_percent' => $this->discount_percent,
             'is_active' => $this->is_active,
