@@ -31,6 +31,7 @@ class PartnerResource extends JsonResource
             'discount_percent' => $this->discount_percent,
             'is_active' => $this->is_active,
             'notes' => $this->notes,
+            'logo_url' => $this->logoUrl(),
             'link' => $this->link(),
             'orders_count' => $this->whenCounted('orders'),
             'summary' => $this->whenLoaded('orders', fn () => app(PartnerService::class)->summarize($this->resource)),

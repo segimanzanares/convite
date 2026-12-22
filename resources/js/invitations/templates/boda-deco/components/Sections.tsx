@@ -1,17 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus, MapPin, Navigation, TriangleAlert } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Lightbox } from '../../../components/gallery/Lightbox';
 import type { HonorGroup } from '../../../components/xv/HonorSection';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass, cn } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { ColorSwatchData, DressCodeData, GalleryImage, ProgramItem, Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { Champagne, DecoDivider, DecoFrame, Sparkles, Sunburst } from './DecoArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The display font of the titles, also passed to the shared sections. */
 export const TITLE = 'font-poiret font-normal';
@@ -379,8 +377,6 @@ interface FooterProps {
 
 /** The last toast: a sunburst rising, the coupes clinking, the closing words and the names. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark deco-glow relative overflow-hidden px-5 pt-20 pb-28 text-center">
       <Sunburst className="absolute bottom-0 left-1/2 w-[min(700px,140vw)] -translate-x-1/2 opacity-15" />
@@ -394,10 +390,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
       {dateLabel && <p className="relative mt-4 text-sm tracking-[0.35em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
       {tagline && <p className="relative mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
       <DecoDivider className="relative mx-auto mt-12 w-40" />
-      <p className="relative mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-      <Link href={conviteUrl} className="relative mx-auto mt-2 block w-fit">
-        <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-      </Link>
+      <SiteCredit labelClassName="relative mt-6 text-xs text-(--muted-foreground)" linkClassName="relative mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
     </footer>
   );
 }

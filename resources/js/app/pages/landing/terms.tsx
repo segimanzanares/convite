@@ -1,15 +1,19 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { DELIVERY_TIME } from '@/lib/services';
 import { landing, services } from '@/routes';
 import { privacy } from '@/routes/legal';
 import { ContactChannels, LegalPage } from './components/legal-page';
 import { days, useLegalProps } from './use-legal-props';
+import { useSiteName } from './use-site-name';
 import type { LegalSection } from './use-legal-props';
 import { useWhatsappLeadTracking } from './use-whatsapp-link';
 
 export function TermsPage() {
     useWhatsappLeadTracking();
     const { legal, retention } = useLegalProps();
+    // Convite, or on a partner's site the partner, who sells the service there under these same terms
+    const brand = useSiteName();
+    const isPartnerSite = usePage().props.site !== null;
 
     const sections: LegalSection[] = [
         {
@@ -18,7 +22,7 @@ export function TermsPage() {
             content: (
                 <>
                     <p>
-                        Convite diseña y publica <strong>invitaciones digitales</strong> para bodas, XV años, bautizos, baby showers,
+                        {brand} diseña y publica <strong>invitaciones digitales</strong> para bodas, XV años, bautizos, baby showers,
                         revelaciones de género, cumpleaños y otros eventos. Cada invitación tiene su propio enlace, listo para
                         compartirse por WhatsApp, redes sociales o correo, y muestra la información que el Cliente nos proporciona
                         (nombres, fecha, lugares, programa, fotos, música, entre otros).
@@ -44,7 +48,7 @@ export function TermsPage() {
             content: (
                 <>
                     <p>
-                        La contratación se hace por WhatsApp u otro medio de contacto directo. Convite envía una cotización con el
+                        La contratación se hace por WhatsApp u otro medio de contacto directo. {brand} envía una cotización con el
                         plan o servicio, su precio y las condiciones de pago; el pedido queda contratado cuando el Cliente la acepta
                         y realiza el primer pago acordado.
                     </p>
@@ -57,8 +61,10 @@ export function TermsPage() {
                             cosa por escrito.
                         </li>
                         <li>
-                            Los descuentos (por ejemplo, por recomendación de otro cliente o de un aliado de Convite) se aplican sobre
-                            el precio al cotizar, no son acumulables entre sí salvo que se indique lo contrario, y Convite puede
+                            Los descuentos
+                            {!isPartnerSite && ' (por ejemplo, por recomendación de otro cliente o de un aliado de Convite)'} se
+                            aplican sobre
+                            el precio al cotizar, no son acumulables entre sí salvo que se indique lo contrario, y {brand} puede
                             modificar o terminar estos programas en cualquier momento sin afectar los pedidos ya contratados.
                         </li>
                     </ul>
@@ -88,7 +94,7 @@ export function TermsPage() {
                         </li>
                     </ul>
                     <p>
-                        Si el Cliente no tiene una canción con licencia para usarse, podemos sugerirle una alternativa. Convite no
+                        Si el Cliente no tiene una canción con licencia para usarse, podemos sugerirle una alternativa. {brand} no
                         se hace responsable por reclamaciones de terceros derivadas de los materiales que el Cliente proporcione.
                     </p>
                 </>
@@ -110,7 +116,7 @@ export function TermsPage() {
                             adicionales, o los que impliquen un rediseño, pueden cotizarse por separado.
                         </li>
                         <li>
-                            Después de publicada, corregimos sin costo los errores atribuibles a Convite. Los cambios de información que
+                            Después de publicada, corregimos sin costo los errores atribuibles a {brand}. Los cambios de información que
                             el Cliente solicite (por ejemplo, un cambio de lugar u horario) se atienden en la medida de lo posible.
                         </li>
                         <li>
@@ -135,7 +141,7 @@ export function TermsPage() {
                         </li>
                         <li>Una vez entregada o publicada la invitación, o entregado el servicio adicional, no hay reembolsos.</li>
                         <li>
-                            Si Convite no pudiera entregar el pedido por causas que le sean imputables, reembolsará íntegramente lo
+                            Si {brand} no pudiera entregar el pedido por causas que le sean imputables, reembolsará íntegramente lo
                             pagado.
                         </li>
                         <li>
@@ -152,7 +158,7 @@ export function TermsPage() {
             content: (
                 <>
                     <p>
-                        La invitación permanece en línea al menos hasta la fecha del evento. Después, Convite puede retirarla y
+                        La invitación permanece en línea al menos hasta la fecha del evento. Después, {brand} puede retirarla y
                         eliminar su información de acuerdo con estos plazos:
                     </p>
                     <ul>
@@ -183,7 +189,7 @@ export function TermsPage() {
             content: (
                 <>
                     <p>
-                        Los planes con lista de invitados o confirmación en línea incluyen una cuenta en el panel de Convite. El
+                        Los planes con lista de invitados o confirmación en línea incluyen una cuenta en el panel de {brand}. El
                         Cliente es responsable de mantener la confidencialidad de su contraseña y de las acciones realizadas con su
                         cuenta, y puede activar la verificación en dos pasos desde su perfil.
                     </p>
@@ -206,7 +212,7 @@ export function TermsPage() {
                     </p>
                     <p>
                         El Cliente puede revisar, ocultar o eliminar las fotos y los mensajes que comparten sus invitados, y elegir
-                        que se publiquen solo después de aprobarlos. Convite puede retirar cualquier contenido que contravenga estos
+                        que se publiquen solo después de aprobarlos. {brand} puede retirar cualquier contenido que contravenga estos
                         términos o la ley, y suspender el servicio en caso de uso indebido.
                     </p>
                 </>
@@ -218,8 +224,9 @@ export function TermsPage() {
             content: (
                 <>
                     <p>
-                        Los diseños, ilustraciones, código y demás elementos de las plantillas de Convite son propiedad de{' '}
-                        {legal.name}. Al contratar, el Cliente obtiene una licencia para usar su invitación y los imprimibles
+                        Los diseños, ilustraciones, código y demás elementos de las plantillas{' '}
+                        {isPartnerSite ? 'son propiedad de sus titulares' : <>de Convite son propiedad de {legal.name}</>}. Al
+                        contratar, el Cliente obtiene una licencia para usar su invitación y los imprimibles
                         únicamente para su evento; no puede copiarlos, revenderlos ni usarlos para otros eventos o clientes.
                     </p>
                     <p>
@@ -227,8 +234,9 @@ export function TermsPage() {
                         materiales del Cliente siguen siendo suyos.
                     </p>
                     <p>
-                        Toda invitación incluye al pie la leyenda «Hecho con cariño en Convite» con un enlace a nuestro sitio.
-                        Convite solo mostrará una invitación de un cliente como ejemplo de su trabajo con la autorización de este.
+                        Toda invitación incluye al pie la leyenda «Hecho con cariño {isPartnerSite ? 'por' : 'en'} {brand}» con un enlace
+                        a nuestro sitio.
+                        {brand} solo mostrará una invitación de un cliente como ejemplo de su trabajo con la autorización de este.
                     </p>
                 </>
             ),
@@ -241,11 +249,11 @@ export function TermsPage() {
                     <p>
                         Hacemos lo posible por que las invitaciones estén disponibles en todo momento, pero el servicio depende de
                         internet, de proveedores de alojamiento y de servicios de terceros (como WhatsApp, Google Maps o el correo
-                        electrónico) que no controlamos. Convite no es responsable por fallas de esos servicios, de la conexión o de
+                        electrónico) que no controlamos. {brand} no es responsable por fallas de esos servicios, de la conexión o de
                         los dispositivos de los invitados, ni por la organización, realización o cancelación del evento.
                     </p>
                     <p>
-                        En cualquier caso, la responsabilidad de Convite frente al Cliente se limita al monto pagado por el pedido de
+                        En cualquier caso, la responsabilidad de {brand} frente al Cliente se limita al monto pagado por el pedido de
                         que se trate.
                     </p>
                 </>
@@ -266,7 +274,7 @@ export function TermsPage() {
             title: 'Modificaciones',
             content: (
                 <p>
-                    Convite puede actualizar estos términos. La versión vigente es la publicada en esta página, con su fecha de
+                    {brand} puede actualizar estos términos. La versión vigente es la publicada en esta página, con su fecha de
                     actualización. Los pedidos contratados se rigen por los términos vigentes al momento de su contratación.
                 </p>
             ),
@@ -278,7 +286,7 @@ export function TermsPage() {
                 <p>
                     Estos términos se rigen por las leyes de los Estados Unidos Mexicanos, incluida la Ley Federal de Protección al
                     Consumidor. Para cualquier controversia, las partes se someten a los tribunales competentes de{' '}
-                    {legal.city ?? 'el domicilio de Convite'}, sin perjuicio del derecho del Cliente de acudir a la Procuraduría
+                    {legal.city ?? `el domicilio de ${brand}`}, sin perjuicio del derecho del Cliente de acudir a la Procuraduría
                     Federal del Consumidor (Profeco).
                 </p>
             ),
@@ -289,7 +297,7 @@ export function TermsPage() {
             content: (
                 <>
                     <p>Para cualquier duda sobre estos términos o su pedido, escríbanos:</p>
-                    <ContactChannels message="Hola 👋 Tengo una pregunta sobre los términos y condiciones de Convite." />
+                    <ContactChannels message={`Hola 👋 Tengo una pregunta sobre los términos y condiciones de ${brand}.`} />
                 </>
             ),
         },
@@ -302,8 +310,8 @@ export function TermsPage() {
             updatedAt="7 de diciembre de 2026"
             intro={
                 <p>
-                    Estos términos regulan la contratación y el uso de los servicios de <strong>Convite</strong>
-                    {legal.name !== 'Convite' && <>, prestados por {legal.name}</>} («Convite», «nosotros»), por parte de quien
+                    Estos términos regulan la contratación y el uso de los servicios de <strong>{brand}</strong>
+                    {legal.name !== brand && <>, prestados por {legal.name}</>} («{brand}», «nosotros»), por parte de quien
                     contrata una invitación o servicio («el Cliente»), así como el uso de las invitaciones por sus invitados. Al
                     contratar o usar nuestros servicios, usted acepta estos términos.
                 </p>

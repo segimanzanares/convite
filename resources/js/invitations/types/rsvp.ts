@@ -58,5 +58,7 @@ export interface InvitationPageProps {
   guest?: InvitationGuest | null;
   /** The landing page, with UTM parameters and the client's referral code, for the "made with Convite" credit. */
   conviteUrl?: string;
+  /** The partner the credit names instead of Convite ("Hecho con cariño por ..."), or null for Convite. */
+  credit?: { name: string; logo_url: string | null } | null;
   [key: string]: unknown;
 }

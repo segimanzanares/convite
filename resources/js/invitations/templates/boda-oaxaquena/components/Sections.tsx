@@ -1,18 +1,16 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus, ChevronLeft, ChevronRight, MapPin, Navigation, Shirt, TriangleAlert } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Lightbox } from '../../../components/gallery/Lightbox';
 import type { HonorGroup } from '../../../components/xv/HonorSection';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass, cn } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { ColorSwatchData, DressCodeData, GalleryImage, ProgramItem, Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { FIESTA, FLAG } from './fiesta';
 import { Cohete, Fireworks, Greca, Marmota, MezcalToast, PapelPicado, Stars, Trumpet } from './OaxacaArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The display font of the titles, also passed to the shared sections. */
 export const TITLE = 'font-yeseva font-normal';
@@ -442,8 +440,6 @@ interface FooterProps {
 
 /** The calenda at night: papel picado overhead, cohetes bursting and two marmotas twirling beside the names. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark oax-night relative overflow-hidden px-5 pt-36 pb-24 text-center">
       <PapelPicado className="absolute inset-x-0 top-0 h-16 w-full sm:h-20" offset={4} />
@@ -467,10 +463,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
       {dateLabel && <p className="relative mt-4 text-sm tracking-[0.3em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
       {tagline && <p className="relative mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
       <Greca className="relative mx-auto mt-12 h-4 max-w-xs text-(--primary)/50" />
-      <p className="relative mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-      <Link href={conviteUrl} className="relative mx-auto mt-2 block w-fit">
-        <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-      </Link>
+      <SiteCredit labelClassName="relative mt-6 text-xs text-(--muted-foreground)" linkClassName="relative mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
     </footer>
   );
 }

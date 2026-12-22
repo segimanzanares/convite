@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -31,6 +32,7 @@ use Illuminate\Support\Str;
  * @property int $discount_percent
  * @property bool $is_active
  * @property string|null $notes
+ * @property string|null $logo_path The logo their site shows instead of Convite's, on the public disk.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -47,8 +49,8 @@ class Partner extends Model
     public const string QUERY_KEY = 'aliado';
 
     /**
-     * Give a partner created without a code one made from their name, and take their users along when they are
-     * deleted: they point to the partner polymorphically, with no foreign key to cascade.
+     * Give a partner created without a code one made from their name, and take their users (which point to the
+     * partner polymorphically, with no foreign key to cascade) and their logo along when they are deleted.
      */
     protected static function booted(): void
     {
@@ -58,6 +60,12 @@ class Partner extends Model
 
         static::deleting(function (Partner $partner): void {
             $partner->users()->delete();
+        });
+
+        static::deleted(function (Partner $partner): void {
+            if ($partner->logo_path !== null) {
+                Storage::disk('public')->delete($partner->logo_path);
+            }
         });
     }
 
@@ -91,6 +99,14 @@ class Partner extends Model
     public function hasSite(): bool
     {
         return $this->is_active && $this->isReseller();
+    }
+
+    /**
+     * The address of the partner's logo, or null without one.
+     */
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path === null ? null : Storage::disk('public')->url($this->logo_path);
     }
 
     /**

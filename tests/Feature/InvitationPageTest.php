@@ -145,7 +145,7 @@ it('seeds a demo of every shared template at the template\'s slug', function () 
         ->and(Invitation::whereNotNull('order_id')->exists())->toBeFalse();
 });
 
-it('credits Convite with a link to the landing page in every template', function (string $template) {
+it('ends every template with the credit of the site that made it', function (string $template) {
     $sources = collect(File::allFiles(resource_path("js/invitations/templates/{$template}")))
         ->filter(fn ($file) => $file->getExtension() === 'tsx')
         ->map(fn ($file) => $file->getContents())
@@ -156,9 +156,7 @@ it('credits Convite with a link to the landing page in every template', function
         $sources = File::get(resource_path('js/invitations/components/footer/Footer.tsx'));
     }
 
-    expect($sources)
-        ->toContain('Hecho con cariño en')
-        ->toContain('href={conviteUrl}')
-        ->toContain('alt="Convite"');
+    // "Hecho con cariño en" Convite, or "por" the partner, linked to their site (see components/footer/SiteCredit)
+    expect($sources)->toContain('<SiteCredit ');
     // Listed from the folders: the dataset is built before the application boots
 })->with(array_map('basename', glob(dirname(__DIR__, 2).'/resources/js/invitations/templates/*', GLOB_ONLYDIR)));

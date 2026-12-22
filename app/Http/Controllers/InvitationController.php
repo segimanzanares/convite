@@ -13,6 +13,7 @@ use App\Services\CheckInService;
 use App\Services\DemoShowcaseService;
 use App\Services\GuestService;
 use App\Services\ReferralService;
+use App\Services\SiteService;
 use App\Services\WishService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class InvitationController extends Controller
         private readonly WishService $wishes,
         private readonly ReferralService $referrals,
         private readonly DemoShowcaseService $showcase,
+        private readonly SiteService $sites,
     ) {}
 
     /**
@@ -124,8 +126,9 @@ class InvitationController extends Controller
             'invitation' => InvitationContentResource::make($invitation),
             // Drafts and archived invitations only reach their panel users (see EnsureInvitationIsVisible)
             'preview' => $invitation->isPublished() ? null : $invitation->status->value,
-            // The "made with Convite" credit in the templates' footers links here
+            // The "made with Convite" credit in the templates' footers links here, or says "made by" a partner instead
             'conviteUrl' => $this->referrals->invitationCreditUrl($invitation),
+            'credit' => $this->sites->brandOf($this->sites->creditedPartnerOf($invitation)),
             // Read by resources/views/invitations.blade.php for link previews
             'meta' => [
                 'title' => $title,

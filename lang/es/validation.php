@@ -215,6 +215,7 @@ return [
         'sort_order' => 'orden',
         'phone' => 'teléfono',
         'notes' => 'notas',
+        'logo' => 'logo',
         'plan_id' => 'plan',
         'source' => 'origen',
         'referral_code' => 'código de referido',

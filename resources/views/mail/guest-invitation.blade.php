@@ -1,4 +1,4 @@
-<x-mail::message>
+<x-mail::message :brand="$brand ?? null">
 # {{ __('Hello :name!', ['name' => $name]) }}
 
 {{ __('We are happy to share your invitation to :title.', ['title' => $title]) }}

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, House } from 'lucide-react';
 import logoHorizontal from '../../assets/images/logo-horizontal.webp';
 import { Badge, Card } from '../ui/primitives';
@@ -21,6 +21,9 @@ interface ErrorScreenProps {
 
 /** The shared layout of the 404 and 410 pages, built on shadcn/ui's tokens (see theme.css). */
 export function ErrorScreen({ status, pageTitle, badge, title, icon, children, showBack = false }: ErrorScreenProps) {
+  // On a partner's site, their logo or name instead of Convite's (see App\Services\SiteService::props)
+  const { site } = usePage<{ site?: { name: string; logo_url: string | null } | null }>().props;
+
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
@@ -37,7 +40,13 @@ export function ErrorScreen({ status, pageTitle, badge, title, icon, children, s
       />
 
       <Link href="/" className="mb-10 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-(--ring)/50">
-        <img src={logoHorizontal} alt="Convite" className="h-8" />
+        {site?.logo_url ? (
+          <img src={site.logo_url} alt={site.name} className="h-10 w-auto max-w-56 object-contain" />
+        ) : site ? (
+          <span className="text-2xl font-semibold tracking-wide">{site.name}</span>
+        ) : (
+          <img src={logoHorizontal} alt="Convite" className="h-8" />
+        )}
       </Link>
 
       <div className="relative w-full max-w-md">

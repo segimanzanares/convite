@@ -6,7 +6,12 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import PublicLayout from '@/layouts/public-layout';
 import './app.css';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Convite';
+// Convite, or on a partner's site the partner (see resources/views/app.blade.php). A partner's site is another host,
+// so it never changes within the SPA
+const appName =
+    document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content ||
+    import.meta.env.VITE_APP_NAME ||
+    'Convite';
 
 // Admin page components are named by their path under ./pages, e.g.
 // "auth/login" or "settings/profile" (see app/Providers/FortifyServiceProvider).

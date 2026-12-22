@@ -8,6 +8,7 @@ use App\Services\InvitationService;
 use App\Services\PartnerService;
 use App\Services\PlanService;
 use App\Services\ReferralService;
+use App\Services\SiteService;
 use App\Services\StructuredDataService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,6 +27,7 @@ class LandingController extends Controller
         StructuredDataService $structuredData,
         ReferralService $referrals,
         PartnerService $partners,
+        SiteService $sites,
     ): Response {
         $offeredPlans = $plans->offered();
         $partner = $partners->landingProps($request);
@@ -39,8 +41,8 @@ class LandingController extends Controller
             // Read by resources/views/partials/meta.blade.php
             'meta' => ['description' => $structuredData->landingDescription($offeredPlans)],
         ])->withViewData([
-            // Rendered by resources/views/app.blade.php, not sent to the page
-            'structuredData' => $structuredData->landing($offeredPlans),
+            // Rendered by resources/views/app.blade.php, not sent to the page; a partner's site is not indexed
+            'structuredData' => $sites->current() === null ? $structuredData->landing($offeredPlans) : null,
         ]);
     }
 }

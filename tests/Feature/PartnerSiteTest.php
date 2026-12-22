@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PlanType;
+use App\Mail\GuestInvitationMail;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\Order;
@@ -8,16 +9,23 @@ use App\Models\Partner;
 use App\Models\PartnerPrice;
 use App\Models\Plan;
 use App\Models\User;
+use App\Notifications\ClientAccessGranted;
+use App\Notifications\ResetPasswordLink;
 use App\Notifications\RsvpDigest;
+use App\Notifications\VerifyEmailLink;
 use App\Services\CheckInService;
 use App\Services\InvitationBriefService;
+use App\Services\InvitationVideoService;
 use App\Services\LiveGalleryService;
+use App\Services\PartnerLogoService;
 use App\Services\SiteService;
+use App\Services\WishService;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Passkeys\Passkey;
 use Laravel\Passkeys\Passkeys;
@@ -56,7 +64,7 @@ it('offers on a reseller\'s site only the plans they priced, at their prices, wi
             ->where('plans.0.price', '2600.00')
             ->where('partner', ['code' => 'ANA', 'discount_percent' => 0])
             ->where('referral', null)
-            ->where('site', ['name' => 'Ana Planner', 'code' => 'ANA', 'whatsapp' => '525512345678']));
+            ->where('site', ['name' => 'Ana Planner', 'logo_url' => null, 'code' => 'ANA', 'whatsapp' => '525512345678']));
 });
 
 it('leaves out of a reseller\'s services page the services they priced none of', function () {
@@ -168,7 +176,7 @@ it('sends password reset links to the user\'s site', function () {
 
     Password::sendResetLink(['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user, $partner) {
+    Notification::assertSentTo($user, ResetPasswordLink::class, function (ResetPasswordLink $notification) use ($user, $partner) {
         return str_starts_with($notification->toMail($user)->actionUrl, onSite($partner, '/admin/reset-password/'));
     });
 });
@@ -181,7 +189,7 @@ it('sends email verification links that work on the user\'s site', function () {
     $user->sendEmailVerificationNotification();
 
     $url = null;
-    Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $notification) use ($user, &$url) {
+    Notification::assertSentTo($user, VerifyEmailLink::class, function (VerifyEmailLink $notification) use ($user, &$url) {
         $url = $notification->toMail($user)->actionUrl;
 
         return true;
@@ -192,6 +200,61 @@ it('sends email verification links that work on the user\'s site', function () {
     $this->actingAs($user)->get($url)->assertRedirect();
 
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+it('makes the emails to a reseller\'s clients speak for the reseller', function () {
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+    $user = User::factory()->client(resoldInvitation($partner)->client)->create();
+
+    $mail = (new ClientAccessGranted('token'))->toMail($user);
+    $html = (string) $mail->render();
+
+    expect($mail->from)->toBe([config('mail.from.address'), 'Ana Planner'])
+        ->and($mail->subject)->toBe('Tu acceso al panel de Ana Planner')
+        ->and($html)->toContain('Ana Planner')
+        ->toContain(onSite($partner))
+        ->not->toContain('mail-logo.png')
+        ->not->toContain('Convite');
+});
+
+it('keeps Convite\'s brand in the emails to its own clients', function () {
+    $user = User::factory()->client()->create();
+
+    $mail = (new ClientAccessGranted('token'))->toMail($user);
+
+    expect($mail->from)->toBe([])
+        ->and($mail->subject)->toBe('Tu acceso al panel de '.config('app.name'))
+        ->and((string) $mail->render())->toContain('mail-logo.png');
+});
+
+it('sends a reseller\'s guests their invitation in the reseller\'s name, with their logo', function () {
+    Storage::fake('public');
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+    app(PartnerLogoService::class)->store($partner, UploadedFile::fake()->image('logo.png', 400, 100));
+    $guest = Guest::factory()->for(resoldInvitation($partner))->create();
+
+    (new GuestInvitationMail($guest))
+        ->assertFrom(config('mail.from.address'), 'Ana Planner')
+        ->assertSeeInHtml($partner->fresh()->logoUrl(), escape: false)
+        ->assertDontSeeInHtml('mail-logo.png', escape: false)
+        ->assertSeeInHtml('© '.date('Y').' Ana Planner', escape: false);
+});
+
+it('credits the reseller at the end of the video and in the wishes book', function () {
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+    $resold = resoldInvitation($partner);
+    $own = Invitation::factory()->forOrder(Order::factory()->create())->create();
+    $brands = [];
+    View::composer('pdf.wishes', function ($view) use (&$brands) {
+        $brands[] = $view->getData()['brand'];
+    });
+
+    app(WishService::class)->pdf($resold);
+    app(WishService::class)->pdf($own);
+
+    expect(app(InvitationVideoService::class)->data($resold)['credit'])->toBe('Ana Planner')
+        ->and(app(InvitationVideoService::class)->data($own)['credit'])->toBeNull()
+        ->and($brands)->toBe(['Ana Planner', 'Convite']);
 });
 
 it('links the RSVP digest to the client\'s site', function () {
@@ -259,6 +322,59 @@ it('points the links of a reseller\'s invitation to their site', function () {
     $this->get(onSite($partner, "/i/{$invitation->slug}"))
         ->assertInertia(fn (Assert $page) => $page
             ->where('conviteUrl', onSite($partner, "/?utm_source=invitacion&utm_medium=credito&utm_campaign={$invitation->template}")));
+});
+
+it('credits the reseller in their invitations and in the demos on their site', function () {
+    Storage::fake('public');
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+    app(PartnerLogoService::class)->store($partner, UploadedFile::fake()->image('logo.png', 1600, 400));
+    $logoUrl = $partner->fresh()->logoUrl();
+    $demo = Invitation::factory()->create();
+
+    $this->get(onSite($partner, '/i/'.resoldInvitation($partner)->slug))
+        ->assertInertia(fn (Assert $page) => $page->where('credit', ['name' => 'Ana Planner', 'logo_url' => $logoUrl]));
+    $this->get(onSite($partner, "/i/{$demo->slug}"))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('credit.name', 'Ana Planner')
+            ->where('conviteUrl', onSite($partner, '/?utm_source=invitacion&utm_medium=credito&utm_campaign=boda-clasica')));
+});
+
+it('credits Convite in its own invitations and the demos on its site', function () {
+    $ownInvitation = Invitation::factory()->forOrder(Order::factory()->create())->create();
+
+    $this->get(onSite(null, "/i/{$ownInvitation->slug}"))->assertInertia(fn (Assert $page) => $page->where('credit', null));
+    $this->get(onSite(null, '/i/'.Invitation::factory()->create()->slug))->assertInertia(fn (Assert $page) => $page->where('credit', null));
+});
+
+it('names the reseller in their site\'s meta tags and keeps it out of search engines', function () {
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+
+    $html = $this->get(onSite($partner, '/'))->assertOk()->getContent();
+
+    expect($html)->toContain('<meta name="robots" content="noindex, nofollow" />')
+        ->toContain('<meta property="og:site_name" content="Ana Planner" />')
+        ->toContain('<meta name="application-name" content="Ana Planner">')
+        ->toContain('Invitaciones digitales para bodas, XV años y más - Ana Planner')
+        ->not->toContain('application/ld+json')
+        ->not->toContain('og-image.jpg');
+    $this->get(onSite(null, '/'))->assertSee('application/ld+json', escape: false)->assertSee('og-image.jpg', escape: false);
+});
+
+it('makes the reseller the responsible party of the legal pages on their site', function () {
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner', 'email' => 'ana@example.com']);
+
+    $this->get(onSite($partner, '/terminos'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('legal', ['name' => 'Ana Planner', 'email' => 'ana@example.com', 'address' => null, 'city' => null])
+            ->where('meta.title', 'Términos y condiciones - Ana Planner'));
+});
+
+it('names the reseller in their panel', function () {
+    $partner = Partner::factory()->reseller()->create(['name' => 'Ana Planner']);
+
+    $this->actingAs(User::factory()->partner($partner)->create())
+        ->get(app(SiteService::class)->route($partner, 'dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('name', 'Ana Planner')->where('site.name', 'Ana Planner'));
 });
 
 it('sends the demo\'s WhatsApp button on a reseller\'s site to the reseller', function () {

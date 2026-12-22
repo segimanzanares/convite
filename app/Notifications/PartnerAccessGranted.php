@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Concerns\SpeaksForSite;
+use App\Services\SiteService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -12,18 +14,24 @@ use Illuminate\Notifications\Messages\MailMessage;
  */
 class PartnerAccessGranted extends ResetPassword
 {
+    use SpeaksForSite;
+
     /**
      * Get the mail representation of the notification.
      */
     public function toMail(mixed $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject(__('Your access to the :app panel', ['app' => config('app.name')]))
+        // Their panel is on their site, which speaks for its partner (a reseller's users and clients)
+        $site = app(SiteService::class)->siteOf($notifiable);
+        $app = $site->name ?? config('app.name');
+
+        return $this->speakingFor((new MailMessage)
+            ->subject(__('Your access to the :app panel', ['app' => $app]))
             ->greeting(__('Hello :name!', ['name' => $notifiable->name]))
-            ->line(__('You have an account in the :app panel, where you can follow the sales you bring. Use the button below to choose your password.', ['app' => config('app.name')]))
+            ->line(__('You have an account in the :app panel, where you can follow the sales you bring. Use the button below to choose your password.', ['app' => $app]))
             ->action(__('Choose my password'), $this->resetUrl($notifiable))
             ->line(__('This link will expire in :count minutes. After that, you can request a new one with "Forgot password?" on the sign-in page.', [
                 'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
-            ]));
+            ])), $site);
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OrderFileController;
 use App\Http\Controllers\Admin\PartnerCommissionController;
 use App\Http\Controllers\Admin\PartnerController;
+use App\Http\Controllers\Admin\PartnerLogoController;
 use App\Http\Controllers\Admin\PartnerPriceController;
 use App\Http\Controllers\Admin\PartnerUserController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -47,6 +48,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::resource('partners', PartnerController::class);
     Route::resource('partners.users', PartnerUserController::class)->only(['create', 'store', 'destroy']);
     Route::post('partners/{partner}/users/{user}/password-reset', [PartnerUserController::class, 'sendPasswordReset'])->name('partners.users.password-reset');
+    Route::post('partners/{partner}/logo', [PartnerLogoController::class, 'store'])->name('partners.logo.store');
+    Route::delete('partners/{partner}/logo', [PartnerLogoController::class, 'destroy'])->name('partners.logo.destroy');
     Route::get('partners/{partner}/prices', [PartnerPriceController::class, 'edit'])->name('partners.prices.edit');
     Route::put('partners/{partner}/prices', [PartnerPriceController::class, 'update'])->name('partners.prices.update');
     Route::controller(PartnerCommissionController::class)->group(function () {

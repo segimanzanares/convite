@@ -107,10 +107,11 @@ class InvitationVideoService
 
     /**
      * What the renderer draws, from the invitation's content: the names, date, family groups and venues, the photos
-     * (main photo first, then the gallery) and the song as local paths, and the custom primary color. A gender
-     * reveal's answer is never sent: the video goes to the guests before the reveal.
+     * (main photo first, then the gallery) and the song as local paths, the custom primary color, and who the closing
+     * scene credits ("Hecho con cariño por ..."): the reseller who sold it, or null for Convite. A gender reveal's
+     * answer is never sent: the video goes to the guests before the reveal.
      *
-     * @return array{kind: string, names: list<string>, age: int|null, date: string|null, time: string|null, honor: list<array{key: string, groups: list<array{role: string, names: list<string>}>}>, venues: list<array<string, mixed>>, photos: list<string>, music: string|null, primary: string|null}
+     * @return array{kind: string, names: list<string>, age: int|null, date: string|null, time: string|null, honor: list<array{key: string, groups: list<array{role: string, names: list<string>}>}>, venues: list<array<string, mixed>>, photos: list<string>, music: string|null, primary: string|null, credit: string|null}
      */
     public function data(Invitation $invitation): array
     {
@@ -143,6 +144,7 @@ class InvitationVideoService
             'photos' => array_values(array_unique(array_filter(array_map($this->localPath(...), $photos)))),
             'music' => $this->localPath($content['music'] ?? null),
             'primary' => $content['colors']['primary'] ?? null,
+            'credit' => app(SiteService::class)->partnerOf($invitation)?->name,
         ];
     }
 

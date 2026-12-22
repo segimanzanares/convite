@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { Cupcake, DripDivider, KitchenTimer } from './DulceArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The eyebrow: a strawberry label with stitched edges. */
 export const EYEBROW = 'rounded-full border border-dashed border-(--girl) bg-(--card) px-3.5 py-1 text-xs font-bold tracking-[0.18em] text-(--girl-foreground) uppercase';
@@ -79,8 +77,6 @@ interface FooterProps {
 
 /** Chocolate to close, dripping from above: two cupcakes, the closing words, the names and the date. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark text-center">
       <DripDivider color="--surface" className="bg-(--background)" />
@@ -94,10 +90,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
         {dateLabel && <p className="mt-3 text-sm tracking-[0.25em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
         {tagline && <p className="mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
         <div className="mx-auto mt-12 h-px max-w-xs bg-(--border)" />
-        <p className="mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-        <Link href={conviteUrl} className="mx-auto mt-2 block w-fit">
-          <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-        </Link>
+        <SiteCredit labelClassName="mt-6 text-xs text-(--muted-foreground)" linkClassName="mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
       </div>
     </footer>
   );

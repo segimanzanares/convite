@@ -50,6 +50,8 @@ class Event:
         self.honor = [(key, groups) for key, groups in self.honor if groups]
         self.venues = [v for v in data.get('venues') or [] if v.get('name')]
         self.photos = [Photo(p) for p in data.get('photos') or []]
+        # Quien firma el cierre: Convite, o el aliado que revendió la invitación
+        self.credit = (data.get('credit') or '').strip() or None
         # Una boda siempre habla en plural; los demás, según cuántos nombres invitan
         self.plural = self.kind == 'wedding' or len(self.names) > 1
 
@@ -364,8 +366,9 @@ def scene_closing(ctx, lt, ev):
         if 0 <= u <= 1:
             fill_pts(ctx, heart_pts(x + math.sin(lt * 2 + k) * 18, 1700 - u * 520, size),
                      C.flower_deep if k % 2 else C.flower, 0.8 * math.sin(math.pi * u))
-    draw_text(ctx, 'Hecho con cariño en', 540, 1700, 34, 'italic', C.ink_soft, prog(lt, 2.8, 3.5))
-    draw_text(ctx, 'Convite', 540, 1785, 78, 'script', C.primary_text, prog(lt, 3.0, 3.8))
+    draw_text(ctx, 'Hecho con cariño por' if ev.credit else 'Hecho con cariño en', 540, 1700, 34, 'italic', C.ink_soft,
+              prog(lt, 2.8, 3.5))
+    draw_text(ctx, ev.credit or 'Convite', 540, 1785, 78, 'script', C.primary_text, prog(lt, 3.0, 3.8), max_width=900)
 
 
 # ---------------------------------------------------------------- línea de tiempo

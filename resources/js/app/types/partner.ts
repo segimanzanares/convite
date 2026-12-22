@@ -45,6 +45,8 @@ export type Partner = {
     discount_percent: number;
     is_active: boolean;
     notes: string | null;
+    /** The logo their site shows instead of Convite's, or null to show their name. */
+    logo_url: string | null;
     /** The short link they share, e.g. https://convite.mx/a/ANAPLANNER. */
     link: string;
     /** Quotes included. Only sent on the list. */

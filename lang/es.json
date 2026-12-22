@@ -147,5 +147,8 @@
     "The invitation was sent to :email.": "La invitación se envió a :email.",
     "The invitation could not be sent to :email. Try again later.": "No se pudo enviar la invitación a :email. Inténtalo más tarde.",
     "{1} The invitation was sent to :count guest.|[2,*] The invitation was sent to :count guests.": "{1} La invitación se envió a :count invitado.|[2,*] La invitación se envió a :count invitados.",
-    "{1} It could not be sent to :count guest; send again later to retry.|[2,*] It could not be sent to :count guests; send again later to retry them.": "{1} No se pudo enviar a :count invitado; vuelve a enviar más tarde para reintentarlo.|[2,*] No se pudo enviar a :count invitados; vuelve a enviar más tarde para reintentarlos."
+    "{1} It could not be sent to :count guest; send again later to retry.|[2,*] It could not be sent to :count guests; send again later to retry them.": "{1} No se pudo enviar a :count invitado; vuelve a enviar más tarde para reintentarlo.|[2,*] No se pudo enviar a :count invitados; vuelve a enviar más tarde para reintentarlos.",
+    "The image could not be read. Try another file.": "No pudimos leer la imagen. Prueba con otro archivo.",
+    "Logo updated.": "Logo actualizado.",
+    "Logo removed. Their site shows their name.": "Logo eliminado. Su sitio muestra su nombre."
 }

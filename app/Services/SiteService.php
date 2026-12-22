@@ -125,6 +125,37 @@ class SiteService
     }
 
     /**
+     * The partner an invitation's footer credits ("Hecho con cariño por ..."), linking to their site: its reseller,
+     * or for the demos and Convite's invitations the partner whose site shows them. Null credits Convite.
+     */
+    public function creditedPartnerOf(Invitation $invitation): ?Partner
+    {
+        return $this->partnerOf($invitation) ?? ($invitation->order_id === null ? $this->current : null);
+    }
+
+    /**
+     * How a partner's brand shows in place of Convite's: their name and, if they uploaded one, their logo. Null for
+     * Convite's.
+     *
+     * @return array{name: string, logo_url: string|null}|null
+     */
+    public function brandOf(?Partner $partner): ?array
+    {
+        return $partner === null ? null : ['name' => $partner->name, 'logo_url' => $partner->logoUrl()];
+    }
+
+    /**
+     * What an email speaks for instead of Convite (see the mail templates in resources/views/vendor): the partner's
+     * brand plus their site's landing page, which the header links to. Null for Convite's.
+     *
+     * @return array{name: string, logo_url: string|null, url: string}|null
+     */
+    public function mailBrandOf(?Partner $partner): ?array
+    {
+        return $partner === null ? null : [...$this->brandOf($partner), 'url' => $this->route($partner, 'landing')];
+    }
+
+    /**
      * The address of a path on the partner's site, or on Convite's for null, keeping the scheme and port of app.url.
      */
     public function url(?Partner $partner, string $path = '/'): string
@@ -162,17 +193,17 @@ class SiteService
     }
 
     /**
-     * What the pages of a partner's site show of them instead of Convite: their name and the WhatsApp their visitors
-     * write to. Null on Convite's site.
+     * What the pages of a partner's site show of them instead of Convite: their name, their logo and the WhatsApp
+     * their visitors write to. Null on Convite's site.
      *
-     * @return array{name: string, code: string, whatsapp: string|null}|null
+     * @return array{name: string, logo_url: string|null, code: string, whatsapp: string|null}|null
      */
     public function props(): ?array
     {
         $partner = $this->current;
 
         return $partner === null ? null : [
-            'name' => $partner->name,
+            ...$this->brandOf($partner),
             'code' => $partner->code,
             'whatsapp' => app(GuestDeliveryService::class)->whatsappPhone($partner->phone),
         ];

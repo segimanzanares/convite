@@ -42,6 +42,7 @@ import {
 } from "@/lib/labels";
 import type { ClientUser, Order, Partner } from "@/types";
 import PartnerAccessForm from "./components/partner-access-form";
+import PartnerLogo from "./components/partner-logo";
 
 type Props = {
     partner: Partner;
@@ -286,6 +287,8 @@ export default function PartnerShow({
                         />
                     </dl>
                 )}
+
+                {isReseller && <PartnerLogo partner={partner} />}
 
                 <section className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">

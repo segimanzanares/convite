@@ -14,6 +14,7 @@ import {
 } from './illustrations/feature-illustrations';
 import { Reveal } from './reveal';
 import { Highlight, SectionHeading } from './section-heading';
+import { useSiteName } from '../use-site-name';
 
 type Feature = {
     title: string;
@@ -101,12 +102,14 @@ const FEATURES: Feature[] = [
 ];
 
 export function Features() {
+    const siteName = useSiteName();
+
     return (
         <section id="funciones" className="relative scroll-mt-28 bg-cream/70 py-24 md:py-32">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <Reveal>
                     <SectionHeading
-                        eyebrow="Por qué Convite"
+                        eyebrow={`Por qué ${siteName}`}
                         title={
                             <>
                                 Todo lo que su invitación <Highlight>necesita</Highlight>

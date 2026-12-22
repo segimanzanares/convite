@@ -1,4 +1,4 @@
-<x-mail::message>
+<x-mail::message :brand="$brand ?? null">
 # {{ __('Hello :name!', ['name' => $name]) }}
 
 {{ trans_choice('{1} On :date, :count person answered your invitation :title.|[2,*] On :date, :count people answered your invitation :title.', $answerCount, ['date' => $date, 'title' => $title]) }}

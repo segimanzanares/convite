@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Invitation;
 use App\Models\User;
+use App\Notifications\Concerns\SpeaksForSite;
 use App\Services\RsvpDigestService;
 use App\Services\RsvpService;
 use App\Services\SiteService;
@@ -16,6 +17,8 @@ use Illuminate\Notifications\Notification;
  */
 class RsvpDigest extends Notification
 {
+    use SpeaksForSite;
+
     /** The most answers listed in the email; the rest are counted and left for the panel. */
     public const int MAX_LISTED_ANSWERS = 25;
 
@@ -40,7 +43,7 @@ class RsvpDigest extends Notification
         $site = app(SiteService::class)->siteOf($notifiable);
         $date = $this->day->locale(app()->getLocale())->translatedFormat('j \d\e F');
 
-        return (new MailMessage)
+        return $this->speakingFor((new MailMessage)
             ->subject(__('RSVPs of :date: :title', ['date' => $date, 'title' => $this->invitation->title]))
             ->markdown('mail.rsvp-digest', [
                 'name' => $notifiable->name,
@@ -52,6 +55,6 @@ class RsvpDigest extends Notification
                 'summary' => app(RsvpService::class)->summary($this->invitation),
                 'url' => app(SiteService::class)->route($site, 'admin.invitations.rsvps.index', $this->invitation),
                 'settingsUrl' => app(SiteService::class)->route($site, 'profile.edit'),
-            ]);
+            ]), $site);
     }
 }

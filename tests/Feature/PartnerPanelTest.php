@@ -14,7 +14,9 @@ use App\Models\User;
 use App\Notifications\PartnerAccessGranted;
 use App\Services\PartnerPriceService;
 use App\Services\SiteService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('gives a partner panel access and emails them a link to choose their password', function () {
@@ -173,4 +175,68 @@ it('offers the order form each reseller with their prices', function () {
                 $reseller->id => ['plans' => [$plan->id => '2600.00'], 'extras' => []],
                 $percentPartner->id => null,
             ]));
+});
+
+it('stores a reseller\'s logo as a PNG that fits the site, replacing the one they had', function () {
+    Storage::fake('public');
+    $partner = Partner::factory()->reseller()->create();
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('admin.partners.logo.store', $partner), ['logo' => UploadedFile::fake()->image('logo.jpg', 2000, 500)])
+        ->assertRedirect(route('admin.partners.show', $partner));
+    $first = $partner->fresh()->logo_path;
+    $this->post(route('admin.partners.logo.store', $partner), ['logo' => UploadedFile::fake()->image('logo.webp', 300, 100)]);
+    $second = $partner->fresh()->logo_path;
+
+    expect($first)->toStartWith("partners/{$partner->id}/")->toEndWith('.png')
+        ->and($second)->not->toBe($first);
+    Storage::disk('public')->assertMissing($first)->assertExists($second);
+    expect(getimagesizefromstring(Storage::disk('public')->get($second)))->toMatchArray([0 => 300, 1 => 100, 'mime' => 'image/png']);
+});
+
+it('scales a large logo down to fit the site', function () {
+    Storage::fake('public');
+    $partner = Partner::factory()->reseller()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.partners.logo.store', $partner), ['logo' => UploadedFile::fake()->image('logo.png', 2000, 500)]);
+
+    expect(getimagesizefromstring(Storage::disk('public')->get($partner->fresh()->logo_path)))->toMatchArray([0 => 800, 1 => 200]);
+});
+
+it('removes a reseller\'s logo, and deletes it with the partner', function () {
+    Storage::fake('public');
+    $partner = Partner::factory()->reseller()->create();
+    $this->actingAs(User::factory()->create());
+    $this->post(route('admin.partners.logo.store', $partner), ['logo' => UploadedFile::fake()->image('logo.png', 300, 100)]);
+    $path = $partner->fresh()->logo_path;
+
+    $this->delete(route('admin.partners.logo.destroy', $partner))->assertRedirect(route('admin.partners.show', $partner));
+
+    expect($partner->fresh()->logo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($path);
+
+    $this->post(route('admin.partners.logo.store', $partner), ['logo' => UploadedFile::fake()->image('logo.png', 300, 100)]);
+    $path = $partner->fresh()->logo_path;
+    $this->delete(route('admin.partners.destroy', $partner));
+
+    Storage::disk('public')->assertMissing($path);
+});
+
+it('only takes an image as the logo of a reseller, uploaded by an admin', function () {
+    Storage::fake('public');
+    $reseller = Partner::factory()->reseller()->create();
+    $logo = fn () => ['logo' => UploadedFile::fake()->image('logo.png', 300, 100)];
+
+    $this->actingAs(User::factory()->partner($reseller)->create())
+        ->post(app(SiteService::class)->route($reseller, 'admin.partners.logo.store', $reseller), $logo())
+        ->assertForbidden();
+
+    // On Convite's site again: after a request on the reseller's, route() would build on its host
+    $this->actingAs(User::factory()->create());
+    $this->post(app(SiteService::class)->route(null, 'admin.partners.logo.store', Partner::factory()->create()), $logo())->assertNotFound();
+    $this->post(app(SiteService::class)->route(null, 'admin.partners.logo.store', $reseller), ['logo' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')])
+        ->assertSessionHasErrors('logo');
+
+    expect($reseller->fresh()->logo_path)->toBeNull();
 });

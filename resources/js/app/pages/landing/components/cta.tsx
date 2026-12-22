@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Petal, Sparkle } from './illustrations/decorations';
 import { Reveal } from './reveal';
 import { useWhatsappLink } from '../use-whatsapp-link';
+import { useSiteName } from '../use-site-name';
 
 /** An envelope flying off with its trail of hearts, for the closing call to action. */
 function FlyingEnvelope() {
@@ -46,9 +47,10 @@ function FlyingEnvelope() {
 }
 
 export function Cta() {
+    const siteName = useSiteName();
     const whatsappLink = useWhatsappLink();
     const whatsappUrl = whatsappLink(
-        'Hola 👋 Me interesa el servicio de invitaciones digitales de Convite. ¿Podemos platicar sobre mi evento?',
+        `Hola 👋 Me interesa el servicio de invitaciones digitales de ${siteName}. ¿Podemos platicar sobre mi evento?`,
     );
 
     return (

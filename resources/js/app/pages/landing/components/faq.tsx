@@ -6,6 +6,7 @@ import type { OfferedPlan } from '@/types/plan';
 import { Reveal } from './reveal';
 import { Highlight } from './section-heading';
 import { useWhatsappLink } from '../use-whatsapp-link';
+import { useSiteName } from '../use-site-name';
 
 type Question = { question: string; answer: string };
 
@@ -48,8 +49,9 @@ const FAQS: Question[] = [
 ];
 
 export function Faq({ plans }: { plans: OfferedPlan[] }) {
+    const siteName = useSiteName();
     const whatsappLink = useWhatsappLink();
-    const whatsappUrl = whatsappLink('Hola 👋 Tengo una pregunta sobre las invitaciones digitales de Convite.');
+    const whatsappUrl = whatsappLink(`Hola 👋 Tengo una pregunta sobre las invitaciones digitales de ${siteName}.`);
     const lowestPrice = plans.length > 0 ? Math.min(...plans.map((plan) => Number(plan.price))) : null;
     const faqs: Question[] = [
         ...(lowestPrice === null

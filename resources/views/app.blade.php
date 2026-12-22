@@ -3,12 +3,15 @@
     // the door of the event (the PublicLayout pages in resources/js/app/app.tsx).
     // On the first visit they get the public meta tags, and start in light mode.
     $isOutsidePanel = str_starts_with($page['component'], 'landing/') || str_starts_with($page['component'], 'check-in/');
+    // Convite, or on a partner's site the partner (read by app.tsx for the pages' titles)
+    $siteName = data_get($page, 'props.site.name') ?? config('app.name');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $isOutsidePanel ? 'es-MX' : str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $isOutsidePanel && ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="application-name" content="{{ $siteName }}">
 
         @if ($isOutsidePanel)
             @include('partials.meta')
@@ -58,7 +61,7 @@
 
         @unless ($isOutsidePanel)
             <x-inertia::head>
-                <title>{{ config('app.name') }}</title>
+                <title>{{ $siteName }}</title>
             </x-inertia::head>
         @endunless
     </head>

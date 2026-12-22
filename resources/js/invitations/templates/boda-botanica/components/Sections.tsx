@@ -1,18 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus, Clock, MapPin, Navigation, Shirt, TriangleAlert } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Lightbox } from '../../../components/gallery/Lightbox';
 import type { HonorGroup } from '../../../components/xv/HonorSection';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass, cn } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import { useScrollReveal } from '../../../hooks/useScrollReveal';
 import type { ColorSwatchData, DressCodeData, GalleryImage, ProgramItem, Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { Branch, Sprig, Sprout, Wreath } from './BotanicaArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The display font of the titles, also passed to the shared sections. */
 export const TITLE = 'font-gilda font-normal';
@@ -387,8 +385,6 @@ interface FooterProps {
 
 /** The forest at dusk: the wreath around the initials, the closing words, the names and the date. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark relative overflow-hidden px-5 pt-20 pb-28 text-center">
       <Branch className="absolute -bottom-8 -left-10 w-28 rotate-[20deg] opacity-60" />
@@ -409,10 +405,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
       {dateLabel && <p className="mt-3 text-sm tracking-[0.3em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
       {tagline && <p className="mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
       <div className="relative mx-auto mt-12 h-px max-w-xs bg-(--border)" />
-      <p className="relative mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-      <Link href={conviteUrl} className="relative mx-auto mt-2 block w-fit">
-        <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-      </Link>
+      <SiteCredit labelClassName="relative mt-6 text-xs text-(--muted-foreground)" linkClassName="relative mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
     </footer>
   );
 }

@@ -1,16 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { starPath } from '../../../components/gender-reveal/shapes';
 import { SleepyMoon } from './OsitoArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The handwritten eyebrow. */
 export const EYEBROW = 'font-caveat text-2xl leading-none text-(--primary)';
@@ -84,8 +82,6 @@ interface FooterProps {
 
 /** Cocoa to close: the sleeping bear on its moon, the closing words in handwriting, the names and the date. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark px-5 pt-16 pb-28 text-center">
       <SleepyMoon className="mx-auto w-48 [--fur-dark:var(--foreground)]" />
@@ -94,10 +90,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
       {dateLabel && <p className="mt-3 text-sm tracking-[0.25em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
       {tagline && <p className="mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
       <div className="mx-auto mt-12 h-px max-w-xs bg-(--border)" />
-      <p className="mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-      <Link href={conviteUrl} className="mx-auto mt-2 block w-fit">
-        <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-      </Link>
+      <SiteCredit labelClassName="mt-6 text-xs text-(--muted-foreground)" linkClassName="mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
     </footer>
   );
 }

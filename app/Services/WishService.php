@@ -197,6 +197,8 @@ class WishService
 
         return Pdf::loadView('pdf.wishes', [
             'title' => $invitation->title,
+            // Convite, or the reseller who sold the invitation
+            'brand' => app(SiteService::class)->partnerOf($invitation)->name ?? 'Convite',
             'dateLabel' => $invitation->event_date?->locale('es')->translatedFormat('j \d\e F \d\e Y'),
             'wishes' => $wishes->map(fn (Wish $wish): array => [
                 'author_name' => $wish->author_name,

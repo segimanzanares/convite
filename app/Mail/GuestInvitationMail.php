@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Enums\PlanFeature;
 use App\Models\Guest;
+use App\Services\SiteService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -27,8 +28,11 @@ class GuestInvitationMail extends Mailable
     public function envelope(): Envelope
     {
         $client = $this->guest->invitation->client;
+        $partner = app(SiteService::class)->partnerOf($this->guest->invitation);
 
         return new Envelope(
+            // A reseller's invitation comes from them, through Convite's address
+            from: $partner === null ? null : new Address(config('mail.from.address'), $partner->name),
             replyTo: $client?->email ? [new Address($client->email, $client->name)] : [],
             subject: __('Your invitation: :title', ['title' => $this->guest->invitation->title]),
         );
@@ -50,6 +54,8 @@ class GuestInvitationMail extends Mailable
                 'description' => $invitation->description,
                 'url' => $this->guest->url(),
                 'rsvpDeadline' => $closesAt?->locale(app()->getLocale())->translatedFormat('j \d\e F'),
+                // The header and footer speak for a reseller in their invitations (see resources/views/vendor/mail)
+                'brand' => app(SiteService::class)->mailBrandOf(app(SiteService::class)->partnerOf($invitation)),
             ],
         );
     }

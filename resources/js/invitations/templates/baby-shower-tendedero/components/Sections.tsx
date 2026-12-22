@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
 import { CalendarPlus } from 'lucide-react';
-import logoHorizontal from '../../../assets/images/logo-horizontal.webp';
 import { Reveal } from '../../../components/shared/Reveal';
 import { Card, Section } from '../../../components/ui/primitives';
 import { buttonClass } from '../../../components/ui/styles';
-import { useConviteUrl } from '../../../hooks/useConviteUrl';
 import { useCountdown } from '../../../hooks/useCountdown';
 import type { Venue } from '../../../types/wedding';
 import { downloadEventCalendar, type CalendarOccasion } from '../../../utils/calendar';
 import { Pennants, Socks } from './TendederoArt';
+import { SiteCredit } from '../../../components/footer/SiteCredit';
 
 /** The handwritten eyebrow. */
 export const EYEBROW = 'font-reenie text-[28px] leading-none text-(--primary)';
@@ -80,8 +78,6 @@ interface FooterProps {
 
 /** Clay to close: a garland of pennants, the closing words in handwriting, the names and the date. */
 export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProps) {
-  const conviteUrl = useConviteUrl();
-
   return (
     <footer className="ui-dark px-5 pb-28 text-center">
       <Pennants className="mx-auto w-full max-w-3xl" count={11} />
@@ -90,10 +86,7 @@ export function Footer({ names, dateLabel, closingMessage, tagline }: FooterProp
       {dateLabel && <p className="mt-3 text-sm tracking-[0.25em] text-(--muted-foreground) tabular-nums">{dateLabel}</p>}
       {tagline && <p className="mx-auto mt-4 max-w-sm text-sm text-pretty text-(--muted-foreground)">{tagline}</p>}
       <div className="mx-auto mt-12 h-px max-w-xs bg-(--border)" />
-      <p className="mt-6 text-xs text-(--muted-foreground)">Hecho con cariño en</p>
-      <Link href={conviteUrl} className="mx-auto mt-2 block w-fit">
-        <img src={logoHorizontal} alt="Convite" className="h-7 opacity-60 brightness-0 invert" />
-      </Link>
+      <SiteCredit labelClassName="mt-6 text-xs text-(--muted-foreground)" linkClassName="mx-auto mt-2 block w-fit" logoClassName="h-7 opacity-60" conviteLogoClassName="brightness-0 invert" />
     </footer>
   );
 }

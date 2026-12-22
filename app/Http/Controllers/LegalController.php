@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SiteService;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * The terms and the privacy notice. On a partner's site they are the same generic text with the partner as the
+ * responsible party, since they sell the service there.
+ */
 class LegalController extends Controller
 {
+    public function __construct(private readonly SiteService $sites) {}
+
     /**
      * Display the terms and conditions of the service.
      */
@@ -17,8 +24,8 @@ class LegalController extends Controller
             'retention' => $this->retention(),
             // Read by resources/views/partials/meta.blade.php
             'meta' => [
-                'title' => 'Términos y condiciones - Convite',
-                'description' => 'Términos y condiciones del servicio de invitaciones digitales de Convite: contratación, pagos, entrega, cambios, uso de la invitación y responsabilidades.',
+                'title' => "Términos y condiciones - {$this->brand()}",
+                'description' => "Términos y condiciones del servicio de invitaciones digitales de {$this->brand()}: contratación, pagos, entrega, cambios, uso de la invitación y responsabilidades.",
             ],
         ]);
     }
@@ -32,19 +39,34 @@ class LegalController extends Controller
             'legal' => $this->legal(),
             'retention' => $this->retention(),
             'meta' => [
-                'title' => 'Aviso de privacidad - Convite',
-                'description' => 'Aviso de privacidad de Convite: qué datos personales tratamos de clientes e invitados, para qué, cuánto tiempo los conservamos y cómo ejercer sus derechos ARCO.',
+                'title' => "Aviso de privacidad - {$this->brand()}",
+                'description' => "Aviso de privacidad de {$this->brand()}: qué datos personales tratamos de clientes e invitados, para qué, cuánto tiempo los conservamos y cómo ejercer sus derechos ARCO.",
             ],
         ]);
     }
 
     /**
-     * Who is responsible for the service (see config/convite.php).
+     * The name the pages give the service: Convite, or the partner whose site they are on.
+     */
+    private function brand(): string
+    {
+        return $this->sites->current()->name ?? 'Convite';
+    }
+
+    /**
+     * Who is responsible for the service: Convite's (see config/convite.php), or the partner whose site the pages are
+     * on, with their email.
      *
      * @return array{name: string, email: ?string, address: ?string, city: ?string}
      */
     private function legal(): array
     {
+        $partner = $this->sites->current();
+
+        if ($partner !== null) {
+            return ['name' => $partner->name, 'email' => $partner->email, 'address' => null, 'city' => null];
+        }
+
         return [
             'name' => config('convite.legal.name') ?: 'Convite',
             'email' => config('convite.legal.email') ?: null,

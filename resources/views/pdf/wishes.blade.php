@@ -138,7 +138,7 @@
     </style>
 </head>
 <body>
-    <div class="footer">{{ $title }} · Convite</div>
+    <div class="footer">{{ $title }} · {{ $brand }}</div>
 
     <div class="cover">
         <div class="script">Libro de buenos deseos</div>

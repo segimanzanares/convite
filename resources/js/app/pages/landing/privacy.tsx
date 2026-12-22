@@ -1,15 +1,18 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { terms } from '@/routes/legal';
 import { ContactChannels, LegalPage } from './components/legal-page';
 import { days, useLegalProps } from './use-legal-props';
+import { useSiteName } from './use-site-name';
 import type { LegalSection } from './use-legal-props';
 import { useWhatsappLeadTracking } from './use-whatsapp-link';
-
-const CONTACT_MESSAGE = 'Hola 👋 Quiero hacer una solicitud sobre mis datos personales en Convite.';
 
 export function PrivacyPage() {
     useWhatsappLeadTracking();
     const { legal, retention } = useLegalProps();
+    // Convite, or on a partner's site the partner, responsible for the data of the clients they sell to
+    const brand = useSiteName();
+    const isPartnerSite = usePage().props.site !== null;
+    const contactMessage = `Hola 👋 Quiero hacer una solicitud sobre mis datos personales en ${brand}.`;
     const requestChannel = legal.email ? (
         <>
             al correo <a href={`mailto:${legal.email}`}>{legal.email}</a>
@@ -26,13 +29,13 @@ export function PrivacyPage() {
                 <>
                     <p>
                         <strong>{legal.name}</strong>
-                        {legal.name !== 'Convite' && <>, que presta sus servicios con el nombre comercial Convite</>}
+                        {legal.name !== brand && <>, que presta sus servicios con el nombre comercial {brand}</>}
                         {legal.address && <>, con domicilio en {legal.address}</>}, es responsable del tratamiento de los datos
                         personales que se describen en este aviso, conforme a la Ley Federal de Protección de Datos Personales en
                         Posesión de los Particulares y demás normativa aplicable.
                     </p>
                     <p>Para cualquier asunto relacionado con sus datos personales puede contactarnos:</p>
-                    <ContactChannels message={CONTACT_MESSAGE} />
+                    <ContactChannels message={contactMessage} />
                 </>
             ),
         },
@@ -129,7 +132,7 @@ export function PrivacyPage() {
             content: (
                 <>
                     <p>
-                        Si usted recibió una invitación de Convite, sus datos nos los proporcionó el anfitrión del evento, y los
+                        Si usted recibió una invitación de {brand}, sus datos nos los proporcionó el anfitrión del evento, y los
                         tratamos únicamente para hacerle llegar la invitación y gestionar su asistencia por encargo del anfitrión.
                         En particular:
                     </p>
@@ -166,6 +169,7 @@ export function PrivacyPage() {
                         nuestras instrucciones, y que pueden estar ubicados fuera de México:
                     </p>
                     <ul>
+                        {isPartnerSite && <li>la plataforma tecnológica con la que operamos el sitio, las invitaciones y el panel;</li>}
                         <li>proveedores de alojamiento del sitio y de la base de datos;</li>
                         <li>proveedores de envío de correo electrónico;</li>
                         <li>Google, para almacenar los respaldos (Google Drive) y, solo con su consentimiento, medir visitas (Google Analytics).</li>
@@ -327,7 +331,7 @@ export function PrivacyPage() {
             updatedAt="27 de noviembre de 2026"
             intro={
                 <p>
-                    En Convite cuidamos los datos personales de quienes nos confían su evento y de sus invitados. Este aviso explica
+                    En {brand} cuidamos los datos personales de quienes nos confían su evento y de sus invitados. Este aviso explica
                     qué datos tratamos, para qué, con quién los compartimos, cuánto tiempo los conservamos y cómo puede ejercer sus
                     derechos.
                 </p>

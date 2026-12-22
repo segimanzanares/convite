@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react';
 import { MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import logoNegativo from '@/assets/images/logo-negativo.webp';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { dashboard, services } from '@/routes';
 import { useWhatsappLink } from '../use-whatsapp-link';
 import { SectionLink } from './section-link';
+import { SiteLogo } from './site-logo';
 
 const LINKS = [
     { href: '#disenos', label: 'Diseños' },
@@ -40,7 +40,7 @@ export function Header() {
                 )}
             >
                 <SectionLink href="#inicio" className="shrink-0">
-                    <img src={logoNegativo} alt="Convite — Invitaciones digitales" width={432} height={144} className="h-7 w-auto sm:h-8" />
+                    <SiteLogo className="h-7 sm:h-8" />
                 </SectionLink>
                 <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
                     {LINKS.map((link) => (

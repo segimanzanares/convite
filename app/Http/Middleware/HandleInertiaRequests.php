@@ -105,7 +105,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'site' => $site,
-            'name' => config('app.name'),
+            'name' => $site['name'] ?? config('app.name'),
             'auth' => [
                 'user' => $request->user(),
                 // The partner a partner user belongs to, for the sidebar (only resellers set their prices)
