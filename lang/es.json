@@ -144,5 +144,6 @@
     "Link ready. Send it to the client.": "Enlace listo. Envíalo al cliente.",
     ":name sent the information of :title": ":name envió los datos de :title",
     "The client sent the information of their invitation from the form you shared with them.": "El cliente envió los datos de su invitación desde el formulario que le compartiste.",
-    "See the information": "Ver los datos"
+    "See the information": "Ver los datos",
+    "Your panel is at :url. Sign in there.": "Tu panel está en :url. Inicia sesión ahí."
 }

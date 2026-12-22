@@ -143,7 +143,9 @@ return [
     */
 
     'passkeys' => [
-        'relying_party_id' => parse_url(config('app.url'), PHP_URL_HOST),
+        // Convite's domain, so a passkey works on its partners' sites (subdomains) too; ResolveSite then only accepts
+        // the origin of the site the request is on
+        'relying_party_id' => config('convite.domain'),
         'allowed_origins' => [config('app.url')],
         'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', config('app.key')),
         'timeout' => 60000,

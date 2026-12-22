@@ -2,20 +2,29 @@
 
 namespace App\Services;
 
+use App\Enums\CommissionType;
+use App\Enums\UserRole;
 use App\Models\Invitation;
 use App\Models\Partner;
+use App\Models\User;
+use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 /**
  * The site a request is on: Convite's own, or the site of an active reselling partner on a subdomain of
- * convite.domain (see Partner::hasSite()), with the landing page at their prices and the invitations they sold. The
- * ResolveSite middleware sets it from the host; outside a request (queued mail, the console) it is Convite's. Links a
- * guest or a client opens (personal links, the door, the gallery, the brief) point to the site of their invitation.
+ * convite.domain (see Partner::hasSite()), with the landing page at their prices, the invitations they sold and the
+ * panel of their users and clients. The ResolveSite middleware sets it from the host; outside a request (queued mail,
+ * the console) it is Convite's. Links a guest or a client opens (personal links, the door, the gallery, the brief, the
+ * panel's emails) point to the site of their invitation or account.
  */
 class SiteService
 {
     private ?Partner $current = null;
+
+    /** @var array<int, Partner|null> The site of each user asked about, by id. */
+    private array $userSites = [];
 
     /**
      * The partner whose site the request is on, or null on Convite's.
@@ -60,6 +69,59 @@ class SiteService
         $order = $invitation->order;
 
         return $order?->isResale() && $order->partner?->hasSite() ? $order->partner : null;
+    }
+
+    /**
+     * The partner whose site a user's panel is on, or null for Convite's: admins and partners without a site sign in on
+     * Convite's, a reseller's users on their site, and a client on the site of the reseller of their latest resold
+     * order (e.g. Convite's when no reseller sold them anything, or theirs no longer has a site).
+     */
+    public function siteOf(User $user): ?Partner
+    {
+        if (! array_key_exists($user->id, $this->userSites)) {
+            $partner = match ($user->role) {
+                UserRole::Partner => $user->partner,
+                UserRole::Client => $user->client?->orders()
+                    ->whereNotNull('partner_id')
+                    ->where('commission_type', CommissionType::Resale)
+                    ->latest('id')
+                    ->first()
+                    ?->partner,
+                default => null,
+            };
+
+            $this->userSites[$user->id] = $partner?->hasSite() ? $partner : null;
+        }
+
+        return $this->userSites[$user->id];
+    }
+
+    /**
+     * Whether the user's panel is on the site the request is on.
+     */
+    public function isSiteOf(User $user): bool
+    {
+        return $this->siteOf($user)?->id === $this->current?->id;
+    }
+
+    /**
+     * Builds URLs as if the request were on the partner's site (Convite's for null), so signed routes carry a signature
+     * valid there, e.g. an email verification link.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $build
+     * @return T
+     */
+    public function onSite(?Partner $partner, Closure $build): mixed
+    {
+        URL::forceRootUrl($this->url($partner, ''));
+
+        try {
+            return $build();
+        } finally {
+            URL::forceRootUrl(null);
+        }
     }
 
     /**

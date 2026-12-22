@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Invitation;
 use App\Models\User;
+use App\Services\SiteService;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -36,6 +37,6 @@ class InvitationBriefSubmitted extends Notification
             ]))
             ->greeting(__('Hello :name!', ['name' => $notifiable->name]))
             ->line(__('The client sent the information of their invitation from the form you shared with them.'))
-            ->action(__('See the information'), route('admin.invitations.brief.index', $this->invitation));
+            ->action(__('See the information'), app(SiteService::class)->route(null, 'admin.invitations.brief.index', $this->invitation));
     }
 }

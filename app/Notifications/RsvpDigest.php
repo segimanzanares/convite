@@ -6,6 +6,7 @@ use App\Models\Invitation;
 use App\Models\User;
 use App\Services\RsvpDigestService;
 use App\Services\RsvpService;
+use App\Services\SiteService;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,6 +41,7 @@ class RsvpDigest extends Notification implements ShouldQueue
     public function toMail(User $notifiable): MailMessage
     {
         $answers = app(RsvpDigestService::class)->answers($this->invitation, $this->day);
+        $site = app(SiteService::class)->siteOf($notifiable);
         $date = $this->day->locale(app()->getLocale())->translatedFormat('j \d\e F');
 
         return (new MailMessage)
@@ -52,8 +54,8 @@ class RsvpDigest extends Notification implements ShouldQueue
                 'unlisted' => max(0, $answers->count() - self::MAX_LISTED_ANSWERS),
                 'answerCount' => $answers->count(),
                 'summary' => app(RsvpService::class)->summary($this->invitation),
-                'url' => route('admin.invitations.rsvps.index', $this->invitation),
-                'settingsUrl' => route('profile.edit'),
+                'url' => app(SiteService::class)->route($site, 'admin.invitations.rsvps.index', $this->invitation),
+                'settingsUrl' => app(SiteService::class)->route($site, 'profile.edit'),
             ]);
     }
 }

@@ -13,6 +13,7 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Notifications\PartnerAccessGranted;
 use App\Services\PartnerPriceService;
+use App\Services\SiteService;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -72,7 +73,7 @@ it('shows a partner user their sales, without the quotes nor the clients\' conta
     Order::factory()->create(['partner_id' => Partner::factory()->create()->id]);
 
     $this->actingAs(User::factory()->partner($partner)->create())
-        ->get(route('dashboard'))
+        ->get(app(SiteService::class)->route($partner, 'dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard/partner')
@@ -109,9 +110,9 @@ it('lets a reseller set their prices, never below Convite\'s, and stop offering 
     PartnerPrice::factory()->for($partner)->for($premium)->create(['price' => '2600.00']);
     $this->actingAs(User::factory()->partner($partner)->create());
 
-    $this->put(route('admin.partners.prices.update', $partner), ['plans' => [$basic->id => '999']])
+    $this->put(app(SiteService::class)->route($partner, 'admin.partners.prices.update', $partner), ['plans' => [$basic->id => '999']])
         ->assertSessionHasErrors(["plans.{$basic->id}" => 'El campo el precio de Básico debe ser al menos 1000.00.']);
-    $this->put(route('admin.partners.prices.update', $partner), [
+    $this->put(app(SiteService::class)->route($partner, 'admin.partners.prices.update', $partner), [
         'plans' => [$basic->id => '1500', $premium->id => ''],
         'extras' => [PlanFeature::Wishes->value => '450'],
     ])->assertRedirect(route('admin.partners.prices.edit', $partner));
@@ -129,7 +130,7 @@ it('shows a reseller each plan and extra with Convite\'s price and theirs', func
     PartnerPrice::factory()->for($partner)->for($plan)->create(['price' => '2600.00']);
 
     $this->actingAs(User::factory()->partner($partner)->create())
-        ->get(route('admin.partners.prices.edit', $partner))
+        ->get(app(SiteService::class)->route($partner, 'admin.partners.prices.edit', $partner))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('partner-prices/edit')

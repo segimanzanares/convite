@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureGalleryAccess;
 use App\Http\Middleware\EnsureInvitationHasFeature;
 use App\Http\Middleware\EnsureInvitationIsVisible;
 use App\Http\Middleware\EnsureInvitationSite;
+use App\Http\Middleware\EnsurePanelSite;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveSite;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ResolveSite::class);
 
         $middleware->web(prepend: [ResolveSite::class], append: [
+            EnsurePanelSite::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

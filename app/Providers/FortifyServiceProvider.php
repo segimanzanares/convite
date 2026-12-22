@@ -4,15 +4,24 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use App\Services\SiteService;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -30,6 +39,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureSites();
         $this->configureViews();
         $this->configureRateLimiting();
     }
@@ -41,6 +51,54 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+    }
+
+    /**
+     * Keep each user's panel on their site (SiteService::siteOf()): they sign in there, with their password or a
+     * passkey, and their password reset and email verification links point there.
+     */
+    private function configureSites(): void
+    {
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::query()->where(Fortify::username(), $request->input(Fortify::username()))->first();
+
+            if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null;
+            }
+
+            $sites = app(SiteService::class);
+
+            if (! $sites->isSiteOf($user)) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('Your panel is at :url. Sign in there.', [
+                        'url' => $sites->route($sites->siteOf($user), 'login'),
+                    ]),
+                ]);
+            }
+
+            return $user;
+        });
+
+        Passkeys::authorizeLoginUsing(fn (Request $request, User $user): bool => app(SiteService::class)->isSiteOf($user));
+
+        ResetPassword::createUrlUsing(function (User $user, string $token): string {
+            $sites = app(SiteService::class);
+
+            return $sites->route($sites->siteOf($user), 'password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
+        });
+
+        VerifyEmail::createUrlUsing(function (User $user): string {
+            $sites = app(SiteService::class);
+
+            return $sites->onSite($sites->siteOf($user), fn (): string => URL::temporarySignedRoute(
+                'verification.verify',
+                now()->addMinutes(Config::integer('auth.verification.expire', 60)),
+                ['id' => $user->getKey(), 'hash' => sha1($user->getEmailForVerification())],
+            ));
+        });
     }
 
     /**

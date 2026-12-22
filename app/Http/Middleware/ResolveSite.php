@@ -9,8 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Tells which site the request is on from its host: a subdomain of convite.domain is an active reseller's site, and
- * any other subdomain (e.g. www, or a partner who no longer has a site) is sent to the same address on Convite's. The
- * panel is only on Convite's site for now, so a partner site sends its pages there too.
+ * any other subdomain (e.g. www, or a partner who no longer has a site) is sent to the same address on Convite's.
+ * Passkeys are only accepted from the site's own origin.
  */
 class ResolveSite
 {
@@ -19,6 +19,7 @@ class ResolveSite
     public function handle(Request $request, Closure $next): Response
     {
         $this->sites->setCurrent(null);
+        config(['passkeys.allowed_origins' => [$this->sites->url(null, '')]]);
         $subdomain = $this->sites->subdomainOf($request->getHost());
 
         if ($subdomain === null) {
@@ -27,11 +28,12 @@ class ResolveSite
 
         $partner = $this->sites->partnerForSubdomain($subdomain);
 
-        if ($partner === null || $request->is('admin', 'admin/*')) {
+        if ($partner === null) {
             return redirect()->away($this->sites->onMainSite($request));
         }
 
         $this->sites->setCurrent($partner);
+        config(['passkeys.allowed_origins' => [$this->sites->url($partner, '')]]);
 
         return $next($request);
     }
