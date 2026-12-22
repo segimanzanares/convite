@@ -66,11 +66,14 @@ class ReferralService
      */
     public function invitationCreditUrl(Invitation $invitation): string
     {
-        return route('landing', array_filter([
+        // A reseller's invitation credits their site, which offers no referral discount
+        $partner = app(SiteService::class)->partnerOf($invitation);
+
+        return app(SiteService::class)->route($partner, 'landing', array_filter([
             'utm_source' => 'invitacion',
             'utm_medium' => 'credito',
             'utm_campaign' => $invitation->template,
-            'ref' => $this->isEnabled() ? $invitation->client?->referral_code : null,
+            'ref' => $this->isEnabled() && $partner === null ? $invitation->client?->referral_code : null,
         ]));
     }
 }

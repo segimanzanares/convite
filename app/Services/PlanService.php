@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class PlanService
 {
+    public function __construct(private readonly SiteService $sites) {}
+
     /**
      * Every plan in the order they are shown, with the number of orders that use each one.
      *
@@ -26,13 +28,14 @@ class PlanService
     }
 
     /**
-     * The plans of web invitations offered to new clients, as shown on the landing page's pricing.
+     * The plans of web invitations offered to new clients, as shown on the landing page's pricing, at the prices of
+     * the site the request is on.
      *
      * @return Collection<int, Plan>
      */
     public function offered(): Collection
     {
-        return Plan::query()->offered()->where('type', PlanType::WebInvitation)->get();
+        return $this->atSitePrices(Plan::query()->offered()->where('type', PlanType::WebInvitation)->get());
     }
 
     /**
@@ -43,7 +46,30 @@ class PlanService
      */
     public function offeredServices(): Collection
     {
-        return Plan::query()->offered()->where('type', '!=', PlanType::WebInvitation)->get();
+        return $this->atSitePrices(Plan::query()->offered()->where('type', '!=', PlanType::WebInvitation)->get());
+    }
+
+    /**
+     * On a partner's site, only the plans they set a price for, at that price (in memory, never saved). A price below
+     * Convite's, left behind when Convite's went up, hides the plan too, until the partner raises it.
+     *
+     * @param  Collection<int, Plan>  $plans
+     * @return Collection<int, Plan>
+     */
+    private function atSitePrices(Collection $plans): Collection
+    {
+        $partner = $this->sites->current();
+
+        if ($partner === null) {
+            return $plans;
+        }
+
+        $prices = $partner->prices()->whereNotNull('plan_id')->pluck('price', 'plan_id');
+
+        return $plans
+            ->filter(fn (Plan $plan) => isset($prices[$plan->id]) && (float) $prices[$plan->id] >= (float) $plan->price)
+            ->each(fn (Plan $plan) => $plan->price = $prices[$plan->id])
+            ->values();
     }
 
     /**

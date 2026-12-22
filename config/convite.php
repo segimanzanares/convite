@@ -129,6 +129,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Partner Sites
+    |--------------------------------------------------------------------------
+    |
+    | Each active reselling partner has their own site on a subdomain of this
+    | domain, named after their code in lower case (e.g. anaplanner.convite.mx):
+    | the landing page at their prices and the invitations they sold. Codes
+    | that would take one of the reserved subdomains are refused to them.
+    |
+    */
+
+    'domain' => env('CONVITE_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+
+    'reserved_subdomains' => ['www', 'admin', 'api', 'app', 'mail', 'smtp', 'ftp', 'static', 'cdn', 'assets', 'blog', 'ayuda', 'soporte', 'convite'],
+
+    /*
+    |--------------------------------------------------------------------------
     | Extras
     |--------------------------------------------------------------------------
     |

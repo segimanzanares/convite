@@ -27,7 +27,10 @@ class PartnerService
     /** Remembers the code of the visitor's last partner link, so it still applies when they come back later. */
     public const string COOKIE = 'convite_partner';
 
-    public function __construct(private readonly ReferralService $referrals) {}
+    public function __construct(
+        private readonly ReferralService $referrals,
+        private readonly SiteService $sites,
+    ) {}
 
     /**
      * List partners ordered by name, optionally filtered by name, code, email or phone, with what their orders
@@ -238,6 +241,13 @@ class PartnerService
      */
     public function landingProps(Request $request): ?array
     {
+        // A reseller's own site is theirs alone: their prices already are their offer, so there is no discount
+        $site = $this->sites->current();
+
+        if ($site !== null) {
+            return ['code' => $site->code, 'discount_percent' => 0];
+        }
+
         $partner = Partner::findActiveByCode($request->query(Partner::QUERY_KEY));
 
         if ($partner !== null) {

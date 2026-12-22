@@ -6,7 +6,14 @@ if (import.meta.env.DEV && !WHATSAPP_NUMBER) {
     );
 }
 
-export function buildWhatsappUrl(message: string) {
-    if (!WHATSAPP_NUMBER) return '#';
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+/**
+ * A chat with Convite's WhatsApp, or with the given number (a partner's, on their site, see useSiteWhatsapp). '#'
+ * without a number.
+ */
+export function buildWhatsappUrl(
+    message: string,
+    number: string | null = WHATSAPP_NUMBER ?? null,
+) {
+    if (!number) return '#';
+    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

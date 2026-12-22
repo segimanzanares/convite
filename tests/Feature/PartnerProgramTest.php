@@ -60,6 +60,7 @@ it('creates a reseller without a commission percent or a discount for their clie
         ->post(route('admin.partners.store'), [
             'name' => 'Ana Planner',
             'kind' => 'wedding_planner',
+            'phone' => '5512345678',
             'commission_type' => 'resale',
             'commission_percent' => '12.5',
             'discount_percent' => '5',

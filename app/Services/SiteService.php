@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Invitation;
+use App\Models\Partner;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/**
+ * The site a request is on: Convite's own, or the site of an active reselling partner on a subdomain of
+ * convite.domain (see Partner::hasSite()), with the landing page at their prices and the invitations they sold. The
+ * ResolveSite middleware sets it from the host; outside a request (queued mail, the console) it is Convite's. Links a
+ * guest or a client opens (personal links, the door, the gallery, the brief) point to the site of their invitation.
+ */
+class SiteService
+{
+    private ?Partner $current = null;
+
+    /**
+     * The partner whose site the request is on, or null on Convite's.
+     */
+    public function current(): ?Partner
+    {
+        return $this->current;
+    }
+
+    public function setCurrent(?Partner $partner): void
+    {
+        $this->current = $partner;
+    }
+
+    /**
+     * The subdomain of convite.domain the host names, or null for the domain itself and for other hosts (e.g.
+     * 127.0.0.1), which are Convite's site.
+     */
+    public function subdomainOf(string $host): ?string
+    {
+        $domain = config('convite.domain');
+
+        return Str::endsWith($host, ".{$domain}") ? Str::beforeLast($host, ".{$domain}") : null;
+    }
+
+    /**
+     * The partner whose site a subdomain is, or null when it is not an active reseller's.
+     */
+    public function partnerForSubdomain(string $subdomain): ?Partner
+    {
+        $partner = Partner::findActiveByCode($subdomain);
+
+        return $partner?->hasSite() ? $partner : null;
+    }
+
+    /**
+     * The partner whose site serves the invitation: the reseller of its order while they have a site. Null for
+     * Convite's invitations and the demos, which every site serves.
+     */
+    public function partnerOf(Invitation $invitation): ?Partner
+    {
+        $order = $invitation->order;
+
+        return $order?->isResale() && $order->partner?->hasSite() ? $order->partner : null;
+    }
+
+    /**
+     * The address of a path on the partner's site, or on Convite's for null, keeping the scheme and port of app.url.
+     */
+    public function url(?Partner $partner, string $path = '/'): string
+    {
+        $root = rtrim(config('app.url'), '/');
+
+        if ($partner !== null) {
+            $root = preg_replace('#^(\w+://)[^/:]+#', '${1}'.$partner->siteHost(), $root);
+        }
+
+        // As Laravel builds them: the root has no trailing slash, even before a query string
+        $path = ltrim($path, '/');
+
+        return $root.($path === '' || str_starts_with($path, '?') ? $path : '/'.$path);
+    }
+
+    /**
+     * A named route on the partner's site, or on Convite's for null.
+     *
+     * @param  array<array-key, mixed>|mixed  $parameters
+     */
+    public function route(?Partner $partner, string $name, mixed $parameters = []): string
+    {
+        return $this->url($partner, route($name, $parameters, false));
+    }
+
+    /**
+     * A named route of an invitation's pages on the site that serves it.
+     *
+     * @param  array<array-key, mixed>|mixed  $parameters
+     */
+    public function invitationRoute(Invitation $invitation, string $name, mixed $parameters = []): string
+    {
+        return $this->route($this->partnerOf($invitation), $name, $parameters);
+    }
+
+    /**
+     * What the pages of a partner's site show of them instead of Convite: their name and the WhatsApp their visitors
+     * write to. Null on Convite's site.
+     *
+     * @return array{name: string, code: string, whatsapp: string|null}|null
+     */
+    public function props(): ?array
+    {
+        $partner = $this->current;
+
+        return $partner === null ? null : [
+            'name' => $partner->name,
+            'code' => $partner->code,
+            'whatsapp' => app(GuestDeliveryService::class)->whatsappPhone($partner->phone),
+        ];
+    }
+
+    /**
+     * The same address on Convite's site, e.g. for a subdomain that is no partner's site.
+     */
+    public function onMainSite(Request $request): string
+    {
+        return $this->url(null, $request->getRequestUri());
+    }
+}

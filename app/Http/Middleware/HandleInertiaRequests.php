@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SiteService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -94,12 +95,16 @@ class HandleInertiaRequests extends Middleware
     {
         // The whole main app gets the panel's props, since navigating from its pages outside the panel into it is a
         // visit within the same SPA
+        // A partner's site shows the partner (and their WhatsApp) instead of Convite, in both apps
+        $site = app(SiteService::class)->props();
+
         if ($this->pages($request) === self::INVITATION_PAGES) {
-            return parent::share($request);
+            return [...parent::share($request), 'site' => $site];
         }
 
         return [
             ...parent::share($request),
+            'site' => $site,
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),

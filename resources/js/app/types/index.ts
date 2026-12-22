@@ -1,4 +1,5 @@
 export type * from './auth';
+export type * from './site';
 export type * from './client';
 export type * from './dashboard';
 export type * from './guest';

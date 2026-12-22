@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CommissionType;
 use App\Enums\PartnerKind;
+use App\Services\SiteService;
 use Database\Factories\PartnerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -85,6 +86,22 @@ class Partner extends Model
     }
 
     /**
+     * Whether the partner has their own site: only active resellers do, since it offers Convite at their prices.
+     */
+    public function hasSite(): bool
+    {
+        return $this->is_active && $this->isReseller();
+    }
+
+    /**
+     * The host of the partner's site, their code in lower case on Convite's domain (e.g. anaplanner.convite.mx).
+     */
+    public function siteHost(): string
+    {
+        return Str::lower($this->code).'.'.config('convite.domain');
+    }
+
+    /**
      * Codes are kept in upper case, as typed by people in any case.
      */
     protected function code(): Attribute
@@ -132,11 +149,20 @@ class Partner extends Model
     }
 
     /**
-     * The landing page with the partner's code, plus UTM parameters so Google Analytics counts their visits as the
-     * "aliado" medium, with the partner's code as the source and their kind as the campaign.
+     * A reseller's own site, or else the landing page with the partner's code, plus UTM parameters so Google
+     * Analytics counts their visits as the "aliado" medium, with the partner's code as the source and their kind as
+     * the campaign.
      */
     public function landingUrl(): string
     {
+        if ($this->hasSite()) {
+            return app(SiteService::class)->route($this, 'landing', [
+                'utm_source' => Str::lower($this->code),
+                'utm_medium' => 'aliado',
+                'utm_campaign' => $this->kind->value,
+            ]);
+        }
+
         return route('landing', [
             self::QUERY_KEY => $this->code,
             'utm_source' => Str::lower($this->code),

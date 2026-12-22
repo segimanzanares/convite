@@ -23,7 +23,7 @@ Route::get('a/{code}', PartnerLinkController::class)->where('code', '[A-Za-z0-9]
 
 // The form where a client sends the information of their invitation, from the private link the admin sends them (see
 // App\Services\InvitationBriefService). The link works while the invitation is a draft, so it is not under /i/{slug}
-Route::controller(InvitationBriefController::class)->prefix('datos/{invitation:brief_token}')->name('brief.')->group(function () {
+Route::controller(InvitationBriefController::class)->prefix('datos/{invitation:brief_token}')->name('brief.')->middleware('invitation.site')->group(function () {
     Route::get('/', 'show')->name('show');
     Route::post('/', 'store')->middleware('throttle:brief')->name('store');
     Route::post('fotos', 'storePhoto')->middleware('throttle:brief')->name('photos.store');
@@ -31,7 +31,7 @@ Route::controller(InvitationBriefController::class)->prefix('datos/{invitation:b
 
 // The door of the event, for the staff checking guests in (scanning a pass opens the guest's link, see
 // InvitationController::guest). Declared before the personalized links so "puerta" is not read as a token
-Route::controller(CheckInController::class)->prefix('i/{invitation}')->name('invitations.')->middleware(['invitation.visible', 'invitation.feature:check_in'])->group(function () {
+Route::controller(CheckInController::class)->prefix('i/{invitation}')->name('invitations.')->middleware(['invitation.site', 'invitation.visible', 'invitation.feature:check_in'])->group(function () {
     Route::get('puerta/{doorToken}', 'enter')->where('doorToken', '[A-Za-z0-9]+')->name('door.enter');
 
     Route::middleware('invitation.door')->scopeBindings()->group(function () {
@@ -43,7 +43,7 @@ Route::controller(CheckInController::class)->prefix('i/{invitation}')->name('inv
 
 // The live gallery: the gallery QR code at the venue opens the page to share photos, and the wall is projected there.
 // Declared before the personalized links so "fotos" is not read as a token
-Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{galleryToken}')->name('invitations.gallery.')->where(['galleryToken' => '[A-Za-z0-9]+'])->middleware(['invitation.visible:gallery', 'invitation.feature:live_gallery', 'invitation.gallery'])->group(function () {
+Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{galleryToken}')->name('invitations.gallery.')->where(['galleryToken' => '[A-Za-z0-9]+'])->middleware(['invitation.site', 'invitation.visible:gallery', 'invitation.feature:live_gallery', 'invitation.gallery'])->group(function () {
     Route::get('/', 'show')->name('show');
     Route::post('/', 'store')->middleware('throttle:gallery')->name('store');
     Route::get('muro', 'wall')->name('wall');
@@ -51,14 +51,14 @@ Route::controller(LiveGalleryController::class)->prefix('i/{invitation}/fotos/{g
 
 // The door, the live gallery and the seating chart of a demo, with sample guests and photos and storing nothing (see
 // DemoShowcaseService)
-Route::controller(DemoShowcaseController::class)->prefix('i/{invitation}/demo')->name('invitations.demo.')->middleware('invitation.visible')->group(function () {
+Route::controller(DemoShowcaseController::class)->prefix('i/{invitation}/demo')->name('invitations.demo.')->middleware(['invitation.site', 'invitation.visible'])->group(function () {
     Route::get('puerta', 'door')->name('door');
     Route::get('fotos', 'gallery')->name('gallery');
     Route::get('fotos/muro', 'wall')->name('wall');
     Route::get('mesas', 'seating')->name('seating');
 });
 
-Route::controller(InvitationController::class)->prefix('i/{invitation}')->name('invitations.')->middleware('invitation.visible')->group(function () {
+Route::controller(InvitationController::class)->prefix('i/{invitation}')->name('invitations.')->middleware(['invitation.site', 'invitation.visible'])->group(function () {
     Route::get('/', 'show')->name('show');
     Route::get('tarjeta', 'printCard')->name('print-card');
     Route::get('pases', 'guestPasses')->name('guest-passes');
@@ -67,11 +67,11 @@ Route::controller(InvitationController::class)->prefix('i/{invitation}')->name('
 });
 
 Route::post('i/{invitation}/rsvp', [RsvpController::class, 'store'])
-    ->middleware(['invitation.visible', 'invitation.feature:online_rsvp', 'throttle:rsvp'])
+    ->middleware(['invitation.site', 'invitation.visible', 'invitation.feature:online_rsvp', 'throttle:rsvp'])
     ->name('invitations.rsvp.store');
 
 Route::post('i/{invitation}/deseos', [WishController::class, 'store'])
-    ->middleware(['invitation.visible', 'invitation.feature:wishes', 'throttle:wishes'])
+    ->middleware(['invitation.site', 'invitation.visible', 'invitation.feature:wishes', 'throttle:wishes'])
     ->name('invitations.wishes.store');
 
 /*

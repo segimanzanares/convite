@@ -186,7 +186,7 @@ it('gives a demo the WhatsApp button, naming its template, plan and the visitor\
     $this->withCookie(PartnerService::COOKIE, 'ANA10')
         ->get(route('invitations.show', ['invitation' => $demo, 'plan' => 'premium']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('demoContact', ['template' => Invitation::templates()['boda-clasica']['label'], 'plan' => 'Premium', 'code' => 'ANA10'])
+            ->where('demoContact', ['template' => Invitation::templates()['boda-clasica']['label'], 'plan' => 'Premium', 'code' => 'ANA10', 'whatsapp' => null])
         );
 });
 

@@ -21,7 +21,8 @@ trait PartnerValidationRules
         return [
             'name' => ['required', 'string', 'max:255'],
             'kind' => ['required', Rule::enum(PartnerKind::class)],
-            'phone' => ['nullable', 'string', 'max:30'],
+            // A reseller's site sends its visitors to their WhatsApp
+            'phone' => ['required_if:commission_type,resale', 'nullable', 'string', 'max:30'],
             'email' => ['nullable', 'string', 'email', 'max:255'],
             'code' => [
                 $partner === null ? 'nullable' : 'required',
@@ -30,6 +31,11 @@ trait PartnerValidationRules
                 'min:3',
                 'max:'.Partner::CODE_MAX_LENGTH,
                 Rule::unique(Partner::class)->ignore($partner),
+                // A reseller's code names their site's subdomain
+                Rule::when(
+                    $this->input('commission_type') === CommissionType::Resale->value,
+                    [Rule::notIn(array_map(Partner::normalizeCode(...), config('convite.reserved_subdomains')))],
+                ),
             ],
             'commission_type' => ['required', Rule::enum(CommissionType::class)],
             // A reseller sets their own prices, so they earn no percent and offer no discount
@@ -37,6 +43,17 @@ trait PartnerValidationRules
             'discount_percent' => ['exclude_if:commission_type,resale', 'required', 'integer', 'min:0', 'max:100'],
             'is_active' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'phone.required_if' => __('A reseller needs a phone: their site\'s visitors write to their WhatsApp.'),
+            'code.not_in' => __('That code is reserved for Convite\'s own sites. Choose another one.'),
         ];
     }
 

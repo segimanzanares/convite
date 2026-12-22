@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Partner;
 use App\Models\User;
 use App\Services\InvitationFontService;
+use App\Services\SiteService;
 use Carbon\CarbonImmutable;
 use Google\Client as GoogleClient;
 use Google\Service\Drive as GoogleDrive;
@@ -34,7 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The site of the request being handled (see ResolveSite), reset between requests
+        $this->app->scoped(SiteService::class);
     }
 
     /**

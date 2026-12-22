@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CookieConsentBanner } from '@/components/cookie-consent-banner';
 import { buildWhatsappUrl } from '@/lib/contact';
 import { useLegalProps } from '../use-legal-props';
+import { useSiteWhatsapp } from '../use-whatsapp-link';
 import type { LegalSection } from '../use-legal-props';
 import { Footer } from './footer';
 import { Header } from './header';
@@ -11,7 +12,7 @@ import { Reveal } from './reveal';
 /** The contact for questions and requests: the legal email when set, plus WhatsApp. */
 export function ContactChannels({ message }: { message: string }) {
     const { legal } = useLegalProps();
-    const whatsappUrl = buildWhatsappUrl(message);
+    const whatsappUrl = buildWhatsappUrl(message, useSiteWhatsapp());
 
     return (
         <ul>

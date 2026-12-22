@@ -135,11 +135,18 @@ class DemoShowcaseService
         }
 
         $discount = $this->partners->landingProps($request) ?? $this->referrals->landingProps($request);
+        // On a partner's site the visitor writes to the partner; without their phone there is no one to write to
+        $site = app(SiteService::class)->props();
+
+        if ($site !== null && $site['whatsapp'] === null) {
+            return null;
+        }
 
         return [
             'template' => Invitation::templates()[$invitation->template]['label'] ?? $invitation->template,
             'plan' => $plan?->name,
             'code' => $discount['code'] ?? null,
+            'whatsapp' => $site['whatsapp'] ?? null,
         ];
     }
 

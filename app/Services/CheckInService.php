@@ -44,7 +44,7 @@ class CheckInService
     {
         return $invitation->door_token === null
             ? null
-            : route('invitations.door.enter', [$invitation, $invitation->door_token]);
+            : app(SiteService::class)->invitationRoute($invitation, 'invitations.door.enter', [$invitation, $invitation->door_token]);
     }
 
     /**

@@ -2,9 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\CommissionType;
+use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Models\Client;
 use App\Models\Order;
+use App\Models\Partner;
 use App\Models\Plan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -28,6 +31,19 @@ class OrderFactory extends Factory
             'status' => OrderStatus::Active,
             'notes' => null,
         ];
+    }
+
+    /**
+     * Indicate that a reselling partner sold the order to their client.
+     */
+    public function resoldBy(Partner $partner, string $partnerPrice = '3000.00'): static
+    {
+        return $this->state([
+            'source' => OrderSource::Partner,
+            'partner_id' => $partner->id,
+            'commission_type' => CommissionType::Resale,
+            'partner_price' => $partnerPrice,
+        ]);
     }
 
     /**

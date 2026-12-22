@@ -78,7 +78,7 @@ class LiveGalleryService
     {
         return $invitation->gallery_token === null
             ? null
-            : route('invitations.gallery.show', [$invitation, $invitation->gallery_token]);
+            : app(SiteService::class)->invitationRoute($invitation, 'invitations.gallery.show', [$invitation, $invitation->gallery_token]);
     }
 
     /**
@@ -88,7 +88,7 @@ class LiveGalleryService
     {
         return $invitation->gallery_token === null
             ? null
-            : route('invitations.gallery.wall', [$invitation, $invitation->gallery_token]);
+            : app(SiteService::class)->invitationRoute($invitation, 'invitations.gallery.wall', [$invitation, $invitation->gallery_token]);
     }
 
     /**

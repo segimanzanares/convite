@@ -40,9 +40,20 @@ export function useLandingDiscount(): LandingReferral | null {
 export function useWhatsappLink(): (message: string) => string {
     const partner = usePartner();
     const referral = useReferral();
+    const whatsapp = useSiteWhatsapp();
     const code = (partner ?? referral)?.code;
 
-    return (message) => buildWhatsappUrl(code ? `${message}\n\nTengo el código ${code}.` : message);
+    return (message) => buildWhatsappUrl(code ? `${message}\n\nTengo el código ${code}.` : message, whatsapp);
+}
+
+/**
+ * The WhatsApp the public pages' chats open: the partner's on their site, or Convite's (undefined, the default of
+ * buildWhatsappUrl).
+ */
+export function useSiteWhatsapp(): string | null | undefined {
+    const { site } = usePage().props;
+
+    return site ? site.whatsapp : undefined;
 }
 
 /**

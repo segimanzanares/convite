@@ -4,8 +4,11 @@ use App\Http\Middleware\EnsureDoorAccess;
 use App\Http\Middleware\EnsureGalleryAccess;
 use App\Http\Middleware\EnsureInvitationHasFeature;
 use App\Http\Middleware\EnsureInvitationIsVisible;
+use App\Http\Middleware\EnsureInvitationSite;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ResolveSite;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,10 +30,21 @@ return Application::configure(basePath: dirname(__DIR__))
             'invitation.door' => EnsureDoorAccess::class,
             'invitation.feature' => EnsureInvitationHasFeature::class,
             'invitation.gallery' => EnsureGalleryAccess::class,
+            'invitation.site' => EnsureInvitationSite::class,
             'invitation.visible' => EnsureInvitationIsVisible::class,
         ]);
 
-        $middleware->web(append: [
+        // Partner sites are subdomains of convite.domain (see App\Services\SiteService); any other host is refused, so
+        // the links built from the request's host cannot point elsewhere
+        $middleware->trustHosts(at: fn (): array => [
+            '^(.+\.)?'.preg_quote((string) config('convite.domain')).'$',
+        ], subdomains: false);
+
+        // The site must be known before "auth" sends a guest to the login of the wrong site. The priority list anchors
+        // on the interface: on the Authenticate class it would do nothing
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ResolveSite::class);
+
+        $middleware->web(prepend: [ResolveSite::class], append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

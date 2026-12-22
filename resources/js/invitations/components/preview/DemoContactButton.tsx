@@ -21,7 +21,7 @@ export function DemoContactButton({ initialProps }: { initialProps: Record<strin
 
   useEffect(() => router.on('navigate', (event) => setContact(contactOf(event.detail.page.props))), []);
 
-  const url = contact ? buildWhatsappUrl(messageOf(contact)) : null;
+  const url = contact ? buildWhatsappUrl(messageOf(contact), contact.whatsapp ?? undefined) : null;
 
   if (!contact || !url) return null;
 

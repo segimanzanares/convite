@@ -64,7 +64,9 @@ class InvitationBriefService
      */
     public function url(Invitation $invitation): ?string
     {
-        return $invitation->brief_token === null ? null : route('brief.show', $invitation->brief_token);
+        return $invitation->brief_token === null
+            ? null
+            : app(SiteService::class)->invitationRoute($invitation, 'brief.show', $invitation->brief_token);
     }
 
     /**

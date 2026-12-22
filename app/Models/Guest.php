@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SiteService;
 use Database\Factories\GuestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -93,10 +94,10 @@ class Guest extends Model
     }
 
     /**
-     * The guest's personalized link to the invitation.
+     * The guest's personalized link to the invitation, on the site that serves it.
      */
     public function url(): string
     {
-        return route('invitations.guest', [$this->invitation, $this->token]);
+        return app(SiteService::class)->invitationRoute($this->invitation, 'invitations.guest', [$this->invitation, $this->token]);
     }
 }
