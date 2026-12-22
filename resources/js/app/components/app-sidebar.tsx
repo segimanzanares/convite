@@ -5,6 +5,7 @@ import {
     LayoutGrid,
     MailOpen,
     Package,
+    Tag,
     Users,
 } from 'lucide-react';
 import { index as clientsIndex } from '@/actions/App/Http/Controllers/Admin/ClientController';
@@ -13,6 +14,7 @@ import {
     mine as invitationsMine,
 } from '@/actions/App/Http/Controllers/Admin/InvitationController';
 import { index as partnersIndex } from '@/actions/App/Http/Controllers/Admin/PartnerController';
+import { edit as editPartnerPrices } from '@/actions/App/Http/Controllers/Admin/PartnerPriceController';
 import { index as plansIndex } from '@/actions/App/Http/Controllers/Admin/PlanController';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -70,13 +72,24 @@ export function AppSidebar() {
                       icon: Package,
                   },
               ]
-            : [
-                  {
-                      title: 'Mis invitaciones',
-                      href: invitationsMine(),
-                      icon: MailOpen,
-                  },
-              ]),
+            : auth.partner
+              ? // Only resellers set their prices
+                auth.partner.commission_type === 'resale'
+                  ? [
+                        {
+                            title: 'Mis precios',
+                            href: editPartnerPrices(auth.partner.id),
+                            icon: Tag,
+                        },
+                    ]
+                  : []
+              : [
+                    {
+                        title: 'Mis invitaciones',
+                        href: invitationsMine(),
+                        icon: MailOpen,
+                    },
+                ]),
     ];
 
     return (

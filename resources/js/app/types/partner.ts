@@ -1,3 +1,6 @@
+import type { OrderStatus } from "./order";
+import type { PlanFeature, PlanType } from "./plan";
+
 /** What kind of business or person a partner is (App\Enums\PartnerKind). */
 export type PartnerKind =
     "wedding_planner" | "influencer" | "venue" | "photographer" | "other";
@@ -51,8 +54,43 @@ export type Partner = {
     created_at: string;
 };
 
-/** A partner as offered by the order forms. */
+/** A reseller's prices, by plan id and by extra feature; a plan or extra without one is not offered on their site. */
+export type PartnerPrices = {
+    plans: Record<number, string>;
+    extras: Partial<Record<PlanFeature, string>>;
+};
+
+/** A partner as offered by the order forms; a reseller comes with their prices, to suggest what they charged. */
 export type PartnerOption = Pick<
     Partner,
     "id" | "name" | "code" | "commission_type" | "is_active"
->;
+> & { prices: PartnerPrices | null };
+
+/** A plan or an extra on a reseller's price list, with Convite's price, the least they may sell it at. */
+export type PartnerCatalog = {
+    plans: {
+        id: number;
+        name: string;
+        type: PlanType;
+        base_price: string;
+        price: string | null;
+    }[];
+    extras: { feature: PlanFeature; base_price: string; price: string | null }[];
+};
+
+/** An order as the partner who brought it sees it on their dashboard. */
+export type PartnerSale = {
+    id: number;
+    client_name: string;
+    plan_name: string;
+    type: PlanType;
+    status: OrderStatus;
+    price: string;
+    balance: string;
+    commission_type: CommissionType | null;
+    commission_amount: string | null;
+    commission_status: CommissionStatus | null;
+    partner_price: string | null;
+    partner_margin: string | null;
+    created_at: string;
+};

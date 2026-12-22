@@ -103,6 +103,8 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                // The partner a partner user belongs to, for the sidebar (only resellers set their prices)
+                'partner' => $request->user()?->partner?->only(['id', 'name', 'commission_type']),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

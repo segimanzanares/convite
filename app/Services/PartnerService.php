@@ -5,12 +5,17 @@ namespace App\Services;
 use App\Enums\CommissionStatus;
 use App\Enums\CommissionType;
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Partner;
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\User;
+use App\Notifications\PartnerAccessGranted;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 /**
  * The partners ("aliados") who bring clients for a commission. A visitor who opens their link (/a/CODE, which lands on
@@ -48,17 +53,26 @@ class PartnerService
     }
 
     /**
-     * The partners the order forms offer: the active ones, plus the order's own partner if it was deactivated.
+     * The partners the order forms offer: the active ones, plus the order's own partner if it was deactivated. A
+     * reseller comes with their prices, so the form suggests what they charged their client.
      *
-     * @return Collection<int, Partner>
+     * @return list<array{id: int, name: string, code: string, commission_type: CommissionType, is_active: bool, prices: array{plans: array<int, string>, extras: array<string, string>}|null}>
      */
-    public function options(?Order $order = null): Collection
+    public function options(?Order $order = null): array
     {
+        $prices = app(PartnerPriceService::class);
+
         return Partner::query()
             ->where('is_active', true)
             ->when($order?->partner_id, fn ($query, int $partnerId) => $query->orWhere('id', $partnerId))
+            ->with('prices')
             ->orderBy('name')
-            ->get(['id', 'name', 'code', 'commission_type', 'is_active']);
+            ->get(['id', 'name', 'code', 'commission_type', 'is_active'])
+            ->map(fn (Partner $partner): array => [
+                ...$partner->only(['id', 'name', 'code', 'commission_type', 'is_active']),
+                'prices' => $partner->isReseller() ? $prices->pricesOf($partner) : null,
+            ])
+            ->all();
     }
 
     /**
@@ -107,6 +121,40 @@ class PartnerService
         }
 
         return (bool) $partner->delete();
+    }
+
+    /**
+     * Create a panel user for the partner and email them a link to choose their password. Accounts created by an
+     * admin are trusted, so their email is marked as verified.
+     *
+     * @param  array{name: string, email: string}  $data
+     */
+    public function grantAccess(Partner $partner, array $data): User
+    {
+        $user = DB::transaction(function () use ($partner, $data): User {
+            $user = new User([...$data, 'password' => Str::password(32), 'role' => UserRole::Partner]);
+            $user->authenticatable()->associate($partner);
+            $user->email_verified_at = now();
+            $user->save();
+
+            return $user;
+        });
+
+        $user->notify(new PartnerAccessGranted(Password::broker()->createToken($user)));
+
+        return $user;
+    }
+
+    /**
+     * Email a partner user the welcome again, with a new link to choose their password. The token comes from the
+     * password broker, so resending is throttled like a "Forgot password?" request. Returns the broker's status.
+     */
+    public function sendPasswordReset(User $user): string
+    {
+        return Password::broker()->sendResetLink(
+            ['email' => $user->email],
+            fn (User $user, string $token) => $user->notify(new PartnerAccessGranted($token)),
+        );
     }
 
     /**

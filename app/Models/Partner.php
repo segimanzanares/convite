@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -45,12 +46,17 @@ class Partner extends Model
     public const string QUERY_KEY = 'aliado';
 
     /**
-     * Give a partner created without a code one made from their name.
+     * Give a partner created without a code one made from their name, and take their users along when they are
+     * deleted: they point to the partner polymorphically, with no foreign key to cascade.
      */
     protected static function booted(): void
     {
         static::creating(function (Partner $partner): void {
             $partner->code ??= self::generateCode($partner->name);
+        });
+
+        static::deleting(function (Partner $partner): void {
+            $partner->users()->delete();
         });
     }
 
@@ -137,6 +143,26 @@ class Partner extends Model
             'utm_medium' => 'aliado',
             'utm_campaign' => $this->kind->value,
         ]);
+    }
+
+    /**
+     * The partner's panel users, who see their sales and, as resellers, set their prices.
+     *
+     * @return MorphMany<User, $this>
+     */
+    public function users(): MorphMany
+    {
+        return $this->morphMany(User::class, 'authenticatable');
+    }
+
+    /**
+     * The prices a reseller sells Convite's plans and extras at.
+     *
+     * @return HasMany<PartnerPrice, $this>
+     */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(PartnerPrice::class);
     }
 
     /**

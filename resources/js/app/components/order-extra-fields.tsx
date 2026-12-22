@@ -11,19 +11,21 @@ import type { OrderExtra, OrderExtraOption, PlanFeature } from '@/types';
  * The features sold on top of a web invitation's plan (e.g. the live gallery for a Básico invitation), for the order
  * forms. Only the extras the plan lacks, and whose required feature it includes, are offered. Each checked extra is
  * sent as extras[feature] with its price, and checking, unchecking or repricing one moves the order's price by the
- * difference through onPriceChange.
+ * difference through onPriceChange. onSelectionChange gets the extras checked after each change.
  */
 export default function OrderExtraFields({
     options,
     planFeatures,
     extras = [],
     onPriceChange,
+    onSelectionChange,
     errors,
 }: {
     options: OrderExtraOption[];
     planFeatures: PlanFeature[];
     extras?: OrderExtra[];
     onPriceChange: (difference: number) => void;
+    onSelectionChange?: (features: PlanFeature[]) => void;
     errors: Record<string, string | undefined>;
 }) {
     const [selected, setSelected] = useState<
@@ -45,19 +47,17 @@ export default function OrderExtraFields({
 
     const toggle = (option: OrderExtraOption, checked: boolean) => {
         const price = selected[option.feature] ?? option.price;
+        const next = { ...selected };
 
-        setSelected((current) => {
-            const next = { ...current };
+        if (checked) {
+            next[option.feature] = price;
+        } else {
+            delete next[option.feature];
+        }
 
-            if (checked) {
-                next[option.feature] = price;
-            } else {
-                delete next[option.feature];
-            }
-
-            return next;
-        });
+        setSelected(next);
         onPriceChange((checked ? 1 : -1) * (Number(price) || 0));
+        onSelectionChange?.(Object.keys(next) as PlanFeature[]);
     };
 
     const reprice = (feature: PlanFeature, price: string) => {

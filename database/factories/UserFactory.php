@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\UserRole;
 use App\Models\Client;
+use App\Models\Partner;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -44,6 +45,14 @@ class UserFactory extends Factory
     public function client(?Client $client = null): static
     {
         return $this->state(['role' => UserRole::Client])->for($client ?? Client::factory(), 'authenticatable');
+    }
+
+    /**
+     * Indicate that the user belongs to a partner and only sees the partner's sales and prices.
+     */
+    public function partner(?Partner $partner = null): static
+    {
+        return $this->state(['role' => UserRole::Partner])->for($partner ?? Partner::factory(), 'authenticatable');
     }
 
     /**

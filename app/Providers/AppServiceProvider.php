@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Client;
+use App\Models\Partner;
 use App\Models\User;
 use App\Services\InvitationFontService;
 use Carbon\CarbonImmutable;
@@ -105,6 +106,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::enforceMorphMap([
             'client' => Client::class,
+            'partner' => Partner::class,
         ]);
     }
 

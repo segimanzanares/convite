@@ -30,6 +30,7 @@ export default function OrderSourceFields({
     partnerId: initialPartnerId = null,
     commissionType: initialCommissionType = null,
     partnerPrice = null,
+    suggestPartnerPrice,
     allowReferral,
     partners,
     errors,
@@ -40,6 +41,8 @@ export default function OrderSourceFields({
     /** The order's own commission type, kept while it keeps its partner. */
     commissionType?: CommissionType | null;
     partnerPrice?: string | null;
+    /** What a reseller charges for what the order sells, from their prices; filled in until it is typed over. */
+    suggestPartnerPrice?: (partner: PartnerOption) => string | null;
     allowReferral: boolean;
     partners: PartnerOption[];
     errors: Partial<
@@ -53,11 +56,20 @@ export default function OrderSourceFields({
     const [partnerId, setPartnerId] = useState<string>(
         initialPartnerId ? String(initialPartnerId) : NO_PARTNER,
     );
+    const selectedPartner = partners.find(
+        (partner) => String(partner.id) === partnerId,
+    );
     const commissionType =
         initialCommissionType && partnerId === String(initialPartnerId)
             ? initialCommissionType
-            : partners.find((partner) => String(partner.id) === partnerId)
-                  ?.commission_type;
+            : selectedPartner?.commission_type;
+    const [typedPartnerPrice, setTypedPartnerPrice] = useState<string | null>(
+        partnerPrice,
+    );
+    const suggestedPartnerPrice =
+        selectedPartner && suggestPartnerPrice
+            ? suggestPartnerPrice(selectedPartner)
+            : null;
 
     return (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -160,12 +172,18 @@ export default function OrderSourceFields({
                         type="number"
                         min="0"
                         step="0.01"
-                        defaultValue={partnerPrice ?? undefined}
+                        value={typedPartnerPrice ?? suggestedPartnerPrice ?? ''}
+                        onChange={(event) =>
+                            setTypedPartnerPrice(event.target.value)
+                        }
                     />
                     <p className="text-muted-foreground text-xs">
                         Lo que le cobra a su cliente. El precio de la
                         contratación es lo que Convite le cobra al aliado, y la
                         diferencia es su ganancia.
+                        {suggestedPartnerPrice !== null &&
+                            typedPartnerPrice === null &&
+                            ' Se sugiere con sus precios.'}
                     </p>
                     <InputError message={errors.partner_price} />
                 </div>

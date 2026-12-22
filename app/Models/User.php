@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -27,8 +28,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property UserRole $role
  * @property string|null $authenticatable_type
  * @property int|null $authenticatable_id
- * @property-read Client|null $authenticatable
+ * @property-read Client|Partner|null $authenticatable
  * @property-read Client|null $client
+ * @property-read Partner|null $partner
  * @property bool $receives_rsvp_digest
  * @property string $password
  * @property string|null $two_factor_secret
@@ -39,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'role', 'receives_rsvp_digest'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'authenticatable'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -73,9 +75,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * The account a panel user who is not an admin belongs to, e.g. a client. Admins belong to none.
+     * The account a panel user who is not an admin belongs to: a client or a partner. Admins belong to none.
      *
-     * @return MorphTo<Client, $this>
+     * @return MorphTo<Client|Partner, $this>
      */
     public function authenticatable(): MorphTo
     {
@@ -93,11 +95,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * The partner the user belongs to, or null for users of other accounts and admins.
+     *
+     * @return Attribute<Partner|null, never>
+     */
+    protected function partner(): Attribute
+    {
+        return Attribute::get(fn (): ?Partner => $this->authenticatable instanceof Partner ? $this->authenticatable : null);
+    }
+
+    /**
      * The id of the client the user belongs to, without loading it.
      */
     public function clientId(): ?int
     {
-        return $this->authenticatable_type === (new Client)->getMorphClass() ? $this->authenticatable_id : null;
+        return $this->authenticatableIdOf(new Client);
+    }
+
+    /**
+     * The id of the partner the user belongs to, without loading it.
+     */
+    public function partnerId(): ?int
+    {
+        return $this->authenticatableIdOf(new Partner);
+    }
+
+    private function authenticatableIdOf(Model $account): ?int
+    {
+        return $this->authenticatable_type === $account->getMorphClass() ? $this->authenticatable_id : null;
     }
 
     /**

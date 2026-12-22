@@ -31,6 +31,7 @@ import type {
     OrderStatus,
     PartnerOption,
     Plan,
+    PlanFeature,
     ValidationSchema,
 } from '@/types';
 
@@ -38,6 +39,37 @@ const schema: ValidationSchema = {
     plan_id: [required('Elige un plan.')],
     price: [required('El precio es obligatorio.'), numeric(), min(0)],
 };
+
+/**
+ * What a reseller charges for the plan and extras the order sells: their price of each, or Convite's for an extra they
+ * set none for. Null when they set no price for the plan, which their site then does not offer.
+ */
+function suggestPartnerPrice(
+    partner: PartnerOption,
+    plan: Plan | undefined,
+    features: PlanFeature[],
+    extraOptions: OrderExtraOption[],
+): string | null {
+    const planPrice = plan ? partner.prices?.plans[plan.id] : undefined;
+
+    if (planPrice === undefined) {
+        return null;
+    }
+
+    const extrasPrice = features.reduce(
+        (total, feature) =>
+            total +
+            Number(
+                partner.prices?.extras[feature] ??
+                    extraOptions.find((option) => option.feature === feature)
+                        ?.price ??
+                    0,
+            ),
+        0,
+    );
+
+    return (Number(planPrice) + extrasPrice).toFixed(2);
+}
 
 export default function OrderCreateForm({
     client,
@@ -57,6 +89,7 @@ export default function OrderCreateForm({
     const { formRef, onBefore, onChange } = useInertiaFormValidation(schema);
     const [price, setPrice] = useState('');
     const [planId, setPlanId] = useState('');
+    const [extraFeatures, setExtraFeatures] = useState<PlanFeature[]>([]);
     const selectedPlan = plans.find((plan) => String(plan.id) === planId);
     // A video invitation's order and a gallery sold on its own create their invitation, so the form asks for the event
     const sellsVideo = selectedPlan?.type === 'video_invitation';
@@ -64,6 +97,7 @@ export default function OrderCreateForm({
 
     const onPlanChange = (id: string) => {
         setPlanId(id);
+        setExtraFeatures([]);
         setPrice(plans.find((plan) => String(plan.id) === id)?.price ?? '');
     };
 
@@ -243,6 +277,7 @@ export default function OrderCreateForm({
                                         ),
                                     )
                                 }
+                                onSelectionChange={setExtraFeatures}
                                 errors={errors}
                             />
                         )}
@@ -250,6 +285,14 @@ export default function OrderCreateForm({
                         <OrderSourceFields
                             allowReferral={referralsEnabled}
                             partners={partners}
+                            suggestPartnerPrice={(partner) =>
+                                suggestPartnerPrice(
+                                    partner,
+                                    selectedPlan,
+                                    extraFeatures,
+                                    extraOptions,
+                                )
+                            }
                             errors={errors}
                         />
 

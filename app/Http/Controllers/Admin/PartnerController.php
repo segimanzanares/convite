@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PartnerKind;
 use App\Http\Controllers\Admin\Concerns\KeepsListQuery;
+use App\Http\Controllers\Admin\Concerns\RendersPartnerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Partner\StorePartnerRequest;
 use App\Http\Requests\Partner\UpdatePartnerRequest;
-use App\Http\Resources\OrderResource;
 use App\Http\Resources\PartnerResource;
 use App\Models\Partner;
 use App\Services\PartnerService;
@@ -22,7 +22,7 @@ use Inertia\Response;
  */
 class PartnerController extends Controller
 {
-    use KeepsListQuery;
+    use KeepsListQuery, RendersPartnerPage;
 
     /** The query string keys of the list: its search and page. */
     private const LIST_QUERY = ['search', 'page'];
@@ -59,19 +59,14 @@ class PartnerController extends Controller
     }
 
     /**
-     * Display a partner with their link, the orders they brought and the commission of each one.
+     * Display a partner with their link, the orders they brought and the commission of each one, and their panel
+     * users.
      */
     public function show(Partner $partner): Response
     {
         Gate::authorize('view', $partner);
 
-        $this->partners->loadDetails($partner);
-
-        return Inertia::render('partners/show', [
-            'partner' => PartnerResource::make($partner),
-            'orders' => OrderResource::collection($partner->orders),
-            'landingUrl' => $partner->landingUrl(),
-        ]);
+        return $this->renderPartnerPage($partner);
     }
 
     /**

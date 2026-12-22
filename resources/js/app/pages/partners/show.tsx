@@ -4,12 +4,20 @@ import {
     CopyIcon,
     DownloadIcon,
     HandCoinsIcon,
+    KeyRoundIcon,
     PencilIcon,
+    TagIcon,
 } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useRef } from "react";
 import { show as showOrder } from "@/actions/App/Http/Controllers/Admin/OrderController";
 import { payEarned } from "@/actions/App/Http/Controllers/Admin/PartnerCommissionController";
+import { edit as editPrices } from "@/actions/App/Http/Controllers/Admin/PartnerPriceController";
+import {
+    create as createAccess,
+    destroy as destroyAccess,
+    sendPasswordReset,
+} from "@/actions/App/Http/Controllers/Admin/PartnerUserController";
 import {
     edit,
     index,
@@ -20,7 +28,9 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import DataTable from "@/components/data-table";
 import DetailButton from "@/components/detail-button";
 import Heading from "@/components/heading";
+import PanelUsersTable from "@/components/panel-users-table";
 import StatCard from "@/components/stat-card";
+import UrlModal from "@/components/url-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useClipboard } from "@/hooks/use-clipboard";
@@ -30,16 +40,27 @@ import {
     orderStatusLabels,
     partnerKindLabels,
 } from "@/lib/labels";
-import type { Order, Partner } from "@/types";
+import type { ClientUser, Order, Partner } from "@/types";
+import PartnerAccessForm from "./components/partner-access-form";
 
 type Props = {
     partner: Partner;
     orders: Order[];
+    /** Their panel users, who see the sales they bring and, as resellers, set their prices. */
+    users: ClientUser[];
+    /** The form to give access, open in a modal. */
+    modal: "access" | null;
     /** Where the short link lands, with the UTM parameters Google Analytics reads. */
     landingUrl: string;
 };
 
-export default function PartnerShow({ partner, orders, landingUrl }: Props) {
+export default function PartnerShow({
+    partner,
+    orders,
+    users,
+    modal,
+    landingUrl,
+}: Props) {
     const [copiedText, copy] = useClipboard();
     const qrRef = useRef<HTMLCanvasElement>(null);
     const summary = partner.summary;
@@ -52,6 +73,23 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
         link.download = `qr-aliado-${partner.code.toLowerCase()}.png`;
         link.click();
     };
+
+    const removeAccess = (user: ClientUser) =>
+        new Promise((resolve) =>
+            router.delete(
+                destroyAccess({ partner: partner.id, user: user.id }),
+                { preserveScroll: true, onFinish: resolve },
+            ),
+        );
+
+    const resendPasswordReset = (user: ClientUser) =>
+        new Promise((resolve) =>
+            router.post(
+                sendPasswordReset({ partner: partner.id, user: user.id }),
+                {},
+                { preserveScroll: true, onFinish: resolve },
+            ),
+        );
 
     const onPayEarned = () =>
         new Promise((resolve) =>
@@ -104,12 +142,22 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                         )}
                     </div>
 
-                    <Button variant="outline" asChild>
-                        <Link href={edit(partner.id)}>
-                            <PencilIcon />
-                            Editar
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {isReseller && (
+                            <Button variant="outline" asChild>
+                                <Link href={editPrices(partner.id)}>
+                                    <TagIcon />
+                                    Sus precios
+                                </Link>
+                            </Button>
+                        )}
+                        <Button variant="outline" asChild>
+                            <Link href={edit(partner.id)}>
+                                <PencilIcon />
+                                Editar
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <section className="border-sidebar-border/70 dark:border-sidebar-border flex flex-wrap items-start gap-6 rounded-xl border p-4">
@@ -240,6 +288,38 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                 )}
 
                 <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <Heading
+                            variant="small"
+                            title="Acceso al panel"
+                            description={
+                                isReseller
+                                    ? "Cuentas con las que el aliado ve sus ventas y pone sus precios."
+                                    : "Cuentas con las que el aliado ve sus ventas y sus comisiones."
+                            }
+                        />
+                        <Button size="sm" asChild>
+                            <Link
+                                href={createAccess(partner.id)}
+                                preserveScroll
+                                preserveState
+                            >
+                                <KeyRoundIcon />
+                                Dar acceso
+                            </Link>
+                        </Button>
+                    </div>
+
+                    {users.length > 0 && (
+                        <PanelUsersTable
+                            users={users}
+                            onResendPasswordReset={resendPasswordReset}
+                            onRemove={removeAccess}
+                        />
+                    )}
+                </section>
+
+                <section className="space-y-4">
                     <Heading
                         variant="small"
                         title="Contrataciones"
@@ -345,6 +425,17 @@ export default function PartnerShow({ partner, orders, landingUrl }: Props) {
                     </DataTable>
                 </section>
             </div>
+
+            <UrlModal
+                content={modal}
+                closeHref={show(partner.id)}
+                title={() => "Dar acceso al panel"}
+                description={() =>
+                    "Le enviaremos un correo para que elija su contraseña."
+                }
+            >
+                {() => <PartnerAccessForm partner={partner} />}
+            </UrlModal>
         </>
     );
 }

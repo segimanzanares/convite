@@ -1,4 +1,6 @@
-export type UserRole = 'admin' | 'client';
+import type { Partner } from './partner';
+
+export type UserRole = 'admin' | 'client' | 'partner';
 
 export type User = {
     id: number;
@@ -7,7 +9,7 @@ export type User = {
     avatar?: string;
     role: UserRole;
     /** The account a user who is not an admin belongs to (see App\\Models\\User::authenticatable). */
-    authenticatable_type: 'client' | null;
+    authenticatable_type: 'client' | 'partner' | null;
     authenticatable_id: number | null;
     /** Whether a client user gets the daily summary of their invitations' RSVPs. */
     receives_rsvp_digest: boolean;
@@ -20,6 +22,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** The partner a partner user belongs to; null for other users. */
+    partner: Pick<Partner, 'id' | 'name' | 'commission_type'> | null;
 };
 
 export type Passkey = {
