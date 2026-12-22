@@ -20,7 +20,7 @@ class InvitationPolicy
 
     public function view(User $user, Invitation $invitation): bool
     {
-        return $user->client_id !== null && $user->client_id === $invitation->client_id;
+        return $user->clientId() !== null && $user->clientId() === $invitation->client_id;
     }
 
     public function create(User $user): bool

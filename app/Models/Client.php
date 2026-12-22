@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -33,12 +34,17 @@ class Client extends Model
     private const string REFERRAL_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
     /**
-     * Give every new client a referral code to share with friends.
+     * Give every new client a referral code to share with friends, and take its users along when it is deleted: they
+     * point to it polymorphically, with no foreign key to cascade.
      */
     protected static function booted(): void
     {
         static::creating(function (Client $client): void {
             $client->referral_code ??= self::generateReferralCode($client->name);
+        });
+
+        static::deleting(function (Client $client): void {
+            $client->users()->delete();
         });
     }
 
@@ -78,10 +84,10 @@ class Client extends Model
         return route('landing', ['ref' => $this->referral_code]);
     }
 
-    /** @return HasMany<User, $this> */
-    public function users(): HasMany
+    /** @return MorphMany<User, $this> */
+    public function users(): MorphMany
     {
-        return $this->hasMany(User::class);
+        return $this->morphMany(User::class, 'authenticatable');
     }
 
     /** @return HasMany<Order, $this> */

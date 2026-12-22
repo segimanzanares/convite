@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property UserRole $role
- * @property int|null $client_id
+ * @property string|null $authenticatable_type
+ * @property int|null $authenticatable_id
+ * @property-read Client|null $authenticatable
+ * @property-read Client|null $client
  * @property bool $receives_rsvp_digest
  * @property string $password
  * @property string|null $two_factor_secret
@@ -34,7 +38,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role', 'client_id', 'receives_rsvp_digest'])]
+#[Fillable(['name', 'email', 'password', 'role', 'receives_rsvp_digest'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -68,10 +72,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
-    /** @return BelongsTo<Client, $this> */
-    public function client(): BelongsTo
+    /**
+     * The account a panel user who is not an admin belongs to, e.g. a client. Admins belong to none.
+     *
+     * @return MorphTo<Client, $this>
+     */
+    public function authenticatable(): MorphTo
     {
-        return $this->belongsTo(Client::class);
+        return $this->morphTo();
+    }
+
+    /**
+     * The client the user belongs to, or null for users of other accounts and admins.
+     *
+     * @return Attribute<Client|null, never>
+     */
+    protected function client(): Attribute
+    {
+        return Attribute::get(fn (): ?Client => $this->authenticatable instanceof Client ? $this->authenticatable : null);
+    }
+
+    /**
+     * The id of the client the user belongs to, without loading it.
+     */
+    public function clientId(): ?int
+    {
+        return $this->authenticatable_type === (new Client)->getMorphClass() ? $this->authenticatable_id : null;
     }
 
     /**

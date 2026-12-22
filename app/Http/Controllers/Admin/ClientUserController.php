@@ -51,7 +51,7 @@ class ClientUserController extends Controller
     public function sendPasswordReset(Client $client, User $user): RedirectResponse
     {
         Gate::authorize('update', $client);
-        abort_unless($user->client_id === $client->id, 404);
+        abort_unless($user->clientId() === $client->id, 404);
 
         $status = $this->clients->sendPasswordReset($user);
 
@@ -68,7 +68,7 @@ class ClientUserController extends Controller
     public function destroy(Client $client, User $user): RedirectResponse
     {
         Gate::authorize('update', $client);
-        abort_unless($user->client_id === $client->id, 404);
+        abort_unless($user->clientId() === $client->id, 404);
 
         $this->clients->revokeAccess($user);
 

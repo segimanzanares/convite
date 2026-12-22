@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Client;
 use App\Models\User;
 use App\Services\InvitationFontService;
 use Carbon\CarbonImmutable;
@@ -9,6 +10,7 @@ use Google\Client as GoogleClient;
 use Google\Service\Drive as GoogleDrive;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
         $this->configureAuthorization();
         $this->configureRateLimiting();
         $this->configureInvitationFonts();
@@ -91,6 +94,18 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('wishes', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         // The client's brief: its photos upload one after the other
         RateLimiter::for('brief', fn (Request $request): Limit => Limit::perMinute(40)->by($request->ip()));
+    }
+
+    /**
+     * Polymorphic columns store these short names instead of class names, and any other model fails loudly. The
+     * names of the accounts users belong to (users.authenticatable_type) must equal their users' role, as the
+     * users_role_matches_authenticatable check requires.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'client' => Client::class,
+        ]);
     }
 
     /**

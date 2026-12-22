@@ -17,7 +17,7 @@ it('keeps client users out of the sections only admins manage', function (Closur
     'create a plan' => fn ($test) => $test->post(route('admin.plans.store'), ['name' => 'Gratis']),
     'clients' => fn ($test) => $test->get(route('admin.clients.index')),
     'another client' => fn ($test) => $test->get(route('admin.clients.show', Client::factory()->create())),
-    'their own client record' => fn ($test) => $test->get(route('admin.clients.show', auth()->user()->client_id)),
+    'their own client record' => fn ($test) => $test->get(route('admin.clients.show', auth()->user()->clientId())),
     'an order' => fn ($test) => $test->get(route('admin.orders.show', Order::factory()->create())),
     'sell a plan' => fn ($test) => $test->post(route('admin.clients.orders.store', Client::factory()->create()), ['plan_id' => Plan::factory()->create()->id, 'price' => 1]),
     'register a payment' => fn ($test) => $test->post(route('admin.orders.payments.store', Order::factory()->create()), ['amount' => 1, 'paid_at' => '2026-11-11', 'method' => 'cash']),

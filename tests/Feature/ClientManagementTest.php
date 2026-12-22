@@ -86,7 +86,7 @@ it('gives panel access to a client whose plan includes it', function () {
     $user = User::firstWhere('email', 'ana@example.com');
 
     expect($user->role)->toBe(UserRole::Client)
-        ->and($user->client_id)->toBe($order->client_id)
+        ->and($user->clientId())->toBe($order->client_id)
         ->and($user->hasVerifiedEmail())->toBeTrue();
 
     Notification::assertSentTo($user, ClientAccessGranted::class, function (ClientAccessGranted $notification) use ($user) {

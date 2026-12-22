@@ -6,7 +6,9 @@ export type User = {
     email: string;
     avatar?: string;
     role: UserRole;
-    client_id: number | null;
+    /** The account a user who is not an admin belongs to (see App\\Models\\User::authenticatable). */
+    authenticatable_type: 'client' | null;
+    authenticatable_id: number | null;
     /** Whether a client user gets the daily summary of their invitations' RSVPs. */
     receives_rsvp_digest: boolean;
     email_verified_at: string | null;

@@ -76,8 +76,8 @@ class ClientService
                 ...$data,
                 'password' => Str::password(32),
                 'role' => UserRole::Client,
-                'client_id' => $client->id,
             ]);
+            $user->authenticatable()->associate($client);
             $user->email_verified_at = now();
             $user->save();
 

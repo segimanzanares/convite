@@ -43,10 +43,7 @@ class UserFactory extends Factory
      */
     public function client(?Client $client = null): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Client,
-            'client_id' => $client ?? Client::factory(),
-        ]);
+        return $this->state(['role' => UserRole::Client])->for($client ?? Client::factory(), 'authenticatable');
     }
 
     /**
