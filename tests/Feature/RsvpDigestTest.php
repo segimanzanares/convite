@@ -7,6 +7,7 @@ use App\Models\Rsvp;
 use App\Models\User;
 use App\Notifications\RsvpDigest;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 
 function invitationWithOnlineRsvps(): Invitation
@@ -32,6 +33,27 @@ it('emails the client users the answers their invitation got the day before', fu
     Notification::assertSentTo($subscribed, RsvpDigest::class, fn (RsvpDigest $digest) => $digest->invitation->is($invitation)
         && $digest->day->toDateString() === '2026-11-10');
     Notification::assertNotSentTo([$optedOut, $unverified, $otherClient, $admin], RsvpDigest::class);
+});
+
+it('still emails the other invitations when one email fails, reporting it', function () {
+    $this->travelTo('2026-11-11 08:00');
+    collect([invitationWithOnlineRsvps(), invitationWithOnlineRsvps()])->each(function (Invitation $invitation) {
+        Rsvp::factory()->for($invitation)->create(['responded_at' => '2026-11-10 21:30']);
+        User::factory()->client($invitation->client)->create();
+    });
+    Exceptions::fake();
+    $attempts = 0;
+    Notification::shouldReceive('send')->twice()->andReturnUsing(function () use (&$attempts) {
+        if (++$attempts === 1) {
+            throw new RuntimeException('SMTP down');
+        }
+    });
+
+    $this->artisan('rsvps:digest')
+        ->expectsOutputToContain('Resúmenes enviados: 1')
+        ->assertSuccessful();
+
+    Exceptions::assertReported(fn (RuntimeException $exception) => $exception->getMessage() === 'SMTP down');
 });
 
 it('does not email anyone when no one answered the day before', function () {

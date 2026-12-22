@@ -8,18 +8,14 @@ use App\Services\RsvpDigestService;
 use App\Services\RsvpService;
 use App\Services\SiteService;
 use Carbon\CarbonImmutable;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
  * Tells a client user who answered their invitation on a given day, with the invitation's running totals.
  */
-class RsvpDigest extends Notification implements ShouldQueue
+class RsvpDigest extends Notification
 {
-    use Queueable;
-
     /** The most answers listed in the email; the rest are counted and left for the panel. */
     public const int MAX_LISTED_ANSWERS = 25;
 

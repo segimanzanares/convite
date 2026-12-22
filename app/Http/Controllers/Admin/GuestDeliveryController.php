@@ -12,7 +12,7 @@ use Inertia\Inertia;
 
 /**
  * Sending guests their invitation. WhatsApp messages are sent from the panel user's own WhatsApp (the panel opens a
- * wa.me link), so the server only records that they were sent; emails are queued.
+ * wa.me link), so the server only records that they were sent; emails are sent right away.
  */
 class GuestDeliveryController extends Controller
 {
@@ -40,7 +40,7 @@ class GuestDeliveryController extends Controller
 
         $this->delivery->email($guest);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('The invitation is on its way to :email.', ['email' => $guest->email])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The invitation was sent to :email.', ['email' => $guest->email])]);
 
         return to_route('admin.invitations.guests.index', $invitation);
     }
@@ -52,11 +52,16 @@ class GuestDeliveryController extends Controller
     {
         Gate::authorize('manageGuests', $invitation);
 
-        $count = $this->delivery->emailPending($invitation);
+        ['sent' => $sent, 'failed' => $failed] = $this->delivery->emailPending($invitation);
 
-        Inertia::flash('toast', $count === 0
-            ? ['type' => 'info', 'message' => __('Every guest with an email address was already sent the invitation.')]
-            : ['type' => 'success', 'message' => trans_choice('{1} Sending the invitation to :count guest.|[2,*] Sending the invitation to :count guests.', $count)]);
+        Inertia::flash('toast', match (true) {
+            $failed > 0 => ['type' => 'warning', 'message' => ltrim(
+                ($sent > 0 ? trans_choice('{1} The invitation was sent to :count guest.|[2,*] The invitation was sent to :count guests.', $sent) : '')
+                .' '.trans_choice('{1} It could not be sent to :count guest; send again later to retry.|[2,*] It could not be sent to :count guests; send again later to retry them.', $failed),
+            )],
+            $sent === 0 => ['type' => 'info', 'message' => __('Every guest with an email address was already sent the invitation.')],
+            default => ['type' => 'success', 'message' => trans_choice('{1} The invitation was sent to :count guest.|[2,*] The invitation was sent to :count guests.', $sent)],
+        });
 
         return to_route('admin.invitations.guests.index', $invitation);
     }

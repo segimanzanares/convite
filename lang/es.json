@@ -73,9 +73,7 @@
     "This link is personal: it was made for you.": "Este enlace es personal: fue hecho especialmente para ti.",
     "Hello :name! We are happy to share your invitation to :title. Open it to see the details and confirm your attendance:\n:url": "¡Hola, :name! Con mucho cariño te compartimos tu invitación a :title. Ábrela para ver los detalles y confirmar tu asistencia:\n:url",
     ":name has no email address.": ":name no tiene correo electrónico.",
-    "The invitation is on its way to :email.": "La invitación va en camino a :email.",
     "Every guest with an email address was already sent the invitation.": "Ya se envió la invitación a todos los invitados con correo.",
-    "{1} Sending the invitation to :count guest.|[2,*] Sending the invitation to :count guests.": "{1} Enviando la invitación a :count invitado.|[2,*] Enviando la invitación a :count invitados.",
     "RSVPs of :date: :title": "Confirmaciones del :date: :title",
     "{1} On :date, :count person answered your invitation :title.|[2,*] On :date, :count people answered your invitation :title.": "{1} El :date respondió :count persona a tu invitación :title.|[2,*] El :date respondieron :count personas a tu invitación :title.",
     "Name": "Nombre",
@@ -145,5 +143,9 @@
     ":name sent the information of :title": ":name envió los datos de :title",
     "The client sent the information of their invitation from the form you shared with them.": "El cliente envió los datos de su invitación desde el formulario que le compartiste.",
     "See the information": "Ver los datos",
-    "Your panel is at :url. Sign in there.": "Tu panel está en :url. Inicia sesión ahí."
+    "Your panel is at :url. Sign in there.": "Tu panel está en :url. Inicia sesión ahí.",
+    "The invitation was sent to :email.": "La invitación se envió a :email.",
+    "The invitation could not be sent to :email. Try again later.": "No se pudo enviar la invitación a :email. Inténtalo más tarde.",
+    "{1} The invitation was sent to :count guest.|[2,*] The invitation was sent to :count guests.": "{1} La invitación se envió a :count invitado.|[2,*] La invitación se envió a :count invitados.",
+    "{1} It could not be sent to :count guest; send again later to retry.|[2,*] It could not be sent to :count guests; send again later to retry them.": "{1} No se pudo enviar a :count invitado; vuelve a enviar más tarde para reintentarlo.|[2,*] No se pudo enviar a :count invitados; vuelve a enviar más tarde para reintentarlos."
 }

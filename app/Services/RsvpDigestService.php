@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 /**
  * The daily email that tells clients who answered their invitation the day before. Clients may turn it off in their
@@ -21,7 +22,7 @@ class RsvpDigestService
     /**
      * Send the summary of the given day's answers to the client users of every invitation that got any.
      *
-     * @return int How many invitations had a summary sent.
+     * @return int How many invitations had a summary sent (a failed one is reported, not counted).
      */
     public function send(CarbonImmutable $day): int
     {
@@ -39,9 +40,16 @@ class RsvpDigestService
             /** @var Collection<int, User> $recipients */
             $recipients = $invitation->client->users;
 
-            if ($recipients->isNotEmpty()) {
+            if ($recipients->isEmpty()) {
+                continue;
+            }
+
+            // Sent right away, with no queue: a failed email is reported and the other invitations still get theirs
+            try {
                 Notification::send($recipients, new RsvpDigest($invitation, $day));
                 $sent++;
+            } catch (Throwable $exception) {
+                report($exception);
             }
         }
 

@@ -6,6 +6,7 @@ use App\Jobs\SendGuestInvitation;
 use App\Models\Guest;
 use App\Models\Invitation;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Sending guests their personalized link, by WhatsApp (a wa.me link the panel opens) or by queued email.
@@ -61,9 +62,10 @@ class GuestDeliveryService
     }
 
     /**
-     * Queue the invitation email to one guest.
+     * Email one guest their invitation right away (the server runs no queue worker yet).
      *
-     * @throws ValidationException when the invitation is not published or the guest has no email address.
+     * @throws ValidationException when the invitation is not published, the guest has no email address or the email
+     *                             could not be sent (reported).
      */
     public function email(Guest $guest): void
     {
@@ -75,25 +77,46 @@ class GuestDeliveryService
             ]);
         }
 
-        SendGuestInvitation::dispatch($guest);
+        if (! $this->send($guest)) {
+            throw ValidationException::withMessages([
+                'email' => __('The invitation could not be sent to :email. Try again later.', ['email' => $guest->email]),
+            ]);
+        }
     }
 
     /**
-     * Queue the invitation email to every guest with an email address who was not sent their invitation yet.
+     * Email right away every guest with an email address who was not sent their invitation yet. An email that cannot
+     * be sent is reported and its guest stays pending, so the next bulk send retries them.
      *
-     * @return int How many emails were queued.
+     * @return array{sent: int, failed: int}
      *
      * @throws ValidationException when the invitation is not published.
      */
-    public function emailPending(Invitation $invitation): int
+    public function emailPending(Invitation $invitation): array
     {
         $this->ensureSendable($invitation);
 
         $guests = $invitation->guests()->whereNull('sent_at')->whereNotNull('email')->where('email', '!=', '')->get();
 
-        $guests->each(fn (Guest $guest) => SendGuestInvitation::dispatch($guest));
+        $sent = $guests->filter(fn (Guest $guest) => $this->send($guest))->count();
 
-        return $guests->count();
+        return ['sent' => $sent, 'failed' => $guests->count() - $sent];
+    }
+
+    /**
+     * Email the guest their invitation, reporting a failure instead of throwing it.
+     */
+    private function send(Guest $guest): bool
+    {
+        try {
+            SendGuestInvitation::dispatchSync($guest);
+
+            return true;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     /**

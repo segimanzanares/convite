@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Email a guest their invitation, then mark them as sent. The guest is only marked once the mail went out, so a
  * failed job leaves them pending and the next bulk send retries them. Nothing is sent when the invitation stopped
- * being published after the job was queued.
+ * being published after the job was queued. For now GuestDeliveryService runs it right away (dispatchSync), since the
+ * server has no queue worker; dispatching it again puts it back on the queue.
  */
 class SendGuestInvitation implements ShouldQueue
 {

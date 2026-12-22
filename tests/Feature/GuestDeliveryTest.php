@@ -9,6 +9,9 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\GuestDeliveryService;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -128,6 +131,40 @@ it('emails only the guests with an email address who were not sent their invitat
 
     Mail::assertSentCount(1);
     Mail::assertSent(GuestInvitationMail::class, fn (GuestInvitationMail $mail) => $mail->guest->is($pending));
+});
+
+it('tells the panel user when a guest\'s email could not be sent, leaving them pending', function () {
+    $invitation = Invitation::factory()->forOrder(Order::factory()->withPanel()->create())->create();
+    $guest = Guest::factory()->for($invitation)->create(['email' => 'ana@example.com']);
+    Exceptions::fake();
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP down'));
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->post(route('admin.invitations.guests.email', [$invitation, $guest]))
+        ->assertSessionHasErrors(['email' => 'No se pudo enviar la invitación a ana@example.com. Inténtalo más tarde.']);
+
+    Exceptions::assertReported(RuntimeException::class);
+    expect($guest->fresh()->sent_at)->toBeNull();
+});
+
+it('keeps emailing the other guests when one email fails, and says how many are left to retry', function () {
+    $invitation = Invitation::factory()->forOrder(Order::factory()->withPanel()->create())->create();
+    $failing = Guest::factory()->for($invitation)->create(['email' => 'ana@example.com']);
+    $others = Guest::factory()->for($invitation)->count(2)->sequence(['email' => 'luis@example.com'], ['email' => 'eva@example.com'])->create();
+    Exceptions::fake();
+    Event::listen(MessageSending::class, function (MessageSending $event) {
+        if ($event->message->getTo()[0]->getAddress() === 'ana@example.com') {
+            throw new RuntimeException('SMTP down');
+        }
+    });
+
+    $this->actingAs(User::factory()->client($invitation->client)->create())
+        ->post(route('admin.invitations.guests.email-pending', $invitation))
+        ->assertInertiaFlash('toast.type', 'warning')
+        ->assertInertiaFlash('toast.message', 'La invitación se envió a 2 invitados. No se pudo enviar a 1 invitado; vuelve a enviar más tarde para reintentarlo.');
+
+    expect($failing->fresh()->sent_at)->toBeNull()
+        ->and($others->every(fn (Guest $guest) => $guest->fresh()->sent_at !== null))->toBeTrue();
 });
 
 it('writes the invitation email with the personal link and replies to the client', function () {

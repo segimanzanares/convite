@@ -17,6 +17,7 @@ import {
     UsersIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
     destroy as undoCheckIn,
     store as checkIn,
@@ -127,12 +128,20 @@ export default function GuestsIndex({
             { preserveScroll: true },
         );
 
+    // The send's validation errors (no email, unpublished invitation, a failed email) have no field to show next to
+    const showSendError = (errors: Record<string, string>) =>
+        Object.values(errors).forEach((message) => toast.error(message));
+
     const sendEmail = (guest: Guest) =>
         new Promise((resolve) =>
             router.post(
                 emailGuest([invitation.slug, guest.id]),
                 {},
-                { preserveScroll: true, onFinish: resolve },
+                {
+                    preserveScroll: true,
+                    onError: showSendError,
+                    onFinish: resolve,
+                },
             ),
         );
 
@@ -141,7 +150,11 @@ export default function GuestsIndex({
             router.post(
                 emailPending(invitation.slug),
                 {},
-                { preserveScroll: true, onFinish: resolve },
+                {
+                    preserveScroll: true,
+                    onError: showSendError,
+                    onFinish: resolve,
+                },
             ),
         );
 
