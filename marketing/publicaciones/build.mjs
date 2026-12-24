@@ -72,6 +72,8 @@ function qr(seed = 7) {
   return `<svg viewBox="-1 -1 ${N + 2} ${N + 2}" fill="#2a1a2b" shape-rendering="crispEdges" style="width:100%;display:block;background:#fff">${cells}${eye(0, 0)}${eye(N - 7, 0)}${eye(0, N - 7)}</svg>`;
 }
 
+// El logotipo de la marca (símbolo y "Convite" en Archivo): toda pieza usa LOGO_DARK sobre fondo oscuro y
+// LOGO_LIGHT sobre fondo claro.
 const LOGO_DARK = asset('logo-negativo.png');
 const LOGO_LIGHT = asset('logo-horizontal.png');
 
@@ -108,7 +110,7 @@ const P16 = [
     phone('boda-floral-01', 'right:90px;top:170px', 400),
     `<div class="card" style="position:absolute;right:400px;top:960px;padding:24px 30px;display:flex;align-items:center;gap:18px;font-size:28px;font-weight:600"><span class="emo" style="font-size:44px">🎵</span>Su canción</div>`),
   feature16(2, 'Te lleva a la fiesta', 'Un toque al mapa y el GPS hace el resto. Nadie vuelve a preguntar “¿dónde queda?”',
-    phone('boda-clasica-04', 'right:90px;top:170px', 400),
+    phone('boda-clasica-06', 'right:90px;top:170px', 400),
     `<div class="card" style="position:absolute;right:400px;top:240px;padding:24px 30px;display:flex;align-items:center;gap:18px;font-size:28px;font-weight:600"><span class="emo" style="font-size:44px">📍</span>Cómo llegar</div>`),
   feature16(3, 'Cuenta los días contigo', 'La cuenta regresiva avanza sola hasta el gran día.',
     phone('xv-aurora-08', 'right:90px;top:170px', 400),
@@ -124,8 +126,8 @@ const P16 = [
   feature16(5, 'Junta las fotos de todos', 'Escanean un QR, suben sus fotos y salen en la pantalla del salón.',
     `<div style="position:absolute;right:84px;top:250px;width:470px;padding:18px;background:#1b1119;border-radius:22px;box-shadow:0 40px 80px -20px rgba(42,26,43,.5)">
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-         ${crop('boda-clasica-09', [0.2, 0.82], [0.46, 0.746], 'border-radius:10px')}
-         ${crop('boda-floral-09', [0.2, 0.82], [0.14, 0.426], 'border-radius:10px')}
+         <div style="aspect-ratio:1;border-radius:10px;background:url(${demoPhoto('boda-clasica/images/01.jpeg')}) 50% 75% / cover"></div>
+         <div style="aspect-ratio:1;border-radius:10px;background:url(${demoPhoto('boda-clasica/images/09.jpeg')}) 50% 30% / cover"></div>
          ${crop('boda-moderna-01', [0.19, 0.81], [0.6, 0.886], 'border-radius:10px')}
          ${crop('xv-aurora-02', [0.2, 0.82], [0.07, 0.356], 'border-radius:10px')}
        </div>

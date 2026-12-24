@@ -4,7 +4,8 @@
 @font-face { font-family: Geist; font-weight: 600; src: url(assets/fonts/geist-600-normal.woff2); }
 @font-face { font-family: Cormorant; font-weight: 600; src: url(assets/fonts/cormorant-garamond-600-normal.woff2); }
 @font-face { font-family: GreatVibes; src: url(assets/fonts/great-vibes-400-normal.woff2); }
-/* La palabra "Convite" del logotipo va en Archivo Regular, como en los archivos de marca */
+/* La palabra "Convite" del logotipo va en Archivo Regular, como en los archivos de marca. En el cierre de todo video,
+   el nombre debajo del símbolo lleva la clase .word, que la usa. */
 @font-face { font-family: Archivo; font-weight: 400; src: url(assets/fonts/archivo-400-normal.woff2); }
 
 :root {
