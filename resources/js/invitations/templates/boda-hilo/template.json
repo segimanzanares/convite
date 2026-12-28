@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda hilo rojo",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Syne:wght@500;600;700;800",
+    "Onest:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#EC003F",
+    "background": "#F0F9FF",
+    "suggestions": [
+      {
+        "label": "Azul añil",
+        "primary": "#432DD7"
+      },
+      {
+        "label": "Verde esmeralda",
+        "primary": "#007A55"
+      },
+      {
+        "label": "Naranja",
+        "primary": "#CA3500"
+      }
+    ]
+  }
+}

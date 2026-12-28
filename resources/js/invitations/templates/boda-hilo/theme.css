@@ -1,0 +1,258 @@
+@reference 'tailwindcss';
+
+/* Boda hilo rojo: shadcn/ui's tokens in Tailwind's own palette. A sky-50 page with indigo-950 ink, a rose-600 thread as
+   the primary, and pastel cloths (sky, violet, amber and emerald) for the bands, the buttons and the patches; Syne for
+   the names and titles and Onest for the text. The thread sews the whole page: see components/HiloArt.tsx. */
+.theme-boda-hilo {
+  --radius: 1.25rem;
+  --background: --theme(--color-sky-50 inline);
+  --foreground: --theme(--color-indigo-950 inline);
+  --card: --theme(--color-white inline);
+  --card-foreground: --theme(--color-indigo-950 inline);
+  --primary: --theme(--color-rose-600 inline);
+  --primary-foreground: --theme(--color-white inline);
+  --secondary: --theme(--color-amber-100 inline);
+  --secondary-foreground: --theme(--color-indigo-950 inline);
+  --muted: --theme(--color-violet-100 inline);
+  --muted-foreground: --theme(--color-slate-600 inline);
+  --accent: --theme(--color-sky-100 inline);
+  --accent-foreground: --theme(--color-indigo-950 inline);
+  --border: --theme(--color-indigo-100 inline);
+  --input: --theme(--color-indigo-200 inline);
+  --ring: --theme(--color-rose-400 inline);
+  --destructive: --theme(--color-red-700 inline);
+
+  /* The cloths: a pale tone for the bands and a deeper one for the art drawn on them. */
+  --sky: --theme(--color-sky-200 inline);
+  --sky-deep: --theme(--color-sky-300 inline);
+  --lilac: --theme(--color-violet-200 inline);
+  --lilac-deep: --theme(--color-violet-300 inline);
+  --butter: --theme(--color-amber-100 inline);
+  --butter-deep: --theme(--color-amber-300 inline);
+  --mint: --theme(--color-emerald-100 inline);
+  --mint-deep: --theme(--color-emerald-300 inline);
+  --wood: --theme(--color-orange-200 inline);
+  --steel: --theme(--color-slate-400 inline);
+
+  /* The shared components (the music button, the lightbox, the printables) read these. */
+  --primary-light: --theme(--color-rose-300 inline);
+  --primary-pale: --theme(--color-rose-100 inline);
+  --primary-deep: --theme(--color-rose-700 inline);
+  --surface: --theme(--color-white inline);
+  --foreground-soft: --theme(--color-indigo-900 inline);
+  --dark-from: --theme(--color-indigo-950 inline);
+  --dark-to: --theme(--color-indigo-900 inline);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: --theme(--font-onest, 'Onest', ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A stroke that sews itself: its path has pathLength 1, so one dash covers it whole. */
+.theme-boda-hilo .hil-thread {
+  fill: none;
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.01;
+  stroke-dashoffset: 1.003;
+}
+
+.theme-boda-hilo .is-sewn .hil-thread {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--every, 2.2s) var(--wait, 0s) cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+/* The needle that pulls the hero's thread: it follows the same path at the same pace, then leaves. */
+.theme-boda-hilo .hil-needle {
+  opacity: 0;
+  offset-rotate: auto;
+  offset-distance: 0%;
+}
+
+.theme-boda-hilo .is-sewn .hil-needle {
+  animation:
+    hilNeedle var(--every, 2.2s) var(--wait, 0s) cubic-bezier(0.45, 0.05, 0.3, 1) both,
+    hilNeedleShow calc(var(--every, 2.2s) + 0.5s) var(--wait, 0s) linear both;
+}
+
+/* The program's thread, uncovered from top to bottom: its stroke does not scale, so it cannot use a dash. */
+.theme-boda-hilo .hil-unroll {
+  clip-path: inset(0 -20px 100% -20px);
+  transition: clip-path 1.2s ease-in-out;
+}
+
+.theme-boda-hilo .is-sewn .hil-unroll {
+  clip-path: inset(0 -20px 0 -20px);
+}
+
+.theme-boda-hilo .hil-wobble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hilWobble var(--every, 5s) var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-hilo .hil-beat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hilBeat 2.4s ease-in-out infinite;
+}
+
+/* Turned a little by each second of the countdown. */
+.theme-boda-hilo .hil-turn {
+  transform: rotate(var(--turn, 0deg));
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The edge of a cloth cut with pinking shears; it takes the text color. */
+.theme-boda-hilo .hil-pinked {
+  height: 10px;
+  background: currentColor;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+}
+
+/* A patch: a running stitch inside its edge. */
+.theme-boda-hilo .hil-patch {
+  position: relative;
+}
+
+.theme-boda-hilo .hil-patch::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--stitch, var(--primary));
+  border-radius: calc(var(--radius) - 6px);
+  pointer-events: none;
+}
+
+/* Fabric prints for the quilt, on the cloth's own background color. */
+.theme-boda-hilo .hil-gingham {
+  background-image: linear-gradient(var(--print) 50%, #0000 50%), linear-gradient(90deg, var(--print) 50%, #0000 50%);
+  background-size: 28px 28px;
+}
+
+.theme-boda-hilo .hil-dots {
+  background-image: radial-gradient(var(--print) 24%, #0000 26%);
+  background-size: 24px 24px;
+}
+
+.theme-boda-hilo .hil-stripes {
+  background-image: repeating-linear-gradient(45deg, var(--print) 0 8px, #0000 8px 20px);
+}
+
+/* The intro: two cloths basted together. When the dialog gets .is-open the stitches come undone and they part. */
+.theme-boda-hilo .hil-cloth {
+  transition: transform 1s 0.75s cubic-bezier(0.7, 0, 0.25, 1);
+}
+
+.theme-boda-hilo .is-open .hil-cloth-left {
+  transform: translateX(-102%) rotate(-3deg);
+}
+
+.theme-boda-hilo .is-open .hil-cloth-right {
+  transform: translateX(102%) rotate(3deg);
+}
+
+.theme-boda-hilo .hil-baste {
+  transition:
+    opacity 0.15s var(--wait, 0s),
+    transform 0.35s var(--wait, 0s) ease-out;
+}
+
+.theme-boda-hilo .is-open .hil-baste {
+  opacity: 0;
+  transform: scaleX(0.1);
+}
+
+.theme-boda-hilo .hil-tug {
+  animation: hilTug 2.6s ease-in-out infinite;
+}
+
+.theme-boda-hilo .is-open .hil-tug {
+  animation: none;
+  transform: translateY(110vh);
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.9, 0.4);
+}
+
+@keyframes hilNeedle {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes hilNeedleShow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes hilWobble {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes hilBeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.12);
+  }
+  28% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes hilTug {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(10px);
+  }
+  88% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-hilo .hil-thread {
+    stroke-dashoffset: 0;
+    transition: none !important;
+  }
+
+  .theme-boda-hilo .hil-unroll {
+    clip-path: none;
+    transition: none;
+  }
+
+  .theme-boda-hilo .hil-needle {
+    display: none;
+  }
+
+  .theme-boda-hilo .hil-wobble,
+  .theme-boda-hilo .hil-beat,
+  .theme-boda-hilo .hil-tug {
+    animation: none;
+  }
+
+  .theme-boda-hilo .hil-turn {
+    transform: none;
+    transition: none;
+  }
+}

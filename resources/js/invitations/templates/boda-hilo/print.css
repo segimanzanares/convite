@@ -1,0 +1,30 @@
+/* The printable card and guest passes of boda-hilo: the shared layouts (components/print-card) in the invitation's
+   fonts, Syne for the names and Onest for the rest, framed by a running stitch of the thread. The colors come from the
+   theme's tokens, which PrintCard.css reads; as there, every color is opaque. */
+.theme-boda-hilo.print-card-page {
+  --font-script: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-boda-hilo .print-card__names { font-size: 27pt; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; color: var(--foreground); }
+.theme-boda-hilo .print-card__amp { color: var(--primary); }
+.theme-boda-hilo .print-card__subtitle { font-family: 'Syne', ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 13pt; color: var(--primary); }
+.theme-boda-hilo .print-card__lead { font-style: normal; font-size: 10pt; line-height: 1.55; }
+.theme-boda-hilo .print-card__eyebrow { letter-spacing: 0.02em; text-transform: none; font-weight: 600; color: var(--primary); }
+.theme-boda-hilo .print-card__monogram { font-family: 'Syne', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 13pt; border: none; background: var(--lilac); color: var(--foreground); }
+.theme-boda-hilo .guest-pass__names { font-size: 12pt; font-weight: 800; letter-spacing: -0.02em; color: var(--foreground); }
+.theme-boda-hilo .guest-pass__amp { color: var(--primary); }
+
+/* A running stitch instead of the floral corners */
+.theme-boda-hilo .print-card__corner,
+.theme-boda-hilo .print-card__mark,
+.theme-boda-hilo .print-card__frame::before { display: none; }
+.theme-boda-hilo .print-card__frame {
+  border: 0.6mm dashed var(--primary);
+  border-radius: 5mm;
+}
+.theme-boda-hilo .guest-pass .print-card__frame { border-width: 0.45mm; border-radius: 3mm; }
+.theme-boda-hilo .print-card__rule { background: none; border-top: 0.5mm dashed var(--primary); height: 0; }

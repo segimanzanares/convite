@@ -99,6 +99,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/boda-floral/og-image.jpg',
             ],
             [
+                'template' => 'boda-hilo',
+                'title' => 'Emilia & Bruno — Nos casamos',
+                'description' => 'Un hilo rojo unió a Emilia y Bruno, y llega hasta ti: acompáñalos a hacerle el nudo más bonito.',
+                'og_image' => '/invitations/boda-hilo/og-image.jpg',
+            ],
+            [
                 'template' => 'boda-mediterranea',
                 'title' => 'Paula & Diego — Nos casamos frente al mar',
                 'description' => 'Sol, sal y la gente que más quieren: celebra con Paula y Diego su boda frente al mar.',
