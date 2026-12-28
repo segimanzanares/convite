@@ -1,0 +1,260 @@
+@reference 'tailwindcss';
+
+/* Boda pop: shadcn/ui's tokens in the loudest tones of Tailwind's palette. Yellow-300 is the page and fuchsia-600 the
+   primary; orange-500, lime-400 and violet-900 take turns as full-width bands, and violet-950 is the ink. Anybody, a
+   variable font from very narrow to very wide, stretches in the names; Familjen Grotesk sets the text. The tiles that
+   dance through the page are in components/PopArt.tsx. */
+.theme-boda-pop {
+  --radius: 1.5rem;
+  --background: --theme(--color-yellow-300 inline);
+  --foreground: --theme(--color-violet-950 inline);
+  --card: --theme(--color-white inline);
+  --card-foreground: --theme(--color-violet-950 inline);
+  --primary: --theme(--color-fuchsia-600 inline);
+  --primary-foreground: --theme(--color-white inline);
+  --secondary: --theme(--color-yellow-200 inline);
+  --secondary-foreground: --theme(--color-violet-950 inline);
+  --muted: --theme(--color-yellow-100 inline);
+  --muted-foreground: --theme(--color-violet-900 inline);
+  --accent: --theme(--color-lime-300 inline);
+  --accent-foreground: --theme(--color-violet-950 inline);
+  --border: --theme(--color-violet-200 inline);
+  --input: --theme(--color-violet-300 inline);
+  --ring: --theme(--color-violet-700 inline);
+  --destructive: --theme(--color-red-700 inline);
+
+  /* The rest of the poster's inks. */
+  --yellow: --theme(--color-yellow-300 inline);
+  --orange: --theme(--color-orange-500 inline);
+  --lime: --theme(--color-lime-400 inline);
+  --violet: --theme(--color-violet-900 inline);
+  --ink: --theme(--color-violet-950 inline);
+
+  /* The shared components (the music button, the lightbox, the printables) read these. */
+  --primary-light: --theme(--color-fuchsia-300 inline);
+  --primary-pale: --theme(--color-fuchsia-100 inline);
+  --primary-deep: --theme(--color-fuchsia-800 inline);
+  --surface: --theme(--color-white inline);
+  --foreground-soft: --theme(--color-violet-900 inline);
+  --dark-from: --theme(--color-violet-950 inline);
+  --dark-to: --theme(--color-violet-900 inline);
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: --theme(--font-familjen, 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The names' duet: while one stretches the other squeezes, so together they always take the same room. */
+.theme-boda-pop .pop-duet {
+  font-stretch: 100%;
+  animation: popStretch 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+.theme-boda-pop .pop-duet-second {
+  animation-direction: alternate-reverse;
+}
+
+.theme-boda-pop .pop-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popSpin var(--every, 14s) linear infinite;
+}
+
+/* A quarter turn at a time, resting in between. */
+.theme-boda-pop .pop-quarter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popQuarter var(--every, 8s) var(--wait, 0s) cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+.theme-boda-pop .pop-beat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popBeat 1.6s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-pop .pop-look {
+  animation: popLook 6s var(--wait, 0s) cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+.theme-boda-pop .pop-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: popBlink 4.5s var(--wait, 0s) ease-in-out infinite;
+}
+
+.theme-boda-pop .pop-meet {
+  animation: popMeet 4s ease-in-out infinite alternate;
+}
+
+.theme-boda-pop .pop-rise {
+  animation: popRise 2.6s var(--wait, 0s) ease-in infinite;
+}
+
+.theme-boda-pop .pop-flash {
+  animation: popFlash 1.8s var(--wait, 0s) steps(2, jump-none) infinite;
+}
+
+.theme-boda-pop .pop-slide {
+  animation: popSlide 5s linear infinite;
+}
+
+.theme-boda-pop .pop-marquee {
+  animation: popMarquee 32s linear infinite;
+}
+
+/* A row of half circles hanging from a band; it takes the text color. */
+.theme-boda-pop .pop-scallop {
+  height: 24px;
+  background: currentColor;
+  mask: radial-gradient(circle at 50% 0, #000 23.5px, #0000 24px) 50% 0 / 48px 24px repeat-x;
+}
+
+/* The intro: a wall of tiles that shrink away from the middle once the dialog gets .is-open. */
+.theme-boda-pop .pop-tile {
+  transition: transform 0.55s var(--wait, 0s) cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.theme-boda-pop .is-open .pop-tile {
+  transform: scale(0) rotate(90deg);
+}
+
+@keyframes popStretch {
+  0%,
+  12% {
+    font-stretch: 60%;
+  }
+  88%,
+  100% {
+    font-stretch: 130%;
+  }
+}
+
+@keyframes popSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes popQuarter {
+  0%,
+  15% {
+    transform: rotate(0deg);
+  }
+  25%,
+  40% {
+    transform: rotate(90deg);
+  }
+  50%,
+  65% {
+    transform: rotate(180deg);
+  }
+  75%,
+  90% {
+    transform: rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes popBeat {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.2);
+  }
+  30% {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes popLook {
+  0%,
+  20%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  50% {
+    transform: translateX(-13px);
+  }
+  60%,
+  85% {
+    transform: translateX(13px);
+  }
+}
+
+@keyframes popBlink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.06);
+  }
+}
+
+@keyframes popMeet {
+  0%,
+  10% {
+    transform: translateX(0);
+  }
+  90%,
+  100% {
+    transform: translateX(var(--to));
+  }
+}
+
+@keyframes popRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
+@keyframes popFlash {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popSlide {
+  to {
+    transform: translateX(50px);
+  }
+}
+
+@keyframes popMarquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-boda-pop
+    :is(.pop-duet, .pop-spin, .pop-quarter, .pop-beat, .pop-look, .pop-blink, .pop-meet, .pop-flash, .pop-slide, .pop-marquee) {
+    animation: none;
+  }
+
+  .theme-boda-pop .pop-rise {
+    animation: none;
+    opacity: 1;
+  }
+}

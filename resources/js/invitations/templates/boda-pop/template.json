@@ -1,0 +1,35 @@
+{
+  "kind": "wedding",
+  "label": "Boda pop",
+  "sections": [
+    "family",
+    "venues",
+    "program",
+    "gallery",
+    "dress_code",
+    "swatches",
+    "gifts"
+  ],
+  "fonts": [
+    "Anybody:wdth,wght@50..150,700..900",
+    "Familjen Grotesk:wght@400;500;600;700"
+  ],
+  "colors": {
+    "primary": "#C800DE",
+    "background": "#FFDF20",
+    "suggestions": [
+      {
+        "label": "Rojo",
+        "primary": "#E7000B"
+      },
+      {
+        "label": "Azul eléctrico",
+        "primary": "#155DFC"
+      },
+      {
+        "label": "Verde",
+        "primary": "#007A55"
+      }
+    ]
+  }
+}

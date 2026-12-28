@@ -1,0 +1,30 @@
+/* The printable card and guest passes of boda-pop: the shared layouts (components/print-card) in the invitation's
+   fonts, Anybody for the names and Familjen Grotesk for the rest, inside a thick frame with one round corner. The
+   colors come from the theme's tokens, which PrintCard.css reads; as there, every color is opaque. */
+.theme-boda-pop.print-card-page {
+  --font-script: 'Anybody', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--foreground-soft);
+}
+
+.theme-boda-pop .print-card__names { font-size: 28pt; font-weight: 900; line-height: 1; text-transform: uppercase; color: var(--primary); }
+.theme-boda-pop .print-card__amp { color: var(--orange); }
+.theme-boda-pop .print-card__subtitle { font-family: 'Anybody', ui-sans-serif, system-ui, sans-serif; font-weight: 900; font-size: 13pt; color: var(--foreground); }
+.theme-boda-pop .print-card__lead { font-style: normal; font-size: 10.5pt; line-height: 1.45; }
+.theme-boda-pop .print-card__eyebrow { letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--foreground); }
+.theme-boda-pop .print-card__monogram { font-family: 'Anybody', ui-sans-serif, system-ui, sans-serif; font-weight: 900; font-size: 13pt; border: none; background: var(--yellow); color: var(--foreground); }
+.theme-boda-pop .guest-pass__names { font-size: 12pt; font-weight: 900; text-transform: uppercase; color: var(--primary); }
+.theme-boda-pop .guest-pass__amp { color: var(--orange); }
+
+/* A thick frame with one round corner instead of the floral ones */
+.theme-boda-pop .print-card__corner,
+.theme-boda-pop .print-card__mark,
+.theme-boda-pop .print-card__frame::before { display: none; }
+.theme-boda-pop .print-card__frame {
+  border: 1.6mm solid var(--primary);
+  border-radius: 3mm 3mm 18mm 3mm;
+}
+.theme-boda-pop .guest-pass .print-card__frame { border-width: 0.9mm; border-radius: 2mm 2mm 9mm 2mm; }
+.theme-boda-pop .print-card__rule { background: var(--orange); height: 0.8mm; }

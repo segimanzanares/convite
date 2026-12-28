@@ -129,6 +129,12 @@ class InvitationSeeder extends Seeder
                 'og_image' => '/invitations/boda-playa/og-image.jpg',
             ],
             [
+                'template' => 'boda-pop',
+                'title' => 'Frida & Julián — ¡Nos casamos!',
+                'description' => 'Fuerte, claro y a todo color: Frida y Julián se casan y quieren verte en la pista.',
+                'og_image' => '/invitations/boda-pop/og-image.jpg',
+            ],
+            [
                 'template' => 'boda-serena',
                 'title' => 'Lucía & Mateo — Nos casamos',
                 'description' => 'Lucía y Mateo se casan y quieren celebrarlo contigo.',

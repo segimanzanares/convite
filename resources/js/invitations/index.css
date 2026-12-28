@@ -74,6 +74,8 @@
   --font-exo: 'Exo 2', ui-sans-serif, system-ui, sans-serif;
   --font-syne: 'Syne', ui-sans-serif, system-ui, sans-serif;
   --font-onest: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-anybody: 'Anybody', ui-sans-serif, system-ui, sans-serif;
+  --font-familjen: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes fadeUp {
