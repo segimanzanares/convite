@@ -1,4 +1,4 @@
-// Genera las imágenes de las publicaciones 1, 2, 3, 5, 7, 9, 10, 12, 13, 14, 15, 16, 19 y 20 de "Publicaciones para ganar alcance",
+// Genera las imágenes de las publicaciones 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 19 y 20 de "Publicaciones para ganar alcance",
 // y la del servicio de video semblanza.
 //   node publicaciones/build.mjs            -> todas
 //   node publicaciones/build.mjs 16 20      -> solo esas (la 12 usa la portada de la 9: genera la 9 antes)
@@ -1096,6 +1096,112 @@ const NY_BG = 'background:radial-gradient(100% 60% at 50% 20%, #4a2c4c 0%, #2a1a
 const P7 = [greeting7(1350, { dark: XMAS_BG, card: christmasCard }), greeting7(1350, { dark: NY_BG, card: newYearCard })];
 const P7_STORY = [greeting7(1920, { dark: XMAS_BG, card: christmasCard }), greeting7(1920, { dark: NY_BG, card: newYearCard })];
 
+// ---------------------------------------------------------------- 6
+/** Un propósito: qué se promete, su dibujo y, abajo, cómo fue 2026 contra cómo será 2027. */
+function resolution6(n, title, before, after, visual, scale = 1) {
+  const row = (year, ok, text) => `<div style="display:flex;gap:20px;align-items:flex-start;padding:22px 0;${ok ? 'border-top:1px solid rgba(223,163,63,.35)' : ''}">
+      <span style="flex:none;width:112px;height:50px;border-radius:99px;background:${ok ? '#2f8f5b' : '#f3dbe4'};color:${ok ? '#fff' : 'var(--rose)'};display:inline-flex;align-items:center;justify-content:center;font-size:27px;font-weight:600">${year}</span>
+      <p style="font-size:31px;line-height:1.32;font-weight:500;padding-top:4px;${ok ? '' : 'color:var(--muted)'}">${text}</p></div>`;
+  return `<div class="slide light"><div class="frame"></div>
+    <div class="count">${n + 1} / 8</div>
+    <div style="position:absolute;top:116px;left:96px;right:96px">
+      <div style="display:flex;align-items:center;gap:24px">
+        <span class="badge">${n}</span>
+        <div class="eyebrow">En 2027 prometo</div>
+      </div>
+      <h2 class="serif" style="font-size:88px;line-height:1;margin-top:28px;text-wrap:balance">${title}</h2>
+    </div>
+    <div style="position:absolute;top:460px;left:96px;right:96px;height:520px;display:flex;align-items:center;justify-content:center"><div style="transform:scale(${scale})">${visual}</div></div>
+    <div class="card" style="position:absolute;left:96px;right:96px;bottom:96px;padding:12px 36px">${row('2026', false, before)}${row('2027', true, after)}</div>
+  </div>`;
+}
+
+/** Fondo de chat para los dibujos de esta publicación. */
+const chatBox6 = (body, width = 700) => `<div style="position:relative;width:${width}px;padding:28px;border-radius:30px;background:#efe6da;display:flex;flex-direction:column;gap:14px">${body}</div>`;
+const guest6 = (name, status, color, bg) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid rgba(223,163,63,.3);font-size:33px;font-weight:500"><span>${name}</span>
+  <span style="font-size:25px;font-weight:600;padding:9px 22px;border-radius:99px;background:${bg};color:${color}">${status}</span></div>`;
+
+/** Hoja de calendario: el mes, el día y una nota debajo. */
+const sheet6 = (month, day, note, dark = false) => `<div style="width:290px;border-radius:24px;overflow:hidden;background:#fff;text-align:center;box-shadow:0 24px 50px -16px rgba(42,26,43,.4)">
+  <div style="background:${dark ? 'var(--ink)' : 'var(--rose)'};color:#fff;font-size:25px;letter-spacing:.2em;font-weight:600;padding:16px 0">${month}</div>
+  <div class="serif" style="font-size:150px;line-height:1.05;font-variant-numeric:lining-nums">${day}</div>
+  <div style="font-size:26px;font-weight:600;color:var(--muted);padding:0 14px 24px;line-height:1.25">${note}</div></div>`;
+
+const RESOLUTIONS6 = [
+  ['No perseguir a nadie para que confirme', '“¿Sí vienen?”, versión 14, un martes a las 11 de la noche.', 'La fecha límite va en la invitación. Quien quiere ir, contesta.',
+    chatBox6(`
+      ${chat2('¿Sí vienen el sábado? <span class="emo">😊</span>', { mine: true, time: 'Lun 9:02' })}
+      ${chat2('Hola, ¿pudieron ver mi mensaje?', { mine: true, time: 'Mié 13:40' })}
+      ${chat2('¿¿Entonces sí?? <span class="emo">🥲</span>', { mine: true, time: 'Vie 23:07' })}
+      <div style="text-align:right;font-size:24px;font-weight:600;color:#34a7e0">Visto <span class="emo">👀</span></div>`)],
+  ['Confirmar a tiempo en las fiestas de otros', 'Yo también dejé en visto a mi prima. Lo acepto.', 'Contesto el mismo día, aunque sea para decir que no puedo.',
+    `<div style="position:relative"><div class="card" style="width:700px;padding:18px 40px 24px">
+      ${guest6('Boda de mi prima', 'Sí voy ✓', '#fff', '#2f8f5b')}
+      ${guest6('XV de Sofi', 'Sí voy ✓', '#fff', '#2f8f5b')}
+      ${guest6('Bautizo de Leo', 'No puedo', 'var(--rose)', '#f3dbe4')}
+      ${guest6('Carne asada del jefe', 'Ups… sin contestar', '#8a5a12', 'var(--gold-pale)')}
+    </div><div class="emo" style="position:absolute;right:-70px;top:-104px;font-size:120px;transform:rotate(12deg)">🙋</div></div>`],
+  ['Cerrar la lista… y no volver a abrirla', 'Eran 80. Llegó “uno más” 34 veces.', 'Si no está en la lista, la respuesta es “qué pena, ya cerramos”.',
+    `<div style="position:relative"><div class="card" style="width:560px;padding:22px 44px 30px">
+      <div style="font-size:23px;letter-spacing:.2em;color:var(--gold-deep);font-weight:600;padding:12px 0">LISTA DE INVITADOS</div>
+      ${['Familia', 'Amigos de siempre', 'Los del trabajo'].map((t) => listRow(t, { checked: true })).join('')}
+      <div style="font-size:33px;font-weight:500;color:var(--rose);padding-top:22px;text-decoration:line-through">+ el vecino del primo</div>
+    </div><div class="emo" style="position:absolute;right:-90px;bottom:-30px;font-size:190px;transform:rotate(8deg)">🔒</div></div>`],
+  ['Mandar la invitación con tiempo', '“Es el sábado, ¿no te dije?”', 'Invitación semanas antes, para que nadie tenga ya otro plan.',
+    `<div style="display:flex;align-items:center;gap:34px">
+      <div style="transform:rotate(-4deg)">${sheet6('MAYO', '8', 'La invitación <span class="emo">💌</span>')}</div>
+      <div style="text-align:center;font-size:30px;font-weight:600;color:var(--gold-deep);line-height:1.3">6 semanas<div style="font-size:70px;line-height:1">→</div></div>
+      <div style="transform:rotate(4deg)">${sheet6('JUNIO', '19', 'La fiesta <span class="emo">🎉</span>', true)}</div>
+    </div>`],
+  ['No contestar 40 veces “¿a qué hora es?”', 'Lo respondí hasta en sueños. Y arriba estaba la foto con la hora.', 'Hora, lugar y mapa en un solo mensaje. Fijado.',
+    chatBox6(`
+      ${chat2('¿A qué hora es?', { who: ['Tío Juan', '#2f7fb8'], time: '10:15' })}
+      ${chat2('Oye, ¿a qué hora era?', { who: ['Beto', '#b97a1f'], time: '10:16' })}
+      ${chat2('¿Alguien sabe la hora? <span class="emo">🤔</span>', { who: ['Tía Lupita', '#b84c74'], time: '10:18' })}
+      <div class="pill" style="position:absolute;right:-50px;top:-34px;background:var(--rose);color:#fff;transform:rotate(8deg);font-size:32px">+37 iguales</div>`)],
+  ['Sentarme a cenar en mi propia fiesta', 'Probé el pastel… el lunes, del refri.', 'Ceno caliente, bailo tres canciones y salgo en las fotos.',
+    `<div style="position:relative;width:640px;height:440px;display:flex;align-items:center;justify-content:center">
+      <div class="emo" style="font-size:300px;line-height:1">🍽️</div>
+      <div class="card" style="position:absolute;left:-20px;top:6px;padding:20px 32px;transform:rotate(-6deg);font-size:32px;font-weight:600">Reservado para mí</div>
+      <div class="emo" style="position:absolute;right:10px;top:10px;font-size:130px;transform:rotate(10deg)">💃</div>
+      <div class="emo" style="position:absolute;right:30px;bottom:0;font-size:120px;transform:rotate(-8deg)">🍰</div>
+      <div class="emo" style="position:absolute;left:30px;bottom:0;font-size:110px;transform:rotate(8deg)">📸</div>
+    </div>`],
+];
+
+const P6 = [
+  `<div class="slide dark" style="${NY_BG}"><div class="frame"></div>
+    <div style="position:absolute;right:90px;top:90px;opacity:.9">${firework(200)}</div>
+    <div style="position:absolute;right:330px;top:96px;opacity:.6">${firework(90, '#f7e9cc', 12)}</div>
+    <div style="position:absolute;top:120px;left:96px;right:96px">
+      <div class="eyebrow">Año Nuevo 2027</div>
+      <h1 class="serif" style="font-size:122px;line-height:.95;margin-top:150px;text-wrap:balance"><span style="color:var(--gold)">Propósitos</span> de quien organiza las fiestas</h1>
+      <p style="font-size:38px;font-weight:500;margin-top:30px;color:var(--gold-pale)">Este año sí los cumplo. <span class="emo">🤞</span></p>
+    </div>
+    <div class="card" style="position:absolute;left:110px;top:840px;width:590px;padding:16px 40px 24px;transform:rotate(-4deg);color:var(--ink)">
+      ${listRow('Bajar 5 kilos', { checked: false }).replace('flex:1', 'flex:1;text-decoration:line-through;color:var(--muted)')}
+      ${listRow('No perseguir a nadie', { checked: true })}
+      ${listRow('Cenar en mi propia fiesta', { checked: true })}
+    </div>
+    <div class="emo" style="position:absolute;right:120px;top:850px;font-size:170px;transform:rotate(10deg)">🥂</div>
+    <div class="pill" style="position:absolute;right:96px;bottom:96px;background:var(--gold);color:var(--ink)">Desliza →</div>
+  </div>`,
+  ...RESOLUTIONS6.map(([title, before, after, visual, scale], i) => resolution6(i + 1, title, before, after, visual, scale)),
+  `<div class="slide dark" style="${NY_BG}"><div class="frame"></div>
+    <div style="position:absolute;top:150px;left:96px;right:96px;text-align:center">
+      <div class="script" style="font-size:96px;color:var(--gold);line-height:1">y tú…</div>
+      <h2 class="serif" style="font-size:96px;line-height:1;margin-top:20px">¿cuál vas a cumplir?</h2>
+      <p style="font-size:38px;font-weight:500;color:var(--gold-pale);margin-top:22px">¿Y cuál no llega ni a febrero? <span class="emo">😅</span></p>
+    </div>
+    <div style="position:absolute;top:530px;left:130px;right:130px">
+      ${['No perseguir a nadie', 'Confirmar a tiempo', 'Cerrar la lista', 'Invitar con tiempo', 'No repetir la hora', 'Cenar en mi fiesta'].map((t, i) => `<div style="display:flex;align-items:center;gap:26px;padding:13px 0;${i ? 'border-top:1px solid rgba(223,163,63,.28)' : ''};font-size:36px;font-weight:500">
+        <span style="flex:none;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:30px">${i + 1}</span>${t}</div>`).join('')}
+    </div>
+    <div style="position:absolute;bottom:220px;left:96px;right:96px;text-align:center;font-size:36px;font-weight:500">Comenta el número <span class="emo">👇</span></div>
+    <img class="logo" src="${LOGO_DARK}" style="left:50%;transform:translateX(-50%);bottom:96px;height:90px">
+  </div>`,
+];
+
 // ---------------------------------------------------------------- 15
 /** Una regla: qué no hacer, por qué y qué hacer mejor, con su dibujo al centro. */
 function rule15(n, title, why, better, visual, scale = 1.3) {
@@ -1222,6 +1328,7 @@ const SETS = {
   2: { w: 1080, h: 1350, slides: P2, dir: '02-meme-grupo-familiar' },
   3: { w: 1080, h: 1350, slides: P3, dir: '03-carrusel-quien-lleva-que' },
   5: { w: 1080, h: 1350, slides: P5, dir: '05-imagen-tipos-de-invitados' },
+  6: { w: 1080, h: 1350, slides: P6, dir: '06-carrusel-propositos' },
   7: { w: 1080, h: 1350, slides: P7, dir: '07-imagen-felicitaciones' },
   '7-historia': { w: 1080, h: 1920, slides: P7_STORY, dir: '07-imagen-felicitaciones/historia' },
   9: { w: 1080, h: 1350, slides: P9, dir: '09-carrusel-cuando-enviar' },

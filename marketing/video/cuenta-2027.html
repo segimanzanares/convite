@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Tu boda de 2027 empieza hoy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=block">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Video 12 de "Publicaciones para ganar alcance": la cuenta regresiva del 31 de diciembre al 1 de enero, que termina
+     en una invitación de boda (11 s). La portada de boda-moderna está dibujada aquí con los textos y la foto de su
+     demo, con la fecha en 2027 (18 de septiembre) en lugar de la fecha móvil de las demos. */
+  #sc0 { visibility: visible; }
+  .sc.night { background: radial-gradient(110% 60% at 50% 25%, #4a2c4c 0%, #2a1a2b 50%, #120a13 100%); color: var(--ivory); }
+  .star { position: absolute; border-radius: 50%; background: var(--gold-pale); }
+
+  /* Gancho */
+  #k1 { top: 215px; font-family: Cormorant; font-size: 200px; line-height: .9; letter-spacing: -4px; font-variant-numeric: lining-nums; }
+  #k2 { top: 575px; font-family: GreatVibes; font-weight: 400; font-size: 190px; line-height: 1.1; color: var(--gold); }
+
+  /* Calendario de hojas */
+  #cal { top: 880px; width: 560px; height: 640px; }
+  .leaf { position: absolute; inset: 0; border-radius: 40px; overflow: hidden; background: var(--ivory); color: var(--ink); box-shadow: 0 40px 90px #0009; }
+  .leaf header { padding: 34px 0 26px; background: var(--rose); color: #fff; font-size: 46px; letter-spacing: 8px; }
+  .leaf b { display: block; margin-top: 14px; font-family: Cormorant; font-size: 360px; line-height: 1; font-variant-numeric: lining-nums; }
+  .leaf small { display: block; margin-top: 4px; font-size: 46px; font-weight: 500; color: #6a566b; }
+  .leaf.new header { background: var(--gold); color: var(--ink); }
+  .rings { position: absolute; left: 120px; right: 120px; top: -30px; display: flex; justify-content: space-between; }
+  .rings i { width: 24px; height: 66px; border-radius: 99px; background: linear-gradient(90deg, #f7e9cc, #b97a1f); box-shadow: 0 6px 12px #0005; }
+
+  /* Cuenta */
+  #clock { top: 960px; font: 500 74px 'Geist Mono'; letter-spacing: 2px; color: var(--gold-pale); }
+  #ring { top: 1090px; width: 470px; height: 470px; }
+  #ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  #ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Cormorant; font-size: 360px; line-height: 1; padding-bottom: 30px; color: var(--gold); font-variant-numeric: lining-nums; }
+  #hny { top: 970px; font-family: GreatVibes; font-weight: 400; font-size: 136px; line-height: 1.2; color: var(--ivory); white-space: nowrap; text-shadow: 0 6px 30px #000a; }
+  #y27 { top: 1130px; font-family: Cormorant; font-size: 440px; line-height: 1; color: var(--gold); letter-spacing: -8px; font-variant-numeric: lining-nums; text-shadow: 0 0 90px #dfa33f88; }
+  #flash { inset: 0; background: #fff6e0; }
+  .fw { position: absolute; width: 0; height: 0; }
+  .fw i { position: absolute; left: 0; top: -4px; height: 8px; border-radius: 9px; transform-origin: 0 50%; }
+
+  /* La invitación */
+  #c1 { top: 120px; font-family: Cormorant; font-size: 112px; line-height: 1; }
+  #c2 { top: 225px; font-family: GreatVibes; font-weight: 400; font-size: 150px; line-height: 1.15; color: var(--rose); white-space: nowrap; }
+  #ph { top: 440px; width: 560px; height: 1212px; border-radius: 90px; }
+  #ph .screen { border-radius: 74px; }
+  .cover { position: absolute; left: 0; top: 0; width: 390px; height: 872px; transform: scale(1.3539); transform-origin: 0 0; background: #fff; color: #09090b; text-align: left; font-family: Geist; }
+  .cover .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #e4e4e7 1px, transparent 1px), linear-gradient(to bottom, #e4e4e7 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
+  .cover > div:not(.grid) { position: absolute; }
+  .cover .chip { left: 20px; top: 66px; display: flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid #e4e4e7; border-radius: 99px; background: #f4f4f5; font-size: 12px; font-weight: 500; }
+  .cover .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #09090b; }
+  .cover .nm { left: 20px; top: 112px; font-size: 46px; line-height: .95; letter-spacing: -2.3px; font-weight: 600; }
+  .cover .nm i { font: italic 400 46px/.9 'Instrument Serif'; color: #71717a; letter-spacing: 0; margin-right: 8px; }
+  .cover .meta { left: 20px; top: 226px; font-size: 14px; line-height: 30px; font-weight: 400; color: #71717a; }
+  .cover .meta p { display: flex; align-items: center; gap: 8px; }
+  .cover .meta svg { width: 16px; height: 16px; }
+  .cover .bt { left: 20px; top: 314px; display: flex; gap: 12px; }
+  .cover .bt span { height: 44px; padding: 0 23px; display: grid; place-items: center; border-radius: 8px; font-size: 14px; font-weight: 500; background: #18181b; color: #fafafa; }
+  .cover .bt span + span { background: #fff; color: #09090b; border: 1px solid #e4e4e7; }
+  .cover .pic { left: 20px; right: 20px; top: 392px; height: 440px; padding: 8px; border: 1px solid #e4e4e7; border-radius: 18px; background: #fff; box-shadow: 0 20px 25px -5px #0002; }
+  .phone .screen .cover .pic img { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; border-radius: 10px; display: block; }
+  #days { top: 1560px; width: max-content; display: flex; align-items: center; gap: 22px; padding: 24px 50px; border-radius: 999px; background: var(--ink); color: var(--ivory); font-size: 58px; box-shadow: 0 24px 60px #2a1a2b77; }
+  #days b { color: var(--gold); font-size: 78px; line-height: 1; font-variant-numeric: tabular-nums; min-width: 142px; }
+
+  /* Cierre */
+  #o1 { top: 390px; font-family: Cormorant; font-size: 150px; line-height: .98; }
+  #o2 { top: 730px; font-size: 56px; font-weight: 500; line-height: 1.3; color: #6a566b; }
+  #o4 { top: 1010px; width: 270px; }
+  #o5 { top: 1310px; }
+  #o6 { top: 1490px; font-size: 46px; font-weight: 500; color: #6a566b; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc night" id="sc0">
+    <div id="stars"></div>
+    <div id="fires"></div>
+    <div class="h" id="k1">Tu boda<br>de 2027</div>
+    <div class="h" id="k2">empieza hoy</div>
+    <div class="h" id="cal">
+      <div class="leaf new"><header>ENERO 2027</header><b>1</b><small>Viernes</small></div>
+      <div class="leaf" id="old"><header>DICIEMBRE 2026</header><b>31</b><small>Jueves</small></div>
+      <div class="rings"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="h" id="clock">11:59:55 p. m.</div>
+    <div class="h" id="ring">
+      <svg viewBox="0 0 100 100" fill="none" stroke-width="3.4"><circle cx="50" cy="50" r="46" stroke="#ffffff1f"/><circle id="arc" cx="50" cy="50" r="46" stroke="#dfa33f" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>
+      <b id="num">5</b>
+    </div>
+    <div class="h" id="hny">¡Feliz Año Nuevo!</div>
+    <div class="h" id="y27">2027</div>
+    <div class="h" id="flash"></div>
+  </section>
+
+  <section class="sc ivory" id="sc1">
+    <div class="h" id="c1">Este es el año del</div>
+    <div class="h" id="c2">“sí, acepto”</div>
+    <div class="phone h" id="ph">
+      <div class="screen">
+        <div class="cover">
+          <div class="grid"></div>
+          <div class="chip a">Nos casamos 2027</div>
+          <div class="nm a">Valeria<br><i>&amp;</i>Andrés</div>
+          <div class="meta a">
+            <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Sábado · 18 de septiembre · 2027</p>
+            <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.200-7.400 11.800a1 1 0 0 1-1.200 0C9.500 20.200 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Centro Histórico, Villa del Mar</p>
+          </div>
+          <div class="bt a"><span>Confirmar asistencia</span><span>Ver detalles ↓</span></div>
+          <div class="pic a"><img src="../../public/invitations/boda-clasica/images/05.jpeg"></div>
+        </div>
+      </div>
+    </div>
+    <div class="h" id="days">Faltan <b id="dn">365</b> días <span class="emo">💍</span></div>
+  </section>
+
+  <section class="sc cream" id="sc2">
+    <div class="h" id="o1">¿Ya tienes<br>fecha?</div>
+    <div class="h" id="o2">Cuéntanos en los comentarios <span class="emo">👇</span></div>
+    <img class="logo h" id="o4" src="assets/convite-icon.png">
+    <div class="word h" id="o5">Convite</div>
+    <div class="h" id="o6">Invitaciones digitales</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-cuenta-2027.js"></script>
+</body>
+</html>

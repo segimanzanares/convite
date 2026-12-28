@@ -17,6 +17,7 @@
 #   ./build.sh tipos    -> video 9, "Tipos de invitado en una posada" (09 - tipos-posada.mp4), con assets/happy-christmas.mp3
 #   ./build.sh anfitrion -> video 10, "¿Qué tipo de anfitrión eres?" (10 - anfitrion.mp4), con assets/kids-music.mp3
 #   ./build.sh galeria  -> video 11, "La galería en vivo explicada" (11 - galeria-en-vivo.mp4), con assets/dance-upbeat-pop.mp3
+#   ./build.sh cuenta   -> video 12, "Tu boda de 2027 empieza hoy" (12 - cuenta-2027.mp4), con assets/dance-upbeat-pop.mp3
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 #   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
@@ -211,6 +212,14 @@ if [[ "$QUIERO" == galeria ]]; then
   # completa en el segundo 2 del video, cuando aparece el QR.
   efectos_y_musica galeria.html "11 - galeria-en-vivo" assets/dance-upbeat-pop.mp3 14.03 -5dB
 fi
+
+if [[ "$QUIERO" == cuenta ]]; then
+  # Video 12, "Tu boda de 2027 empieza hoy": la cuenta regresiva a medianoche y la invitación.
+  # dance-upbeat-pop.mp3 (120 BPM) entra en 59.53 s, en su segunda pausa, para que la banda completa regrese en
+  # 64.03 s, justo a medianoche (segundo 4.5 del video).
+  efectos_y_musica cuenta-2027.html "12 - cuenta-2027" assets/dance-upbeat-pop.mp3 59.53 -5dB
+fi
+
 if [[ "$QUIERO" == anfitrion ]]; then
   # Video 10, "¿Qué tipo de anfitrión eres?": tres preguntas con cuenta de 3 segundos y el resultado.
   # kids-music.mp3 (100 BPM) entra en 17.0 s, donde arranca la parte con toda la banda, en un tiempo fuerte.

@@ -29,6 +29,9 @@ const SOUNDS = {
   // El bip del lector de QR y el obturador de una cámara (dos chasquidos de ruido)
   beep: ['0.28*sin(2*PI*1760*t)*(1-exp(-400*t))*exp(-9*t)', 0.22],
   shutter: ['0.55*(random(0)*2-1)*(exp(-70*t)+0.8*gte(t\\,0.08)*exp(-70*(t-0.08)))', 0.24],
+  // El segundero de una cuenta regresiva y el trueno de un fuego artificial
+  tick: ['0.5*(sin(2*PI*2200*t)*exp(-120*t)+0.7*sin(2*PI*880*t)*exp(-45*t))', 0.12],
+  boom: ['0.6*sin(2*PI*(48+70*exp(-18*t))*t)*exp(-6*t)+0.16*(random(0)*2-1)*exp(-7*t)*(1-exp(-60*t))', 0.7],
   chime: ['0.16*(sin(2*PI*1568*t)+0.8*sin(2*PI*2093*t)+0.6*sin(2*PI*2637*t)+0.4*sin(2*PI*3136*t))*exp(-4.5*t)*(1-exp(-400*t))', 1.2],
 };
 const dir = mkdtempSync(join(tmpdir(), 'sfx-'));
