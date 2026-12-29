@@ -32,12 +32,14 @@ const SOUNDS = {
   // El segundero de una cuenta regresiva y el trueno de un fuego artificial
   tick: ['0.5*(sin(2*PI*2200*t)*exp(-120*t)+0.7*sin(2*PI*880*t)*exp(-45*t))', 0.12],
   boom: ['0.6*sin(2*PI*(48+70*exp(-18*t))*t)*exp(-6*t)+0.16*(random(0)*2-1)*exp(-7*t)*(1-exp(-60*t))', 0.7],
+  // El trazo de un lápiz sobre papel (dos pasadas de ruido, como una palomita)
+  pencil: ['0.5*(random(0)*2-1)*(sin(PI*min(t/0.09\\,1))+0.9*gte(t\\,0.1)*sin(PI*(t-0.1)/0.2))', 0.3],
   chime: ['0.16*(sin(2*PI*1568*t)+0.8*sin(2*PI*2093*t)+0.6*sin(2*PI*2637*t)+0.4*sin(2*PI*3136*t))*exp(-4.5*t)*(1-exp(-400*t))', 1.2],
 };
 const dir = mkdtempSync(join(tmpdir(), 'sfx-'));
 const ff = (...args) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 for (const [name, [expr, d]] of Object.entries(SOUNDS)) {
-  const filter = name === 'whoosh' ? ['-af', 'bandpass=f=1200:width_type=o:w=2,volume=4'] : [];
+  const filter = { whoosh: ['-af', 'bandpass=f=1200:width_type=o:w=2,volume=4'], pencil: ['-af', 'bandpass=f=4200:width_type=o:w=1.5'] }[name] ?? [];
   ff('-f', 'lavfi', '-i', `aevalsrc=${expr}:s=44100:d=${d}`, ...filter, '-ac', '2', join(dir, `${name}.wav`));
 }
 

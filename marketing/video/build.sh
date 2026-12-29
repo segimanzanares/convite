@@ -18,6 +18,8 @@
 #   ./build.sh anfitrion -> video 10, "¿Qué tipo de anfitrión eres?" (10 - anfitrion.mp4), con assets/kids-music.mp3
 #   ./build.sh galeria  -> video 11, "La galería en vivo explicada" (11 - galeria-en-vivo.mp4), con assets/dance-upbeat-pop.mp3
 #   ./build.sh cuenta   -> video 12, "Tu boda de 2027 empieza hoy" (12 - cuenta-2027.mp4), con assets/dance-upbeat-pop.mp3
+#   ./build.sh comprometidos -> guion 7 del documento "Guiones de video para redes", "¿Te comprometiste en Navidad?"
+#                          (guion 07 - comprometidos.mp4), con la música de la demo boda-moderna
 #   ./build.sh oaxaca   -> como el video 3, con boda-oaxaquena y su propia música (03 - scroll-oaxaca.mp4);
 #                          antes: node capture-scroll.mjs boda-oaxaquena
 #   ./build.sh osito    -> como el video 3, con baby-shower-osito y su propia música (03 - scroll-osito.mp4);
@@ -218,6 +220,13 @@ if [[ "$QUIERO" == cuenta ]]; then
   # dance-upbeat-pop.mp3 (120 BPM) entra en 59.53 s, en su segunda pausa, para que la banda completa regrese en
   # 64.03 s, justo a medianoche (segundo 4.5 del video).
   efectos_y_musica cuenta-2027.html "12 - cuenta-2027" assets/dance-upbeat-pop.mp3 59.53 -5dB
+fi
+
+if [[ "$QUIERO" == comprometidos ]]; then
+  # Guion 7, "¿Te comprometiste en Navidad?": el anillo, la libreta y la invitación con su cuenta regresiva.
+  # La canción de boda-moderna (125 BPM) entra en 9.86 s, para que el bajo (15.62 s) entre en 5.76 s del video, cuando
+  # se abre la invitación.
+  efectos_y_musica comprometidos.html "guion 07 - comprometidos" ../../public/invitations/boda-moderna/music.mp3 9.86 -3dB
 fi
 
 if [[ "$QUIERO" == anfitrion ]]; then

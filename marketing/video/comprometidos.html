@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · ¿Te comprometiste en Navidad?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=block">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Guion 7 de "Guiones de video para redes": ¿Te comprometiste en Navidad? (15 s), sin tomas de personas. El anillo y la
+     libreta son ilustraciones; la invitación es boda-moderna, dibujada aquí con los textos y la foto de su demo y la
+     fecha de su contenido (18 de septiembre de 2027) en lugar de la fecha móvil de las demos.
+     Los textos quedan entre 240 y 1560 px, fuera de los botones de Instagram y TikTok. */
+  #sc0 { visibility: visible; }
+  .sc.night { background: radial-gradient(90% 55% at 50% 58%, #6b3553 0%, #3a2039 45%, #1a0f1b 100%); color: var(--ivory); }
+
+  /* Gancho */
+  #lights { top: 0; width: 1080px; height: 260px; }
+  .bokeh { position: absolute; border-radius: 50%; }
+  #h1 { top: 285px; font-family: Cormorant; font-size: 142px; line-height: 1; letter-spacing: -3px; white-space: nowrap; }
+  #h2 { top: 435px; font-family: GreatVibes; font-weight: 400; font-size: 200px; line-height: 1.15; color: var(--gold); white-space: nowrap; }
+  #glow { top: 620px; width: 1000px; height: 1000px; border-radius: 50%; background: radial-gradient(circle, #f7d08a66 0%, #dfa33f22 40%, transparent 68%); }
+  #box { top: 700px; width: 860px; height: 860px; }
+  #box svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Libreta */
+  #n1, #c1 { top: 240px; font-family: Cormorant; font-size: 128px; line-height: 1; letter-spacing: -2px; }
+  #n2 { top: 365px; font-family: GreatVibes; font-weight: 400; font-size: 156px; line-height: 1.2; color: var(--rose); white-space: nowrap; }
+  #book { top: 640px; width: 820px; height: 890px; border-radius: 34px; text-align: left; background: #fff; box-shadow: 0 50px 100px #2a1a2b40, 14px 16px 0 #efe2cb, 26px 30px 0 #b84c74;
+    background-image: linear-gradient(transparent 0 0), repeating-linear-gradient(#fff 0 88px, #eadfe6 88px 91px); }
+  #book .spiral { position: absolute; left: 60px; right: 60px; top: -34px; display: flex; justify-content: space-between; }
+  #book .spiral i { width: 20px; height: 74px; border-radius: 99px; background: linear-gradient(90deg, #f7e9cc, #b97a1f); box-shadow: 0 6px 10px #0003; }
+  #book h3 { padding: 74px 0 0 70px; font-family: GreatVibes; font-weight: 400; font-size: 112px; line-height: 1.2; color: var(--ink); }
+  .it { position: absolute; left: 70px; right: 50px; display: flex; align-items: center; gap: 38px; }
+  .it svg { flex: none; width: 104px; height: 104px; overflow: visible; }
+  .it b { display: block; font-family: Cormorant; font-size: 80px; line-height: 1; }
+  .it span { display: block; margin-top: 8px; font-size: 42px; font-weight: 500; color: #6a566b; }
+  #pencil { position: absolute; left: 0; top: 0; width: 330px; height: 330px; }
+  #pencil svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 16px #2a1a2b44); }
+
+  /* La invitación */
+  #c2 { top: 372px; font-size: 62px; font-weight: 500; line-height: 1.15; color: var(--rose); white-space: nowrap; }
+  #ph { top: 495px; width: 560px; height: 1212px; border-radius: 90px; }
+  #ph .screen { border-radius: 74px; }
+  .view { position: absolute; left: 0; top: 0; width: 390px; height: 872px; transform: scale(1.3539); transform-origin: 0 0; font-family: Geist; color: #09090b; text-align: left; }
+  .cover { position: relative; height: 850px; background: #fff; }
+  .cover .grid { position: absolute; inset: 0; background-image: linear-gradient(to right, #e4e4e7 1px, transparent 1px), linear-gradient(to bottom, #e4e4e7 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
+  .cover > div:not(.grid) { position: absolute; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid #e4e4e7; border-radius: 99px; background: #f4f4f5; font-size: 12px; font-weight: 500; }
+  .badge svg { width: 12px; height: 12px; }
+  .cover .chip { left: 20px; top: 66px; }
+  .cover .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #09090b; }
+  .cover .nm { left: 20px; top: 112px; font-size: 46px; line-height: .95; letter-spacing: -2.3px; font-weight: 600; }
+  .cover .nm i { font: italic 400 46px/.9 'Instrument Serif'; color: #71717a; letter-spacing: 0; margin-right: 8px; }
+  .cover .meta { left: 20px; top: 226px; font-size: 14px; line-height: 30px; font-weight: 400; color: #71717a; }
+  .cover .meta p { display: flex; align-items: center; gap: 8px; }
+  .cover .meta svg { width: 16px; height: 16px; }
+  .cover .bt { left: 20px; top: 314px; display: flex; gap: 12px; }
+  .cover .bt span { height: 44px; padding: 0 23px; display: grid; place-items: center; border-radius: 8px; font-size: 14px; font-weight: 500; background: #18181b; color: #fafafa; }
+  .cover .bt span + span { background: #fff; color: #09090b; border: 1px solid #e4e4e7; }
+  .cover .pic { left: 20px; right: 20px; top: 392px; height: 430px; padding: 8px; border: 1px solid #e4e4e7; border-radius: 18px; background: #fff; box-shadow: 0 20px 25px -5px #0002; }
+  .phone .screen .cover .pic img { position: static; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; border-radius: 10px; display: block; }
+  .msg { height: 340px; padding: 60px 26px 0; background: #fff; text-align: center; font-size: 21px; line-height: 1.5; font-weight: 500; letter-spacing: -.3px; }
+  .count { height: 872px; padding: 160px 20px 0; background: #09090b; color: #fafafa; text-align: center; }
+  .count .badge { background: #27272a; border-color: #ffffff1a; }
+  .count h4 { margin: 18px 0 40px; font-size: 32px; font-weight: 600; letter-spacing: -.8px; }
+  .count .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .count .cells div { padding: 24px 0; border: 1px solid #ffffff1a; border-radius: 12px; background: #18181b; }
+  .count .cells small { display: block; font-size: 14px; font-weight: 500; color: #9f9fa9; }
+  .count .cells b { display: block; margin-top: 8px; font: 500 54px/1.1 'Geist Mono'; letter-spacing: -2px; }
+  #dlg { position: absolute; inset: 0; background: #0009; backdrop-filter: blur(4px); }
+  #dlg > div { position: absolute; left: 20px; right: 20px; top: 270px; padding: 26px 24px 24px; border: 1px solid #e4e4e7; border-radius: 12px; background: #fff; text-align: center; box-shadow: 0 25px 50px -12px #0006; }
+  #dlg .ic { width: 52px; height: 52px; margin: 0 auto; display: grid; place-items: center; border: 1px solid #e4e4e7; border-radius: 50%; background: #f4f4f5; }
+  #dlg .ic svg { width: 22px; height: 22px; }
+  #dlg p { margin-top: 16px; font-size: 15px; font-weight: 400; color: #71717a; }
+  #dlg h4 { margin-top: 4px; font-size: 27px; font-weight: 600; letter-spacing: -.6px; }
+  #dlg h4 i { font: italic 400 27px 'Instrument Serif'; color: #71717a; }
+  #dlg p.d { margin-top: 8px; }
+  #dlg .go { margin-top: 24px; height: 46px; display: grid; place-items: center; border-radius: 8px; background: #18181b; color: #fafafa; font-size: 15px; font-weight: 500; }
+  #tap { left: 540px; top: 1190px; right: auto; margin: -75px; }
+  .re { width: max-content; padding: 24px 40px; border-radius: 40px; background: #fff; color: var(--ink); font-size: 50px; font-weight: 500; box-shadow: 0 20px 50px #2a1a2b44; white-space: nowrap; }
+  .sc > .re.l { left: 50px; right: auto; margin: 0; border-bottom-left-radius: 8px; }
+  .sc > .re.r { right: 50px; left: auto; margin: 0; border-bottom-right-radius: 8px; background: #d8f5df; }
+  #r1 { top: 585px; } #r2 { top: 1330px; } #r3 { top: 1490px; }
+
+  /* Cierre */
+  #o1 { top: 340px; font-family: Cormorant; font-size: 142px; line-height: 1; letter-spacing: -2px; }
+  #o2 { top: 480px; font-family: GreatVibes; font-weight: 400; font-size: 196px; line-height: 1.2; color: var(--rose); white-space: nowrap; }
+  #o4 { top: 800px; width: 250px; }
+  #o5 { top: 1080px; }
+  #o6 { top: 1300px; width: max-content; padding: 34px 62px; border-radius: 999px; background: var(--ink); color: var(--ivory); font-size: 56px; box-shadow: 0 24px 60px #2a1a2b55; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="sc night" id="sc0">
+    <div id="bokeh"></div>
+    <div id="lights"><svg viewBox="0 0 1080 260" width="1080" height="260"></svg></div>
+    <div id="glow"></div>
+    <div class="h" id="h1">¿Te comprometiste</div>
+    <div class="h" id="h2">en Navidad?</div>
+    <div id="box">
+      <svg viewBox="0 0 860 860">
+        <defs>
+          <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset=".35" stop-color="#e2a944"/><stop offset=".6" stop-color="#a86a16"/><stop offset=".8" stop-color="#f3cd7c"/><stop offset="1" stop-color="#b97a1f"/></linearGradient>
+          <linearGradient id="vel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9587f"/><stop offset="1" stop-color="#7d2a4b"/></linearGradient>
+          <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a23f64"/><stop offset="1" stop-color="#6d2341"/></linearGradient>
+          <radialGradient id="sat" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#5b2742"/><stop offset="1" stop-color="#34152a"/></radialGradient>
+          <linearGradient id="cus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e3cfae"/></linearGradient>
+        </defs>
+        <ellipse cx="430" cy="838" rx="330" ry="26" fill="#0d060e" opacity=".5"/>
+        <path d="M170 560V190q0-60 60-60h400q60 0 60 60v370z" fill="url(#lid)"/>
+        <path d="M206 560V204q0-38 38-38h372q38 0 38 38v356z" fill="url(#sat)"/>
+        <g id="ring">
+          <circle cx="430" cy="452" r="138" fill="none" stroke="#7a4a0c" stroke-width="34"/>
+          <circle cx="430" cy="452" r="138" fill="none" stroke="url(#oro)" stroke-width="29"/>
+          <path d="M318 392a127 127 0 0 1 60-56" fill="none" stroke="#fffbe9" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+          <path d="M384 268l30 58h32l30-58" fill="none" stroke="url(#oro)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+          <g id="gem" stroke="#ffffffb0" stroke-width="2" stroke-linejoin="round">
+            <path d="M376 196h108l38 44-92 88-92-88z" fill="#dff1fb"/>
+            <path d="M376 196l-38 44h52z" fill="#b9dcef"/><path d="M376 196l14 44 40-44z" fill="#f7fcff"/>
+            <path d="M430 196l-40 44h80z" fill="#cfe8f5"/><path d="M484 196l-54 0 40 44z" fill="#ffffff"/>
+            <path d="M484 196l38 44h-52z" fill="#a9d1e8"/>
+            <path d="M338 240h52l40 88z" fill="#94c3de"/><path d="M390 240h80l-40 88z" fill="#e9f6fd"/><path d="M522 240h-52l-40 88z" fill="#7db3d3"/>
+          </g>
+        </g>
+        <path d="M200 575q0-52 60-52h340q60 0 60 52v50H200z" fill="url(#cus)"/>
+        <path d="M280 536q150 26 300 0" fill="none" stroke="#b99c70" stroke-width="7" stroke-linecap="round"/>
+        <path d="M158 582h544v170q0 72-72 72H230q-72 0-72-72z" fill="url(#vel)"/>
+        <path d="M158 582h544v24H158z" fill="#fff" opacity=".16"/>
+        <rect x="396" y="566" width="68" height="46" rx="14" fill="url(#oro)"/>
+        <g id="glints" fill="#fff"></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="sc ivory" id="sc1">
+    <div class="h" id="n1">Lo primero:</div>
+    <div class="h" id="n2">la fecha y la lista</div>
+    <div class="h" id="book">
+      <div class="spiral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h3>Nuestra boda</h3>
+      <div class="it" style="top:272px"><svg viewBox="0 0 104 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="80" height="80" rx="18" stroke="#cbb9cc" stroke-width="6"/><path class="ck" d="M26 54l20 22 50-64" pathLength="100" stroke="#b84c74" stroke-width="13"/></svg><div><b>La fecha</b><span>18 de septiembre</span></div></div>
+      <div class="it" style="top:468px"><svg viewBox="0 0 104 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="80" height="80" rx="18" stroke="#cbb9cc" stroke-width="6"/><path class="ck" d="M26 54l20 22 50-64" pathLength="100" stroke="#b84c74" stroke-width="13"/></svg><div><b>El lugar</b><span>Terraza Mirador</span></div></div>
+      <div class="it" style="top:664px"><svg viewBox="0 0 104 104" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="80" height="80" rx="18" stroke="#cbb9cc" stroke-width="6"/><path class="ck" d="M26 54l20 22 50-64" pathLength="100" stroke="#b84c74" stroke-width="13"/></svg><div><b>Los invitados</b><span>Familia y amigos: 120</span></div></div>
+      <div id="pencil"><svg viewBox="0 0 330 330"><g transform="translate(0 330) rotate(-45)">
+        <path d="M0 0l62-25v50z" fill="#f1d3a4"/><path d="M0 0l22-9v18z" fill="#2a1a2b"/>
+        <path d="M62-25h260v17H62z" fill="#f0c273"/><path d="M62-8h260V9H62z" fill="#dfa33f"/><path d="M62 9h260v16H62z" fill="#b97a1f"/>
+        <path d="M322-25h36v50h-36z" fill="#cfc6cf"/><path d="M358-25h26q18 0 18 18V7q0 18-18 18h-26z" fill="#dd93ac"/></g></svg></div>
+    </div>
+  </section>
+
+  <section class="sc cream" id="sc2">
+    <div class="h" id="c1">Lo segundo:</div>
+    <div class="h" id="c2">que todos aparten la fecha</div>
+    <div class="phone h" id="ph">
+      <div class="screen">
+        <div class="view">
+          <div id="page">
+            <div class="cover">
+              <div class="grid"></div>
+              <div class="chip badge">Nos casamos 2027</div>
+              <div class="nm">Valeria<br><i>&amp;</i>Andrés</div>
+              <div class="meta">
+                <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Sábado · 18 de septiembre · 2027</p>
+                <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.200-7.400 11.800a1 1 0 0 1-1.200 0C9.500 20.200 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Centro Histórico, Villa del Mar</p>
+              </div>
+              <div class="bt"><span>Confirmar asistencia</span><span>Ver detalles ↓</span></div>
+              <div class="pic"><img src="../../public/invitations/boda-clasica/images/05.jpeg"></div>
+            </div>
+            <div class="msg">Después de tantos momentos compartidos, decidimos dar el siguiente paso. Nos encantaría que nos acompañes a celebrar el día en que diremos «sí, acepto».</div>
+            <div class="count">
+              <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>Cuenta regresiva</span>
+              <h4>Cada vez falta menos</h4>
+              <div class="cells"><div><small>Días</small><b id="cd">260</b></div><div><small>Horas</small><b>07</b></div><div><small>Minutos</small><b>42</b></div><div><small>Segundos</small><b id="cs">18</b></div></div>
+            </div>
+          </div>
+          <div id="dlg"><div>
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.200 8.400c.5.380.8.970.8 1.600v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.600l8-6a2 2 0 0 1 2.400 0z"/><path d="m22 10-8.970 5.700a1.940 1.940 0 0 1-2.060 0L2 10"/></svg></div>
+            <p>Tienes una invitación de</p><h4>Valeria <i>&amp;</i> Andrés</h4><p class="d">Sábado, 18 de septiembre de 2027</p>
+            <div class="go">Abrir invitación</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ripple" id="tap"></div>
+    <div class="re l h" id="r1">¡Fecha apartada! <span class="emo">📅</span></div>
+    <div class="re r h" id="r2">¡Ahí estaremos! <span class="emo">🥂</span></div>
+    <div class="re l h" id="r3">¡Felicidades! <span class="emo">💛</span></div>
+  </section>
+
+  <section class="sc ivory" id="sc3">
+    <div class="h" id="o1">Te ayudamos con</div>
+    <div class="h" id="o2">la invitación</div>
+    <img class="logo h" id="o4" src="assets/convite-icon.png">
+    <div class="word h" id="o5">Convite</div>
+    <div class="h" id="o6">Envíanos un mensaje</div>
+  </section>
+
+</div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-comprometidos.js"></script>
+</body>
+</html>
