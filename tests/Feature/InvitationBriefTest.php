@@ -150,3 +150,53 @@ it('keeps the brief page from client users', function () {
         ->get(route('admin.invitations.brief.index', $invitation))
         ->assertForbidden();
 });
+
+/** An invitation whose client sent a photo in the brief, stored at the path returned with it. */
+function invitationWithBriefPhoto(array $attributes = []): array
+{
+    $invitation = invitationWithBrief($attributes);
+    $service = app(InvitationBriefService::class);
+    $path = $service->storePhoto($invitation, UploadedFile::fake()->image('a.jpg'));
+    $service->submit($invitation, ['contact_name' => 'Mariana', 'names' => ['Mariana', 'Daniel'], 'photos' => [$path]]);
+
+    return [$invitation, $path];
+}
+
+it('lets the admin delete the photos the client sent, keeping the rest', function () {
+    [$invitation, $sent] = invitationWithBriefPhoto();
+    $notSentYet = app(InvitationBriefService::class)->storePhoto($invitation, UploadedFile::fake()->image('b.jpg'));
+    $contentPhoto = $invitation->mediaDirectory().'/hero.jpg';
+    Storage::disk('public')->put($contentPhoto, 'photo');
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('admin.invitations.brief.photos.destroy', $invitation))
+        ->assertRedirect(route('admin.invitations.brief.index', $invitation));
+
+    expect($invitation->fresh()->brief)->toEqual(['contact_name' => 'Mariana', 'names' => ['Mariana', 'Daniel']]);
+    Storage::disk('public')->assertMissing($sent)->assertExists([$notSentYet, $contentPhoto]);
+});
+
+it('does not let client users delete the photos of the brief', function () {
+    $client = Client::factory()->create();
+    [$invitation, $path] = invitationWithBriefPhoto(['client_id' => $client->id]);
+
+    $this->actingAs(User::factory()->client($client)->create())
+        ->delete(route('admin.invitations.brief.photos.destroy', $invitation))
+        ->assertForbidden();
+
+    expect($invitation->fresh()->brief['photos'])->toBe([$path]);
+    Storage::disk('public')->assertExists($path);
+});
+
+it('leaves out photos deleted while the client had the form open', function () {
+    [$invitation, $path] = invitationWithBriefPhoto();
+    app(InvitationBriefService::class)->deletePhotos($invitation);
+
+    $this->post(route('brief.store', $invitation->brief_token), [
+        'contact_name' => 'Mariana',
+        'names' => ['Mariana', 'Daniel'],
+        'photos' => [$path],
+    ])->assertSessionHasNoErrors();
+
+    expect($invitation->fresh()->brief['photos'] ?? [])->toBe([]);
+});

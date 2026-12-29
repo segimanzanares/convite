@@ -9,9 +9,10 @@ import {
     LinkIcon,
     MessageCircleIcon,
     RefreshCwIcon,
+    Trash2Icon,
 } from 'lucide-react';
 import { edit as editContent } from '@/actions/App/Http/Controllers/Admin/InvitationContentController';
-import { index, regenerateLink } from '@/actions/App/Http/Controllers/Admin/InvitationBriefController';
+import { destroyPhotos, index, regenerateLink } from '@/actions/App/Http/Controllers/Admin/InvitationBriefController';
 import ConfirmDialog from '@/components/confirm-dialog';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
@@ -90,6 +91,7 @@ export default function InvitationBrief({ invitation, brief }: Props) {
                                                     label={briefCopy(field, invitation.kind!).label}
                                                     field={field}
                                                     answers={answers}
+                                                    invitation={invitation}
                                                 />
                                             ))}
                                         </dl>
@@ -111,13 +113,26 @@ function hasAnswer(answers: BriefAnswers, field: BriefField): boolean {
 }
 
 /** One answer as text, to copy into the content form; the photos as thumbnails to download. */
-function Answer({ label, field, answers }: { label: string; field: BriefField; answers: BriefAnswers }) {
+function Answer({
+    label,
+    field,
+    answers,
+    invitation,
+}: {
+    label: string;
+    field: BriefField;
+    answers: BriefAnswers;
+    invitation: Invitation;
+}) {
     const [copied, copy] = useClipboard();
 
     if (field === 'photos') {
         return (
             <div className="space-y-2">
-                <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
+                <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
+                    <DeletePhotosButton invitation={invitation} />
+                </div>
                 <dd>
                     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {(answers.photos ?? []).map((photo, index) => (
@@ -159,6 +174,30 @@ function Answer({ label, field, answers }: { label: string; field: BriefField; a
             </div>
             <dd className="text-sm break-words whitespace-pre-line">{text}</dd>
         </div>
+    );
+}
+
+/** Deletes every photo the client sent, after confirming; their other answers stay. */
+function DeletePhotosButton({ invitation }: { invitation: Invitation }) {
+    const deletePhotos = () =>
+        new Promise((resolve) =>
+            router.delete(destroyPhotos(invitation.slug), { preserveScroll: true, onFinish: resolve }),
+        );
+
+    return (
+        <ConfirmDialog
+            trigger={
+                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
+                    <Trash2Icon />
+                    Borrar fotos
+                </Button>
+            }
+            title="¿Borrar las fotos del cliente?"
+            description="Se borrarán todas las fotos que envió desde el formulario y no se podrán recuperar. Descarga antes las que necesites. Sus demás datos y las fotos ya capturadas en el contenido se conservan."
+            confirmLabel="Borrar fotos"
+            variant="destructive"
+            onConfirm={deletePhotos}
+        />
     );
 }
 

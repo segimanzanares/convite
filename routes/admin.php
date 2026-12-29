@@ -65,6 +65,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('invitations/{invitation}/media', [InvitationMediaController::class, 'store'])->name('invitations.media.store');
     Route::get('invitations/{invitation}/brief', [InvitationBriefController::class, 'index'])->name('invitations.brief.index');
     Route::post('invitations/{invitation}/brief/link', [InvitationBriefController::class, 'regenerateLink'])->name('invitations.brief.link');
+    Route::delete('invitations/{invitation}/brief/photos', [InvitationBriefController::class, 'destroyPhotos'])->name('invitations.brief.photos.destroy');
     Route::put('invitations/{invitation}/reveal', [GenderRevealController::class, 'update'])->name('invitations.reveal.update');
 
     // Guest lists and RSVPs only exist when the invitation's plan includes them, for admins too

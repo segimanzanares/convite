@@ -145,7 +145,7 @@ class InvitationBriefService
 
     /**
      * Save what the client sent, replacing what they sent before, delete the photos it no longer uses and let the
-     * admins know.
+     * admins know. Photos the admin deleted while the client had the form open are left out.
      *
      * @param  array<string, mixed>  $answers
      */
@@ -156,6 +156,10 @@ class InvitationBriefService
             filled(...),
         );
 
+        if (isset($answers['photos'])) {
+            $answers['photos'] = array_values(array_filter($answers['photos'], Storage::disk('public')->exists(...)));
+        }
+
         $invitation->forceFill(['brief' => $answers, 'brief_submitted_at' => now()])->save();
 
         $this->deleteUnusedPhotos($invitation);
@@ -164,6 +168,23 @@ class InvitationBriefService
             User::query()->where('role', UserRole::Admin)->get(),
             new InvitationBriefSubmitted($invitation),
         );
+    }
+
+    /**
+     * Delete the photos the client sent, once the admin no longer needs them. The other answers stay, and so do the
+     * photos the client is picking in the form but has not sent yet.
+     */
+    public function deletePhotos(Invitation $invitation): void
+    {
+        $photos = $invitation->brief['photos'] ?? [];
+
+        if ($photos === []) {
+            return;
+        }
+
+        $invitation->forceFill(['brief' => Arr::except($invitation->brief, 'photos')])->save();
+
+        Storage::disk('public')->delete($photos);
     }
 
     /**

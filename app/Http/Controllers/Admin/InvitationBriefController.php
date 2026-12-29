@@ -48,4 +48,19 @@ class InvitationBriefController extends Controller
 
         return to_route('admin.invitations.brief.index', $invitation);
     }
+
+    /**
+     * Delete the photos the client sent. Their other answers stay.
+     */
+    public function destroyPhotos(Invitation $invitation): RedirectResponse
+    {
+        Gate::authorize('update', $invitation);
+        abort_unless($this->brief->offersBrief($invitation), 404);
+
+        $this->brief->deletePhotos($invitation);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Photos deleted.')]);
+
+        return to_route('admin.invitations.brief.index', $invitation);
+    }
 }
