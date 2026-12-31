@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Baby shower lluvia de amor</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo baby-shower-lluvia y su propia música (≈15 s):
+     un cielo suave que acaba en lila, con nubes arriba y una lluvia de gotas y corazones */
+  :root { --lavanda: #596fbb; --noche: #2e3263; --lila: #b9a0dd; --mantequilla: #fbd96b; --gota: #7bbce0; --rosa: #f47c93; }
+  .sc.fondo { color: var(--noche); background: linear-gradient(180deg, #d3eafb 0%, #ecf6ff 38%, #ece4fb 78%, #dccdf5 100%); }
+  .lluvia, .nubes { inset: 0; }
+  .lluvia { overflow: hidden; }
+  .lluvia svg { position: absolute; top: -90px; }
+  /* Nubes: una base redondeada con dos bultos */
+  .nubes b { position: absolute; width: var(--w); height: calc(var(--w) * 0.34); border-radius: 999px; background: #fff; filter: drop-shadow(0 12px 18px #596fbb26); }
+  .nubes b::before, .nubes b::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+  .nubes b::before { width: 46%; aspect-ratio: 1; left: 14%; bottom: 25%; }
+  .nubes b::after { width: 34%; aspect-ratio: 1; right: 16%; bottom: 30%; }
+  .hk small { color: var(--lavanda); }
+  .phone.rec { background: #fff; box-shadow: 0 0 0 6px #fff, 0 0 110px 20px #596fbb55, 0 60px 120px #2e326344; }
+  .phone.rec .screen { background: #f1f9ff; }
+  .speed { background: var(--lavanda); color: #fff; box-shadow: 0 14px 40px #2e326344; }
+  .track { background: #596fbb2e; }
+  .track b { background: linear-gradient(var(--mantequilla), var(--lila), var(--lavanda)); }
+  #e0 .script { color: var(--lavanda); }
+  #e2 { color: var(--noche); }
+  #e3 { color: #50568c; }
+  #e4 { background: var(--lavanda); color: #fff; box-shadow: 0 26px 60px #2e326344; }
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px 4px var(--c); opacity: 0; }
+  #hook { top: 140px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; margin-bottom: 16px; }
+  .hk .emo { font-size: 78px; }
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; }
+  .phone.rec .screen { border-radius: 76px; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: var(--lavanda); background: #596fbb55; }
+  .speed { top: 418px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px; font-size: 54px; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  #e0 .script { font-size: 124px; letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc fondo" id="sc1">
+    <div class="lluvia"></div>
+    <div class="nubes"></div>
+    <div class="dots" id="dots"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Un baby shower con<br>lluvia de amor <span class="emo">☔</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">☔</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc fondo" id="sc2">
+    <div class="lluvia"></div>
+    <div class="nubes"></div>
+    <div class="h" id="e0">Etiqueta a quien<br><span class="script">espera bebé</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Comenta <span class="emo">☔</span> si te encanta</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Nubes en las orillas: [left, top, ancho]
+  document.querySelectorAll('.nubes').forEach((box) => {
+    [[-110, 60, 300], [890, 40, 300], [-130, 1700, 340], [850, 1780, 340]].forEach(([x, y, w]) => {
+      const cloud = document.createElement('b');
+      cloud.className = 'sway';
+      cloud.style.cssText = `left:${x}px;top:${y}px;--w:${w}px`;
+      box.append(cloud);
+    });
+  });
+  // Gotas y corazones que caen: [left, tamaño, segundos que tarda en caer, en qué parte de la caída empieza]
+  const DROP = '<path fill="#7bbce0" d="M50 4C72 38 84 54 84 70a34 30 0 0 1-68 0C16 54 28 38 50 4z"/>';
+  const HEART = '<path fill="#f47c93" d="M50 90C10 60 4 42 8 28 14 8 40 8 50 28 60 8 86 8 92 28c4 14-2 32-42 62z"/>';
+  const RAIN = [[24, 46, 4.2, 0.1], [84, 36, 3.6, 0.55], [140, 42, 4.6, 0.8], [40, 34, 3.9, 0.35], [110, 44, 4.4, 0.95], [900, 40, 4.1, 0.25],
+    [960, 34, 3.7, 0.7], [1010, 46, 4.5, 0.45], [930, 42, 4, 0.9], [1040, 34, 3.8, 0.05], [260, 34, 4.3, 0.6], [420, 40, 4.7, 0.2], [620, 36, 4.2, 0.75], [780, 42, 4.5, 0.4]];
+  document.querySelectorAll('.lluvia').forEach((box) => RAIN.forEach(([x, size, seconds, start], i) => {
+    box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 100 100" data-seconds="${seconds}" data-start="${start}" style="left:${x}px;width:${size}px;height:${size}px;opacity:.85">${i % 3 === 1 ? HEART : DROP}</svg>`);
+  }));
+  window.SCROLL_THEME = {
+    colors: ['#ffffff', '#fbd96b', '#7bbce0', '#f47c93'],
+    notes: ['☔', '💜', '🌈', '🍼'],
+  };
+</script>
+<script src="scroll/baby-shower-lluvia/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+<script>
+  // La lluvia, sobre la línea de tiempo compartida: cada gota repite su caída todo el video
+  document.querySelectorAll('.lluvia svg').forEach((drop) => {
+    const seconds = Number(drop.dataset.seconds), start = Number(drop.dataset.start);
+    tl.fromTo(drop, { y: 0 }, { y: 2100, duration: DURATION, ease: (p) => (p * DURATION / seconds + start) % 1 }, 0);
+  });
+</script>
+</body>
+</html>

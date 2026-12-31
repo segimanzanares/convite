@@ -18,10 +18,11 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-MX' });
 // Consentimiento ya rechazado: el aviso de cookies no aparece en la grabación
 await ctx.addInitScript(() => localStorage.setItem('cookie_consent', 'denied'));
-// Sin el botón flotante de WhatsApp de las demos ("¿Te gusta? Pídela") ni la barra de una demo con plan, que taparían la invitación
+// Sin el botón flotante de WhatsApp de las demos ("¿Te gusta? Pídela"), la navegación entre demos ("Más diseños") ni la barra
+// de una demo con plan, que taparían la invitación
 await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
-  style.textContent = 'a[aria-label="Pide tu invitación por WhatsApp"], div[role="status"].fixed.top-0 { display: none !important; }';
+  style.textContent = 'a[aria-label="Pide tu invitación por WhatsApp"], nav[aria-label="Otros diseños"], div[role="status"].fixed.top-0 { display: none !important; }';
   document.head.append(style);
 }));
 const page = await ctx.newPage();

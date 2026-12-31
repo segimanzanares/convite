@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Convite · Scroll satisfactorio · Baby shower safari</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Como el video 3 ("Scroll satisfactorio"), con la demo baby-shower-safari y su propia música (≈15 s):
+     una sabana de arena y durazno, con hojas de la selva en las esquinas y huellitas que suben junto al teléfono */
+  :root { --selva: #3a714f; --hoja: #5f9b6d; --corteza: #4a3826; --durazno: #fbdcc6; --mostaza: #eebd5c; --terracota: #b5643c; }
+  .sc.fondo { color: var(--corteza); background: radial-gradient(110% 60% at 50% 22%, #fffdf7 0%, #fcf3e2 45%, #fbdcc6 85%, #f6cba9 100%); }
+  .huellas, .hojas { inset: 0; }
+  .huellas svg { position: absolute; width: 74px; fill: #b5643c55; }
+  .hojas svg { position: absolute; transform-origin: 50% 100%; filter: drop-shadow(0 10px 16px #2f5a3e33); }
+  .hk small { color: var(--selva); }
+  .phone.rec { background: #fff; box-shadow: 0 0 0 6px #fff, 0 0 110px 20px #3a714f44, 0 60px 120px #4a382655; }
+  .phone.rec .screen { background: #fcf6eb; }
+  .speed { background: var(--terracota); color: #fff; box-shadow: 0 14px 40px #4a382644; }
+  .track { background: #3a714f2e; }
+  .track b { background: linear-gradient(var(--mostaza), var(--hoja), var(--selva)); }
+  #e0 .script { color: var(--selva); }
+  #e2 { color: var(--corteza); }
+  #e3 { color: #75583c; }
+  #e4 { background: var(--selva); color: #fff; box-shadow: 0 26px 60px #4a382644; }
+  #sc1 { visibility: visible; }
+  .dots { inset: 0; }
+  .dots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px 4px var(--c); opacity: 0; }
+  #hook { top: 140px; }
+  .hk { font-size: 86px; line-height: 1.03; letter-spacing: -3px; }
+  .hk small { display: block; font-size: 46px; letter-spacing: 10px; margin-bottom: 16px; }
+  .hk .emo { font-size: 78px; }
+  .phone.rec { width: 680px; height: 1430px; top: 440px; padding: 18px; border-radius: 92px; }
+  .phone.rec .screen { border-radius: 76px; }
+  .phone.rec .screen img { object-fit: cover; object-position: top; }
+  #rip { z-index: 10; border-color: var(--selva); background: #3a714f55; }
+  .speed { top: 418px; left: 800px !important; right: auto !important; margin: 0 !important; width: max-content; padding: 14px 30px; border-radius: 999px; font-size: 54px; }
+  .track { top: 700px; left: 985px !important; right: auto !important; margin: 0 !important; width: 10px; height: 1050px; border-radius: 99px; }
+  .track b { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 99px; transform-origin: 50% 0; transform: scaleY(0); }
+  .track .ball { position: absolute; left: -38px; top: -40px; font-family: 'Noto Color Emoji'; font-size: 76px; }
+  .notes span { position: absolute; font-family: 'Noto Color Emoji'; font-size: 74px; opacity: 0; }
+  #e0 { top: 330px; font-size: 92px; line-height: 1.05; letter-spacing: -2px; }
+  #e0 .script { font-size: 124px; letter-spacing: 0; }
+  #e1 { top: 760px; width: 240px; }
+  #e2 { top: 1020px; }
+  #e3 { top: 1190px; letter-spacing: 6px; text-transform: uppercase; font-size: 48px; }
+  #e4 { top: 1380px; width: max-content; font-size: 70px; letter-spacing: -1px; padding: 34px 76px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · La invitación de principio a fin -->
+  <section class="sc fondo" id="sc1">
+    <div class="huellas"></div>
+    <div class="hojas"></div>
+    <div class="dots" id="dots"></div>
+    <div id="hook" class="hk"><small>DE PRINCIPIO A FIN</small>Un baby shower<br>muy salvaje <span class="emo">🐘</span></div>
+    <div class="notes" id="notes"></div>
+    <div class="phone rec" id="ph">
+      <div class="screen"><img id="rec" alt=""></div>
+      <div class="ripple" id="rip"></div>
+    </div>
+    <div class="speed h" id="speed">⏩ 2x</div>
+    <div class="track h" id="track"><b id="fill"></b><span class="ball" id="ball">🐘</span></div>
+  </section>
+
+  <!-- 2 · Cierre -->
+  <section class="sc fondo" id="sc2">
+    <div class="huellas"></div>
+    <div class="hojas"></div>
+    <div class="h" id="e0">Etiqueta a quien<br><span class="script">espera bebé</span></div>
+    <img class="logo h" id="e1" src="assets/convite-icon.png">
+    <div class="word h" id="e2">Convite</div>
+    <div class="md h" id="e3">Comenta <span class="emo">🐘</span> si te encanta</div>
+    <div class="h" id="e4">Guárdala <span class="emo">📌</span></div>
+  </section>
+
+</div>
+<script>
+  // Hojas de la selva en las esquinas: [centro x, base y, largo, giro, color]
+  const LEAF = (color) => `<path fill="${color}" d="M50 200C-14 140 0 50 50 0c50 50 64 140 0 200z"/><path fill="none" stroke="#ffffff55" stroke-width="4" stroke-linecap="round" d="M50 190V26M50 150 24 122M50 150l26-28M50 106 28 80M50 106l22-26"/>`;
+  document.querySelectorAll('.hojas').forEach((box) => {
+    [[-20, -10, 250, 128, '#5f9b6d'], [40, -30, 220, 165, '#3a714f'], [-30, 70, 190, 98, '#3a714f'],
+     [1100, -10, 250, -128, '#5f9b6d'], [1040, -30, 220, -165, '#3a714f'], [1110, 70, 190, -98, '#3a714f'],
+     [-10, 1920, 360, 42, '#5f9b6d'], [70, 1950, 330, 14, '#3a714f'], [-20, 1830, 270, 72, '#3a714f'],
+     [1090, 1920, 360, -42, '#5f9b6d'], [1010, 1950, 330, -14, '#3a714f'], [1100, 1830, 270, -72, '#3a714f']].forEach(([x, y, h, turn, color]) => {
+      box.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x}px;top:${y}px;rotate:${turn}deg"><svg class="sway" viewBox="0 0 100 200" style="left:${-h / 4}px;top:${-h}px;width:${h / 2}px;height:${h}px">${LEAF(color)}</svg></div>`);
+    });
+  });
+  // Huellitas que suben a los lados: [left, top, giro]
+  document.querySelectorAll('.huellas').forEach((box) => {
+    [[34, 1500, 14], [96, 1360, -6], [30, 1220, 12], [92, 1080, -8], [32, 940, 14], [94, 800, -6], [36, 660, 10],
+     [900, 620, 8], [895, 1790, -10]].forEach(([x, y, turn]) => {
+      box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 100 100" style="left:${x}px;top:${y}px;rotate:${turn}deg"><ellipse cx="50" cy="68" rx="27" ry="23"/><ellipse cx="17" cy="42" rx="10" ry="14"/><ellipse cx="39" cy="22" rx="10" ry="15"/><ellipse cx="62" cy="22" rx="10" ry="15"/><ellipse cx="84" cy="42" rx="10" ry="14"/></svg>`);
+    });
+  });
+  window.SCROLL_THEME = {
+    colors: ['#ffffff', '#eebd5c', '#5f9b6d', '#e8966a'],
+    notes: ['🐘', '🦒', '🌿', '🍼'],
+  };
+</script>
+<script src="scroll/baby-shower-safari/frames.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="timeline-scroll.js"></script>
+</body>
+</html>

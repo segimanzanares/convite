@@ -47,6 +47,8 @@
 #   ./build.sh cristal   -> como el video 3, con xv-cristal y su propia música (03 - scroll-cristal.mp4)
 #   ./build.sh playa     -> como el video 3, con boda-playa y su propia música (03 - scroll-playa.mp4)
 #   ./build.sh clasica   -> como el video 3, con boda-clasica y su propia música (03 - scroll-clasica.mp4)
+#   ./build.sh safari    -> como el video 3, con baby-shower-safari y su propia música (03 - scroll-safari.mp4)
+#   ./build.sh lluvia    -> como el video 3, con baby-shower-lluvia y su propia música (03 - scroll-lluvia.mp4)
 # Requiere ffmpeg y Chrome. Las capturas de shots/ se generan antes con capture.mjs (sitio local en el puerto 8123).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -504,6 +506,42 @@ if [[ "$QUIERO" == clasica ]]; then
 [mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-clasica.mp4"
   rm -rf frames-clasica stills salida/sfx-clasica.wav
+fi
+
+if [[ "$QUIERO" == safari ]]; then
+  # La canción de la demo (public/invitations/baby-shower-safari/music.mp3) entra en 8.95 s para que su compás
+  # fuerte caiga en 9.9 s, justo en el toque a "Entrar a la aventura" (segundo 0.95 del video).
+  PAGE=scroll-safari.html FRAMES=frames-safari node render.mjs
+  PAGE=scroll-safari.html node sfx.mjs salida/sfx-safari.wav
+  DUR=$(PAGE=scroll-safari.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-safari/f%05d.jpg -ss 8.95 -i ../../public/invitations/baby-shower-safari/music.mp3 -i salida/sfx-safari.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=0dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-safari.mp4"
+  rm -rf frames-safari stills salida/sfx-safari.wav
+fi
+
+if [[ "$QUIERO" == lluvia ]]; then
+  # La canción de la demo (public/invitations/baby-shower-lluvia/music.mp3) entra en 0.87 s, en su silencio inicial,
+  # para que empiece en 1.82 s, justo en el toque a "Abrir el paraguas" (segundo 0.95 del video).
+  PAGE=scroll-lluvia.html FRAMES=frames-lluvia node render.mjs
+  PAGE=scroll-lluvia.html node sfx.mjs salida/sfx-lluvia.wav
+  DUR=$(PAGE=scroll-lluvia.html node -e "
+    const { chromium } = require('playwright-core');
+    (async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage();
+      await p.goto(require('url').pathToFileURL(process.env.PAGE).href); await p.evaluate(() => window.ready);
+      console.log(await p.evaluate(() => window.DURATION)); await b.close(); })();")
+  ffmpeg -v error -y -framerate 30 -i frames-lluvia/f%05d.jpg -ss 0.87 -i ../../public/invitations/baby-shower-lluvia/music.mp3 -i salida/sfx-lluvia.wav -filter_complex "
+[1:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,volume=0dB,afade=t=in:d=0.1,afade=t=out:st=$(echo "$DUR - 1.3" | bc):d=1.3[mus];
+[2:a]volume=-7dB[fx];
+[mus][fx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]" \
+    -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t "$DUR" "salida/03 - scroll-lluvia.mp4"
+  rm -rf frames-lluvia stills salida/sfx-lluvia.wav
 fi
 
 ls -la salida

@@ -4,7 +4,8 @@
 // scroll-jardin.html (xv-jardin), scroll-deco.html (boda-deco), scroll-floral.html (cumpleanos-floral),
 // scroll-atardecer.html (boda-atardecer), scroll-carreras.html (infantil-carreras),
 // scroll-lunares.html (infantil-lunares), scroll-aurora.html (xv-aurora con el plan Estándar),
-// scroll-cristal.html (xv-cristal), scroll-playa.html (boda-playa) y scroll-clasica.html (boda-clasica).
+// scroll-cristal.html (xv-cristal), scroll-playa.html (boda-playa), scroll-clasica.html (boda-clasica),
+// scroll-safari.html (baby-shower-safari) y scroll-lluvia.html (baby-shower-lluvia).
 // La grabación va a 1x hasta el toque, a 3x mientras se abre y a 2x durante el scroll.
 // Cada página da su window.REC (scroll/<slug>/frames.js) y su window.SCROLL_THEME:
 //   beams  reflectores [x, color] (sin #beams en la página no se dibujan), colors  colores de los destellos,
