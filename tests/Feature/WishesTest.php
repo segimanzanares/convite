@@ -228,6 +228,15 @@ it('downloads every message but the hidden ones in a PDF', function () {
     expect($response->getContent())->toStartWith('%PDF');
 });
 
+it('draws the emojis of the messages and their authors in the PDF', function () {
+    $invitation = invitationWithWishes();
+    Wish::factory()->for($invitation)->create(['author_name' => 'Tía Rosa 🌹', 'message' => 'Para toda la vida. ❤️']);
+
+    $pdf = app(WishService::class)->pdf($invitation);
+
+    expect(substr_count($pdf, '/Subtype /Image'))->toBeGreaterThanOrEqual(2);
+});
+
 it('deletes the messages when the guest data is purged', function () {
     config(['convite.guest_retention_days' => 30]);
     $invitation = invitationWithWishes(['event_date' => today()->subDays(31)]);

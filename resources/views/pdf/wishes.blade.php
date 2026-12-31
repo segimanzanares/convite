@@ -130,6 +130,18 @@
             color: #8a7a6a;
         }
 
+        .emoji {
+            height: 1em;
+            width: 1em;
+            vertical-align: -0.45em;
+        }
+
+        .symbol {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-style: normal;
+            font-size: 0.8em;
+        }
+
         .empty {
             text-align: center;
             font-style: italic;
@@ -138,11 +150,11 @@
     </style>
 </head>
 <body>
-    <div class="footer">{{ $title }} · {{ $brand }}</div>
+    <div class="footer">{{ $emojis->html($title) }} · {{ $emojis->html($brand) }}</div>
 
     <div class="cover">
         <div class="script">Libro de buenos deseos</div>
-        <div class="title">{{ $title }}</div>
+        <div class="title">{{ $emojis->html($title) }}</div>
         @if ($dateLabel)
             <div class="date">{{ $dateLabel }}</div>
         @endif
@@ -153,8 +165,8 @@
     @forelse ($wishes as $wish)
         <div class="wish">
             <div class="quote">&ldquo;</div>
-            <div class="message">{!! nl2br(e($wish['message'])) !!}</div>
-            <div class="author">{{ $wish['author_name'] }}</div>
+            <div class="message">{!! nl2br($emojis->html($wish['message'])) !!}</div>
+            <div class="author">{{ $emojis->html($wish['author_name']) }}</div>
             @if ($wish['date'])
                 <div class="date">{{ $wish['date'] }}</div>
             @endif

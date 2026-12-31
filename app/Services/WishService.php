@@ -206,6 +206,7 @@ class WishService
                 'date' => $wish->created_at?->timezone($timezone)->locale('es')->translatedFormat('j \d\e F \d\e Y'),
             ])->all(),
             'fontDirectory' => resource_path('fonts/pdf'),
+            'emojis' => app(EmojiImageService::class),
         ])
             ->setPaper('letter')
             ->setOption('defaultFont', 'Cormorant Garamond')
